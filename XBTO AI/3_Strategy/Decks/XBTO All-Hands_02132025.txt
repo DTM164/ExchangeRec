@@ -1,0 +1,484 @@
+February 13,  2025
+XBTO All-Hands
+CONFIDENTIAL. For internal use only
+1
+
+Ⓒ 2024 Private and Confidential
+Key highlights
+Phil (10)
+Business & operations update
+Javi / Mimo (15)
+Where we are 
+Focus for 2025 & KPIs
+Regulatory update
+Simon (5)
+BMA Reset & beyond
+
+
+People update
+Welcome to new members
+Update on org structure
+Reviews & OKRs
+New “XBTO HQ” and Handbooks
+Introduction to Notion
+Q&A
+All (15)
+2
+Agenda
+
+1. Key highlights —Phil
+3
+
+Market momentum amid short-term uncertainty
+Transformative course continuing within geopolitical shifts, evolving tariffs, and emerging crypto policies as backdrop
+Short-term volatility persisting, yet growing institutional involvement and regulatory clarity support long-term growth beyond 2025.
+Bitcoin’s milestones signal a maturing market poised for — increasingly US driven — global success.
+Starting 2025 on stronger foundations and focused execution 
+Execution was mixed despite great progress, preventing capturing all the growth
+Clear path to grow revenue 2x in ‘25  predictably and efficiently
+AM is on a strong path with now a  proven track record, ample opportunities, and a robust BD push
+EMM / DMM — resolving the issues to convert volume into revenue
+Tokenization —continuing to lay the early foundations
+Our capital raise is progressing with key investor engagement
+
+Plan to success
+Scale our business verticals with innovative products, delivering great performance and solutions our clients want and need
+Aggressively upgrade our technology infrastructure, compliance, risk and governance framework 
+Operate as a coordinated and accountable team with the right supporting processes and systems
+Finance our growth plan while achieving both top-line targets and improving our revenue/cost ratio
+Ⓒ 2024 Private and Confidential
+4
+Key highlights
+Outlook and plan ahead
+
+2. Business update —Javi / Mimo
+5
+
+Where we are
+6
+
+Ⓒ 2024 Private and Confidential
+7
+Where we are
+On track & areas of improvement —Business
+Asset Management
+Strong Performance & momentum across all investment vehicles. We successfully launched in-kind share classes for BTC, SOL, and ETH within our Trend strategy, securing commitments of $20 million. 
+We have entered into a collaboration agreement to launch a product with a major asset manager in the U.S. Additionally, we are in discussions with two other top U.S. financial institutions.
+Creation of a Delaware feeder fund to offer our strategies to U.S. investors. 
+Structured Products: Looking to close our first $1M principal protected SP
+Private Credit fund aiming to invest in tokenized debt
+Tokenization & Investment Banking
+Strong pipeline of new deals (Telecom, Hospitality, Private Credit Funds, etc). Closed first tranche of the telecom deal.
+
+EMM / DMM
+The year has begun with strong demand for Market Maker (MM) and Treasury services from larger protocols. We are engaged in ongoing discussions with Algorand, Hereda, Arbitrum, Starknet, and others.
+EMM: We’re looking to MM for a Dirham stable within  OKX Middle East. 
+Business Development
+Growing pipeline: 
+AM: Open deals 176. Forecasted AUM $258M
+DMM: Open deals 159. 
+Working on unlock distribution partners —banks to distribute our funds or white label our SPs
+Pick up of deals which are getting re-engaged post US election. The Geneva & Zurich Jan. events have led to 100 new qualified leads and 12 new deals alone
+
+Ⓒ 2024 Private and Confidential
+8
+Where we are
+On track & areas of improvement —Operations
+Risk & Compliance
+BMA: Resetting AML/ATF relationship with BMA to get to a solid footing. Also conducting Full KYC / KYB refresh across the entire book.  
+FSRA: On track to meet all the IPA conditions (Legal, Tech, Compliance) by the 23rd of February. FSP expected end of March. 
+Further reg. expansion: FCA is next followed by finalizing strategy and approach across Europe, Switzerland, and US.
+HR
+Hiring: Continuing focused hiring agenda to bring key additional talent required to run the business. 10 new roles this quarter. 
+Goal-setting:  Formalized Company > Departmental > Individual OKRs now part of operating model for ‘25.
+Product & Engineering
+AM & Capital Mkt: Team is working hard to fix technology issues. A new infrastructure to improve the execution
+Client Platform: We’ve redesigned customer onboarding journeys, closed CFD accounts and released New Markets page with all investments + filters 
+Next up for March are remaining FSRA initiatives and Travel rule. After that key operational automations 
+Infrastructure: The infra team has completed the massive AWS migration.
+Finance & Financial Ops
+Finance: We have set departmental budgets with a focus on finding efficiencies across the group.
+Financial Ops: Heavily pushed streamlining settlement process, but also deposits and withdrawals. Targeting end of month completion.
+
+Company goals & focus
+9
+
+10
+Ⓒ 2025 Private and Confidential
+Company goals
+2025 KPIs
+Total Revenue
+$20M 
+FY 2024: $10.2M
+Funds AUM
+$200M 
+As of Feb 12: $85M
+Platform Clients
+400 
+As of Feb 12: 245
+Platform AUC
+$300M 
+As of Feb 12: $28M
+EMM Programs
+11
+As of Feb 12: 4 
+DMM Tokens
+15
+As of Feb 12: 5
+Tokenization Deal Volume $
+$30M 
+FY 2024 : $7M
+Regulatory Licences
+FSRA: Q1’ 25FCA: Q4 ‘25
+10
+
+Client experience & satisfaction
+Service: Client-first communication, responsiveness and service
+Experience: Seamless onboarding,  trading, settlement, reporting 
+Brand: Consistent brand experience, optimal UI and distinctive identity
+Top execution
+Best Alpha: Deliver systematic risk-adjusted returns across funds
+Best products & technology: From good foundations to great delivery
+Focused on performance: Execute for results —quality and speed. 
+Ⓒ 2024 Private and Confidential
+11
+Company goals
+3 key pillars for delivering in 2025 
+Culture of excellence
+Win together as one team: Strong collaboration, communication, and personal accountability
+Empowered to deliver: Own your work, aligned on clear goals.
+Top talent: Add critical roles / functions to support teams. Right talent in the right roles
+Embed proportionate risk management and compliance in every aspect of our operations    ←
+
+2. Regulatory update —Simon
+12
+
+Ⓒ 2024 Private and Confidential
+13
+Where we are
+Key focus: BMA Reset
+BMA Onsite Audit - November 2024
+Results from both reports (AML & XBTOI) - not optimal
+Failure to remediate may impact future licensing and could result with enforcement action
+F-2-F meeting with BMA scheduled on 21-Feb-25
+
+Findings from both report must be remediated within three months from issuance of final report
+AML findings will be remediated by end of May with completion of “BMA Reset Project”
+Four phased delivery
+XBOTI Report - 77 action items which need to be remediated by end of May
+Consolidated into 15 work packages
+
+Compliance MUST be front and centre of everything we do and embedded within our DNA
+It is not a just a function, it should be how XBTO executes business
+
+This is within our control to rectify
+
+
+
+3. People update —MC
+14
+
+Peter Stoll
+
+Assistant Controller 
+[Shared]
+Based in NY, US
+Starting Mar ‘25
+People update
+New joiners 
+Ⓒ 2024 Private and Confidential
+15
+Started in January
+Julien Simon
+
+Senior DevOps Engineer [AM & CM]
+
+
+Based in Paris, France
+Started Jan ‘25
+Steve Stoyka
+
+Execution Trader [Platform]
+Based in Bermuda
+Starting Feb ‘25
+Paul Choufani
+
+Financial Ops & Trading Manager [Platform]
+
+Based in Abu Dhabi
+Started Jan ‘25
+Starting next
+Laurent Rivognac
+
+Information Security Officer [Shared]
+Based in Paris, France
+Starting Mar ‘25
+Another 10 individuals have been hired (most of which new roles) to ensure teams are staffed and elevate execution.
+
+People update
+New joiners (cont) 
+Ⓒ 2024 Private and Confidential
+16
+Starting next
+James Woodward
+
+Senior Compliance Officer [Shared]
+
+Based in London
+Started Mar ‘25
+Rami Delassan
+
+Senior Compliance Officer [Shared]
+
+Based in Paris, France
+Starting Apr ‘25
+Vincent Genty
+
+Eng. Algorithmic Trading [CM]
+Based in Paris, France
+Starting Mar ‘25
+Pierre Merzeau
+
+Head of Market Data & MOBO [AM & CM]
+Based in Paris, France
+Starting Mar ‘25
+Sarah Yassine
+
+IT Manager 
+[Shared]
+Based in Paris
+Starting May ‘25
+
+
+17
+People update
+Key updates
+Changes
+Finance: Promoted John L. to Acting CFO heading up both Finance and  Financial Ops (aka Middle Office)
+The finance team made up of Alhou S., Shane P., Darlaine S. will continue to report to John. 
+Paul C. and Diana S. are active consultants and with additional hire to come.
+Risk & Compliance: Promoted Simon K to Head of Risk and Compliance now reporting to COO, Mimo O.
+Senior Risk Officer, Morgan N. now reports to Simon
+Compliance team continues to report to Simon (Bobby, Anwar)
+Legal: Promoted Christophe M to Chief Legal Officer, reporting to Mimo O.  
+
+Technology: Bringing together MOBO, Oracles & Data under a dedicated team to be led by Pierre Merzeau 
+Vincent B., Guillaume T., Greg P. and their respective teams will now report to Pierre M. 
+Agency trading: George M. is now overseeing Agency Trading function in addition to his current responsibilities with 
+New Execution Trader, Steve S. to report to George
+Research: Quant researcher, Florian R. now reports to Ali A.
+Family Office (FO): Transitioning FO to the Family Office: Mas N. and Robert L. March ‘25 
+We are constantly looking to enhance operational performance and make our business more responsive. To that end, we have implemented the following changes:
+
+Ⓒ 2024 Private and Confidential
+EY
+Internal Audit
+Michael C.
+Chief Marketing & People Officer
+Phil B.
+CEO
+Olivier C.
+Chief Product & Technology Officer 
+Capital Markets 5
+Asset Mgt 
+11
+Nico G. 
+Chief Investment Officer
+Business Development  5
+Karl N.
+Dir, Head of BD & GE Middle East
+Client Services 
+1
+Accounting 
+6
+John L.
+Acting Chief Financial Officer 
+Analytics 
+1
+Loic B.
+Hd of Business Analytics
+Marketing 
+2
+Design & Brand 2
+HR
+2
+Product Mgt 
+4
+Engineering - Data & Mobo 2
+Engineering Client Platform 7
+Infrastructure & 
+Systems IT 6
+Cybersecurity 
+2
+Engineering 
+AM & CM 13
+Legal 
+2
+18
+Organizational structure 
+Organizational chart
+As of Feb. ‘25
+Compliance 
+2
+Risk 
+1
+Financial Operations  2
+Facilities Ops
+3
+7
+35
+13
+2
+7
+17
+Mimo O. 
+Chief Operating Officer 
+Javi R. 
+CCO & Global Head of AM
+90
+Simon K. 
+Head of Risk & Compliance
+Christophe M.
+Chief Legal Officer
+4
+3
+33
+57
+Thank you Philippe
+
+18
+
+19
+Ⓒ 2024 Private and Confidential
+People update
+Headcount
+Total Headcount
+As of Feb 12, our headcount is 78 FTE and FTE equivalents and 12 project consultants. 
+Total headcount inclusive of project consultants and interns is now at 90.
+Headcount by business line
+AM & Trading  
+Platform
+Shared
+Total
+FTE & FTE Equivalents
+33
+12
+33
+78
+Project Consultants
+10
+0
+2
+12
+Total
+43
+12
+35
+90
+
+Status year-end performance & service reviews
+In the final phase of reviews (performance reviews for employees, service reviews for consultants)
+
+By Feb 28, '25:
+Managers to conduct 1:1 meetings to discuss accomplishments and opportunities and share any compensation adjustments / bonus.
+H1 departmental & individual goals
+Departmental Goals / OKRs: 
+With company goals and KPIs set, department heads are finalizing departmental goals for H1 '25.
+
+Individual Goals / OKRs: 
+The organization is mature enough to now put in place individual OKRs company-wide.
+Every team member is to submit to their department head their proposed OKRs by March 15.
+Submitted OKRs will serve as the foundation for mid-year performance assessments in July '25.
+Ⓒ 2024 Private and Confidential
+20
+People update
+Reviews & Individual OKRs
+
+Employee Handbooks
+Company handbooks Comprehensive Employee Handbook launched with essential info for all employees
+Released today: Bermuda & UK
+Next week: US
+Next month: France & UAE
+Company Wiki. New XBTO HQ in Notion
+For new hire onboarding and ongoing centralized hub for all internal policies, procedures, checklists, and essential resources.
+Migrated from Jira to Notion
+To be updated on a regular basis
+What’s next
+Handbook to be sent via Rippling for acknowledgement
+XBTO HQ to be sent out to all team members. Every team member to have access
+Ⓒ 2024 Private and Confidential
+21
+People update
+Employee handbook & company wiki updates
+
+Ⓒ 2024 Private and Confidential
+22
+Operations update
+Transitioning to Notion as our core internal tool
+Why Notion?
+Notion is a much more efficient and streamlined tool to write, project manage, and organize and access information across teams. 
+A critical mass of teams including Product & Tech team who have voice request and have expertise on maximizing Notion over Jira + Confluence
+What’s changing?
+Notion will be our central hub for internal documentation & project management. Accessible via browser, desktop app and mobile app.
+Each department will have a dedicated Notion section with structured templates.
+Google Docs, Sheets, and Slides remain available but should be linked within Notion.
+Several departments have been experimenting since late Q4 to vet and firm up approach. 
+How we work moving forward
+Email → Client communications & official reports
+Slack → Internal day-to-day messaging
+Notion → Documentation, procedures, checklists & project management
+Google Workspace → Presentations, spreadsheets, and documents
+Next steps
+Rollout begins next week – all employees will receive access to their department pages.
+A quick-start guide will be available and a few training sessions / demos will be scheduled by power users. 
+Each department head will drive pace of transition. 
+A Notion Help & FAQ section will provide ongoing support.
+
+Ⓒ 2024 Private and Confidential
+23
+People update
+Exclusive employee access to XBTO funds
+Invest in our funds 
+We are waiving minimum investment requirements for employees.
+Employees will have access to preferred share classes with no management or performance fees.
+Only administration costs, such as custody fees remain.
+Investment has to be made in the employee’s name.
+What’s next
+More details, including the onboarding process, will be shared soon.
+If you're interested, talk to Daniel R. for details on how to subscribe.
+
+5. Q&A
+24
+
+6. Appendix
+25
+
+26
+A few themes that were covered during offsite with department heads 
+How we work
+Performance culture —how to uplevel execution 
+Ⓒ 2024 Private and Confidential
+Better Communication and teamwork
+Rely on meetings less.  Hold short, decision-focused meetings. Involve only the individuals needed. Keep stakeholders and managers updated on progress. 
+Full Accountability — own it
+Make clear commitments and follow through. If an issue or roadblock occurs, communicate proactively and align on new commitment / timeline. 
+World-class execution 
+Most objectives are achievable with correct prioritization and planning. Prioritize, align and execute for results. Address gaps and issues upfront. 
+
+Ⓒ 2024 Private and Confidential
+27
+Company goals
+This translates into - our core priorities
+Become the leading active crypto asset manager 
+Drive industry leadership through institutionalization, expertise, and consistent risk-adjusted performance
+Build a thriving and profitable Capital Markets business
+First EMM, then DMM capturing large tokens
+Drive innovation and build tomorrow’s products
+Performance - Alpha
+New funds for our fund management business (Private Credit fund, US feeder) 
+Build A-Z tokenization offering 
+Continue building Treasury and Market Making services  
+Structured Products offering
+Unlock new markets via regulatory expansion 
+Now: Solidify BMA and lock-in FSRA. 
+Next up: Find easiest path to market for our AM arm: UK, Eur., CH and path back to US  

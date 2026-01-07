@@ -1,0 +1,141 @@
+---
+description: Brand naming conventions - use "harperOS" not "harper"
+globs:
+  - "**/*.md"
+  - "**/*.txt"
+alwaysApply: true
+---
+
+# [AUTO] Brand Naming Conventions
+
+**Enforcement Type:** [AUTO] - Can be automatically validated (pattern matching)
+
+**What this means:**
+- ✅ Brand name patterns can be validated via grep/search
+- ✅ Consistent naming can be enforced across all documents
+- ⚠️ Still requires AI compliance when writing content
+
+## Golden Rule: SIMPLE · PREDICTABLE · SYSTEMATIC (Product-Grade)
+
+**Every brand reference must follow:**
+- **SIMPLE** - Clear, consistent brand name usage
+- **PREDICTABLE** - Same naming pattern everywhere
+- **SYSTEMATIC** - Automated validation possible
+
+**This rule enforces the golden rule through:**
+- Standardized brand name (harperOS, not harper)
+- Consistent capitalization and formatting
+- Clear validation pattern (searchable via grep)
+
+---
+
+## Brand Name: harperOS
+
+**MANDATORY:** Always use `harperOS` (not `harper`, `Harper`, `Harper OS`, or `HarperOS`)
+
+**CRITICAL:** harperOS IS THE NAME - ALWAYS. This applies to:
+- **Workspace identifier:** `"workspace": "harperOS"` (NOT "harper")
+- **Brand name in Notion:** `"harperOS"` in brand_root_pages (NOT "harper")
+- **Email domain:** `mc@harperOS.ai` (NOT `mc@harper.so`)
+- **Account aliases:** `'harperOS'` (NOT `'harper'`)
+- **Folder name:** `harperOS/` (NOT `harper/`)
+- **ALL references:** harperOS everywhere (NO exceptions)
+
+**Correct:**
+- ✅ `harperOS` (default - all contexts)
+- ✅ `*harperOS.*` (shaded logo in proposals/documents)
+
+**Incorrect:**
+- ❌ `harper` (missing OS - NEVER correct)
+- ❌ `Harper` (capitalized without OS)
+- ❌ `Harper OS` (space between Harper and OS)
+- ❌ `HarperOS` (capital O in OS)
+- ❌ `HARPEROS` (all caps)
+
+---
+
+## Usage Guidelines
+
+### In Prose
+**Always:** `harperOS`
+
+**Examples:**
+- ✅ "harperOS provides systematic AI deployment"
+- ✅ "The harperOS methodology combines..."
+- ❌ "harper provides..." (missing OS)
+
+### In Document Footers
+**Always:** `*harperOS.*` (shaded italic)
+
+**Examples:**
+- ✅ `*harperOS.*`
+- ❌ `*harper.*` (missing OS)
+- ❌ `*Harper.*` (wrong capitalization)
+
+### In URLs/Domains
+**Always:** Use harperOS.ai domain
+
+**Examples:**
+- ✅ `harperOS.ai` (correct domain)
+- ✅ `mc@harperOS.ai` (correct email)
+- ❌ `harper.com` (missing OS)
+- ❌ `mc@harper.so` (wrong domain)
+
+### In Code/Technical References
+**Always:** `harperOS`
+
+**Examples:**
+- ✅ `harperOS_methodology.md`
+- ✅ `harperOS-framework`
+- ❌ `harper_methodology.md` (missing OS)
+
+---
+
+## Validation
+
+**Search for violations:**
+```bash
+# Find instances of "harper" without "OS"
+grep -r "\bharper\b" --include="*.md" --include="*.txt"
+
+# Should return NO results except in config filenames (e.g., "harper_notion_config.json")
+# Note: Config filename "harper_notion_config.json" is acceptable for historical reasons, but workspace identifier, brand name, email domain, and all other references MUST use "harperOS"
+```
+
+**Common violations:**
+- Document footers: `*harper.*` → Should be `*harperOS.*`
+- Prose references: "harper provides" → Should be "harperOS provides"
+- Headers: "harper AI System" → Should be "harperOS AI System"
+
+---
+
+## Folder Names (Updated)
+
+**Folder name:** `harperOS/` (lowercase h, includes OS - matches brand name)
+
+**Why:** Folder structure now matches brand name for consistency.
+
+**Examples:**
+- ✅ `harperOS/3_Commercial/BD_Sales/`
+- ✅ Folder path is `harperOS/` (lowercase h, includes OS)
+- ✅ Content inside uses `harperOS` (same as folder name)
+
+---
+
+## Enforcement Protocol
+
+**Before creating any document:**
+1. Use `harperOS` (not `harper`) in all prose
+2. Use `*harperOS.*` in document footers
+3. Validate with grep before finalizing
+
+**If violation found:**
+1. Search for all instances: `grep -r "\bharper\b" [file]`
+2. Replace with `harperOS`
+3. Re-validate
+
+**CRITICAL REMINDER:** There is NO instance where "harper" is correct. harperOS IS THE NAME - ALWAYS.
+
+---
+
+**Last Updated:** 2025-12-19 (Updated: harperOS is THE name - workspace identifier, brand name, email domain, account aliases - EVERYTHING uses harperOS)

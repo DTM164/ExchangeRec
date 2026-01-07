@@ -1,0 +1,356 @@
+---
+description: File naming patterns, folder structure, and location rules (can be automatically validated)
+globs:
+alwaysApply: true
+---
+
+# [AUTO] File Management Rules - Naming & Structure
+
+**Enforcement Type:** [AUTO] - Can be automatically enforced (naming patterns, file location, file structure can be validated)
+
+**What this means:**
+- ✅ File naming patterns (can be validated via linters)
+- ✅ File location (can be checked via workspace rules)
+- ✅ File structure (can be validated)
+- ⚠️ Still requires AI compliance for workflow (checking before creating)
+
+## Golden Rule: SIMPLE · PREDICTABLE · SYSTEMATIC (Product-Grade)
+
+**Every file, folder, and naming decision must follow:**
+- **SIMPLE** - No unnecessary complexity, clear structure
+- **PREDICTABLE** - Consistent patterns, obvious next steps
+- **SYSTEMATIC** - Repeatable workflow, automated checks
+
+**This rule enforces the golden rule through:**
+- Universal prefix system (files identify themselves)
+- Predictable naming conventions (same format everywhere)
+- Systematic folder structure (tiered hierarchy)
+- Automated validation (checklists prevent errors)
+
+## Folder Structure & Naming (CRITICAL)
+
+### Brand Structure (MANDATORY - ALL BRANDS)
+
+**harperOS folder structure (8 folders with Commercial/Operations/Finance organization):**
+
+1. `0_Inputs/` - Temporary inputs, downloads, imports, raw files
+   - **SIMPLE structure (Golden Rule: SIMPLE · PREDICTABLE · SYSTEMATIC):**
+   - Organized by: `Commercial/`, `Operations/`, `Finance/` (3 categories only)
+   - **NO department subfolders** (e.g., no BD_Sales/, MK_Marketing/ under Commercial/)
+   - **NO Working-Files** (Working files cannot live in inputs section)
+   - **NO Transcripts folder** (Transcripts live directly in Commercial/, Finance/, or Operations/)
+   - Files only: Input documents as dropped, organized by category
+2. `1_Knowledge-Base/` - Knowledge files (KNW_*.md, REF_*.md) - **HYPHEN, NOT SPACE**
+   - Organized by: `Commercial/`, `Operations/`, `Finance/`
+3. `2_Assistants-and-Workflows/` - Assistant Instructions, PRDs, Working-Files
+   - Organized by: `Commercial/`, `Operations/`, `Finance/`
+4. `3_Commercial/` - Commercial strategy (Sales/Marketing/Product) - **RENAMED from 3_Strategy/**
+   - Organized by: `BD_Sales/`, `MK_Marketing/`, `PD_Product/`
+5. `4_Operations/` - Operations strategy (empty for now)
+6. `5_Finance/` - Finance strategy (empty for now)
+7. `6_Files-to-Import/` - Temporary holding folder for files to import
+8. `7_Archive/` - Archive folder for obsolete/legacy content - **RENUMBERED from 5_Archive/**
+
+**Other brand folders (XBTO AI, Bluevine, Adri, etc.) use 6-folder structure:**
+
+1. `0_Inputs/` - Temporary inputs, downloads, imports, raw files
+2. `1_Knowledge-Base/` - Knowledge files (KNW_*.md, REF_*.md) - **HYPHEN, NOT SPACE**
+3. `2_Assistants-and-Workflows/` - Assistant Instructions, PRDs, Working-Files
+4. `3_Strategy/` - Strategy documents, working files (usually empty - moved to harperOS/BD_Deals/)
+5. `4_Files-to-Import/` - Temporary holding folder for files to import
+6. `5_Archive/` - Archive folder for obsolete/legacy content
+
+**Rules:**
+- ✅ **Hyphen in `1_Knowledge-Base`** (NOT space: `1_Knowledge Base`) - **CRITICAL: Hyphen is canonical, space causes duplicates**
+- ✅ **No suffixes on folder names** (NOT `0_Inputs (harperOS)`)
+- ✅ **No `4_Logs/` folder** (logs go to appropriate `Working-Files/` based on context)
+- ✅ **Cassidy File Imports folder** - Temporary staging area for imported files before organizing
+- ✅ **harperOS uses Commercial/Operations/Finance structure** across all tiers (0_Inputs, 1_Knowledge-Base, 2_Assistants-and-Workflows, 3_Commercial, 4_Operations, 5_Finance)
+- ✅ **Other brands use standard 6-folder structure** (no Commercial/Operations/Finance organization)
+- ❌ **System folder is exempt** (has its own structure)
+
+**CRITICAL NAMING ENFORCEMENT:**
+- ✅ **ALWAYS use `1_Knowledge-Base`** (hyphen) - Config files, sync_scope, all references
+- ✅ **ALWAYS use `harperOS`** (with OS) - Workspace identifier, brand name, email domain, account aliases, folder name
+- ✅ **ALWAYS use `3_Commercial`** for harperOS (NOT `3_Strategy`)
+- ✅ **ALWAYS use `7_Archive`** for harperOS (NOT `5_Archive`)
+- ❌ **NEVER use `1_Knowledge Base`** (space) - Causes duplicate folders in Notion
+- ❌ **NEVER use `harper`** (without OS) - harperOS IS THE NAME - ALWAYS
+- ❌ **NEVER use `3_Strategy`** for harperOS - Use `3_Commercial` instead
+
+**Examples:**
+- ✅ **harperOS:** `harperOS/0_Inputs/Commercial/` (files only), `harperOS/1_Knowledge-Base/Commercial/MK_Marketing/`, `harperOS/3_Commercial/BD_Sales/BD_Deals/Bluevine/`, `harperOS/7_Archive/`
+- ✅ **Other brands:** `XBTO AI/0_Inputs/`, `XBTO AI/1_Knowledge-Base/`, `XBTO AI/2_Assistants-and-Workflows/`, `XBTO AI/3_Strategy/`, `XBTO AI/4_Files-to-Import/`, `XBTO AI/5_Archive/`
+- ✅ **Client folders:** `Bluevine/0_Inputs/`, `Bluevine/1_Knowledge-Base/`, `Bluevine/2_Assistants-and-Workflows/`, `Bluevine/3_Strategy/` (usually empty)
+- ❌ `harperOS/1_Knowledge Base/` (space instead of hyphen)
+- ❌ `harperOS/3_Strategy/` (should be `3_Commercial/`)
+- ❌ `harperOS/5_Archive/` (should be `7_Archive/`)
+
+### harperOS Commercial/Operations/Finance Structure (CRITICAL)
+
+**Core Principle:** Commercial/Operations/Finance structure applied consistently across ALL tiers for harperOS.
+
+**Structure:**
+```
+harperOS/
+├── 0_Inputs/
+│   ├── Commercial/ (files only, no department subfolders)
+│   ├── Operations/ (files only, no department subfolders)
+│   └── Finance/ (files only, no department subfolders)
+├── 1_Knowledge-Base/
+│   ├── Commercial/BD_Sales/, MK_Marketing/, PD_Product/
+│   ├── Operations/IP_Individual-Productivity/
+│   └── Finance/
+├── 2_Assistants-and-Workflows/
+│   ├── Commercial/BD_Sales/, MK_Marketing/, PD_Product/
+│   ├── Operations/IP_Individual-Productivity/
+│   └── Finance/
+├── 3_Commercial/ (NOT 3_Strategy)
+│   ├── BD_Sales/
+│   │   ├── BD_Analysis/
+│   │   ├── BD_Deals/[Client]/ (e.g., Bluevine, Adri, WIP-Capital)
+│   │   ├── BD_Decks/
+│   │   └── BD_Partner-Program/
+│   ├── MK_Marketing/
+│   │   ├── MK_Brand/
+│   │   ├── MK_Newsletter/
+│   │   ├── MK_Social-Content/
+│   │   └── MK_Website/
+│   └── PD_Product/
+│       └── PD_Prod-Strategy/
+├── 4_Operations/
+├── 5_Finance/
+├── 6_Files-to-Import/
+└── 7_Archive/ (NOT 5_Archive)
+```
+
+**Departmental Prefix Naming (MANDATORY):**
+- All subfolders under `BD_Sales/` MUST use `BD_*` prefix (e.g., `BD_Analysis/`, `BD_Deals/`, `BD_Decks/`)
+- All subfolders under `MK_Marketing/` MUST use `MK_*` prefix (e.g., `MK_Brand/`, `MK_Website/`, `MK_Social-Content/`)
+- All subfolders under `PD_Product/` MUST use `PD_*` prefix (e.g., `PD_Prod-Strategy/`)
+
+### Client vs. Deal Separation (CRITICAL)
+
+**CRITICAL DISTINCTION:**
+- **Files FOR client** → Live in client folder (Bluevine/, Adri/, WIP Capital/, etc.)
+- **Files ABOUT client deal** → Live in `harperOS/3_Commercial/BD_Sales/BD_Deals/[Client]/`
+
+**Client Folder (Files FOR Client):**
+- Assistant Instructions and PRDs FOR the client
+- Knowledge files FOR the client's assistants
+- Input files FROM the client
+- Deployment guides, setup docs FOR the client
+- Working files FOR building client assistants
+
+**Deal Documents (Files ABOUT Client Deal):**
+- Proposals, SOWs (harperOS internal documents)
+- Deal analysis, strategy documents (harperOS internal)
+- Meeting transcripts about the deal (harperOS internal)
+- Research documents for the deal (harperOS internal)
+- Location: `harperOS/3_Commercial/BD_Sales/BD_Deals/[Client]/Working-Files/`
+
+**Examples:**
+- ✅ **FOR Bluevine:** `Bluevine/2_Assistants-and-Workflows/MK_Marketing/MK_SEO_AEO-Content-Strategist/ChatGPT/Instructions_*.md`
+- ✅ **ABOUT Bluevine deal:** `harperOS/3_Commercial/BD_Sales/BD_Deals/Bluevine/PROPOSAL_Bluevine-harper_Final-Upgraded_2025-12-16.md`
+
+### Copilot Location
+**Default Structure (Cassidy only - NO platform folder):**
+`[Brand]/2_Assistants-and-Workflows/[Dept]/[Copilot-Name]/`
+
+**For harperOS (with Commercial/Operations/Finance):**
+`harperOS/2_Assistants-and-Workflows/Commercial/[Dept]/[Copilot-Name]/`
+
+**Multi-Platform Structure (only if multiple platforms):**
+`[Brand]/2_Assistants-and-Workflows/[Dept]/[Copilot-Name]/[Platform]/`
+
+**Rules:**
+- **Cassidy is the default platform** - files go directly in copilot folder (no `Cassidy/` subfolder)
+- **Platform folders are OPTIONAL** - only create if copilot exists on multiple platforms
+- **CustomGPT is legacy** - only use platform folder if copilot has both Cassidy and CustomGPT
+- **Avoid unnecessary nesting** - don't create `Cassidy/` folder if it's the only platform
+
+**Examples:**
+- ✅ `harperOS/2_Assistants-and-Workflows/Commercial/MK_Marketing/MK_Brand-Copywriter/Instructions_Cassidy_MK_Brand-Copywriter_v1.md` (harperOS)
+- ✅ `Bluevine/2_Assistants-and-Workflows/MK_Marketing/MK_SEO_AEO-Content-Strategist/ChatGPT/Instructions_*.md` (client folder)
+- ✅ `MK_SM_Newsletter-Copywriter/Instructions_Cassidy_MK_SM_Newsletter-Copywriter_v1.md` (other brands, Cassidy only, no folder)
+- ✅ `MK_SM_Linkedin-Posts-Assistant/Cassidy/Instructions_Cassidy_MK_SM-LinkedIn_v5.md` (has both Cassidy and CustomGPT)
+- ✅ `MK_SM_Linkedin-Posts-Assistant/CustomGPT/Instructions_CustomGPT_Social-Media-LinkedIn-Post-Copilot_v5.md` (legacy)
+
+Department folders MUST match Knowledge: `2_Assistants-and-Workflows/Commercial/BD_Sales/` ↔ `1_Knowledge-Base/Commercial/BD_Sales/` (for harperOS)
+
+### Copilot Folder Naming Convention (CRITICAL)
+
+**Format:** `[Dept]_[Subject-Prefix]_[Copilot-Name]`
+
+**Rules:**
+- Department prefix FIRST (e.g., `MK_`, `BD_`, `CS_`, `HR_`)
+- Subject prefix SECOND (e.g., `SM_` for Social Media, `SEO_` for SEO, `BD_` for Business Development)
+- Copilot name follows (e.g., `Linkedin-Posts-Assistant`, `Copywriter`, `Keyword-Research-Assistant`)
+- Use underscores to separate prefixes, hyphens within copilot name
+- **Examples:**
+  - ✅ `MK_SM_Linkedin-Posts-Assistant` (Marketing, Social Media, LinkedIn Posts Assistant)
+  - ✅ `MK_SM_Newsletter-Copywriter` (Marketing, Social Media, Newsletter Copywriter)
+  - ✅ `MK_SEO_Copywriter` (Marketing, SEO, Copywriter)
+  - ✅ `MK_SEO_Keyword-Research-Assistant` (Marketing, SEO, Keyword Research Assistant)
+  - ✅ `BD_Sales_Trainee` (Business Development, Sales, Trainee)
+  - ❌ `Newsletter-Wire` (missing dept prefix and subject prefix)
+  - ❌ `SEO-Copywriter` (missing department prefix)
+  - ❌ `MK_SEO-Copywriter` (missing subject prefix underscore - should be `MK_SEO_Copywriter`)
+  - ❌ `MK_SEO-Keyword-Research-Assistant` (missing subject prefix underscore - should be `MK_SEO_Keyword-Research-Assistant`)
+
+**CRITICAL:** 
+- The department prefix (`MK_`, `BD_`, `CS_`, `HR_`, etc.) is MANDATORY
+- The subject prefix (`SM_`, `SEO_`, etc.) is MANDATORY for Marketing assistants
+- For other departments, subject prefix may be optional if not applicable (e.g., `BD_Sales_Trainee` or `BD_Trainee` if Sales is the only subject)
+- Never create a folder without the department prefix
+
+**Common Mistakes:**
+- ❌ Creating `SEO-Copywriter` instead of `MK_SEO_Copywriter`
+- ❌ Creating `MK_SEO-Copywriter` instead of `MK_SEO_Copywriter` (missing subject prefix underscore)
+- ❌ Creating assistant inside another assistant's folder
+- ❌ Using inconsistent naming (sometimes with subject prefix, sometimes without)
+
+**MANDATORY:** Before creating a copilot folder, verify it follows `[Dept]_[Subject-Prefix]_[Copilot-Name]` format (or `[Dept]_[Copilot-Name]` if subject prefix not applicable).
+
+### Assistant Independence Rule (CRITICAL)
+
+**CRITICAL:** Each assistant/copilot must have its own top-level folder. Never create an assistant inside another assistant's folder.
+
+**Rules:**
+- ✅ **CORRECT:** `MK_Marketing/MK_SEO-Copywriter/` and `MK_Marketing/MK_SEO-Keyword-Research-Assistant/` (two separate folders)
+- ❌ **WRONG:** `MK_Marketing/SEO-Copywriter/Cassidy/Instructions_MK_SEO-Keyword-Research-Assistant_Cassidy_Live.md` (assistant inside another assistant's folder)
+
+**MANDATORY CHECKLIST before creating assistant folder:**
+1. Is this a NEW assistant/copilot? → Create new top-level folder: `[Dept]_[Copilot-Name]/`
+2. Is this a document FOR an existing assistant? → Go to that assistant's `Working-Files/` folder
+3. Is this a platform-specific file (Cassidy/CustomGPT)? → Follow platform folder rules (see "Copilot Location" section)
+4. **NEVER:** Create assistant instructions or working files inside another assistant's folder
+
+**Examples:**
+- ✅ `MK_Marketing/MK_SEO-Copywriter/Cassidy/Instructions_MK_SEO-Copywriter_Cassidy_Live.md` (SEO Copywriter assistant)
+- ✅ `MK_Marketing/MK_SEO-Keyword-Research-Assistant/Cassidy/Instructions_MK_SEO-Keyword-Research-Assistant_Cassidy_Live.md` (SEO Keyword Research assistant - separate folder)
+- ❌ `MK_Marketing/SEO-Copywriter/Cassidy/Instructions_MK_SEO-Keyword-Research-Assistant_Cassidy_Live.md` (WRONG - assistant inside another assistant)
+
+**Violation Protocol:**
+If you create an assistant inside another assistant's folder, STOP, create the correct top-level folder structure, and move all files immediately.
+
+## System Folder Structure (SIMPLIFIED)
+
+**CRITICAL:** System folder is located at workspace root `System/` (consolidated from harperOS/System/ and XBTO AI/System/).
+
+**Structure:**
+```
+System/                    (at workspace root)
+├── Infrastructure/       ← Python scripts, configs, integrations
+│   ├── Cursor-Notion-Sync/
+│   └── Google-Workspace-Integration/
+├── Playbooks/            ← Operational procedures (Playbook_*.md)
+├── References/           ← Lookup docs, taxonomies (REFERENCE_*.md, includes Standards)
+├── Templates/            ← Copy-paste starters (Template_*.md)
+└── Archive/              ← Obsolete content, duplicates, Meta-Agents
+    └── Duplicates/       ← Duplicate files (older versions)
+```
+
+### Tier 4: Working-Files (Temporary - Max 30 Days)
+```
+/System/[Subfolder]/Working-Files/   ← In-progress work only (unified rule)
+                            ← Must graduate to Tier 1/2 or delete
+```
+
+### System Rules
+- ✅ **System folder location:** `System/` (at workspace root)
+- ❌ NO loose files at `System/` root (except README.md)
+- ❌ NO client-specific logs in System
+- ❌ NO dated files in permanent folders (those are logs)
+- ❌ NO new folders - use existing structure only
+- ✅ **EXCEPTION:** Create `Working-Files/` folder if it doesn't exist for a copilot (when writing documents for that copilot)
+- ❌ NO new documents in permanent folders - start in Working-Files first
+- ✅ **Unified rule:** Documents FOR a copilot go in that copilot's `Working-Files/`. Documents FOR system work go in `System/[Subfolder]/Working-Files/`.
+- ❌ **CANNOT create Playbooks or Standards by default** - must create as working file first, then suggest promotion
+- ✅ Working files must graduate or die within 30 days
+- ✅ New documents → [Folder-You're-Working-In]/Working-Files/ → Graduate to permanent location when finalized
+- ✅ Copilot working documents → Copilot's Working-Files/ (create folder if needed)
+- ✅ **Platform folders are OPTIONAL** - Cassidy is default, files go directly in copilot folder (no `Cassidy/` subfolder unless multiple platforms)
+- ✅ **CustomGPT is legacy** - only create platform folder if copilot has both Cassidy and CustomGPT
+
+## Cursor Rules Location (CRITICAL)
+
+**ALL Cursor rules MUST be saved in:** `.cursor/rules/*.mdc`
+
+**NEVER create:**
+- ❌ Legacy `.cursorrules` file at workspace root
+- ❌ Rules in any other location
+
+**Format:**
+- File extension: `.mdc` (Markdown with frontmatter)
+- Location: `.cursor/rules/` directory
+- Frontmatter required: `description`, `globs`, `alwaysApply`
+
+**When creating or updating Cursor rules:**
+1. Check if rule exists in `.cursor/rules/`
+2. If updating existing rule, edit the `.mdc` file in `.cursor/rules/`
+3. If creating new rule, create new `.mdc` file in `.cursor/rules/`
+4. Follow existing `.mdc` file format (see other rules for examples)
+
+**Violation Protocol:**
+If you create a `.cursorrules` file or save a rule in wrong location, STOP, delete it, and create/update the correct `.mdc` file in `.cursor/rules/` immediately.
+
+## PRD (Product Requirements Document) Rules (CRITICAL)
+
+**MANDATORY: PRD Creation After Assistant Creation**
+
+**When:** After assistant Instructions file is created and validated (Step 9 in copilot development workflow)
+
+**Location:** Same folder as Instructions file
+- **Single Platform (Cassidy only):** `[Brand]/2_Assistants-and-Workflows/[Dept]/[Copilot-Name]/PRD_[Dept]_[Topic]_[Assistant-Name]_v1_YYYY-MM-DD.md`
+- **Multi-Platform:** `[Brand]/2_Assistants-and-Workflows/[Dept]/[Copilot-Name]/[Platform]/PRD_[Dept]_[Topic]_[Assistant-Name]_v1_YYYY-MM-DD.md`
+
+**Naming Convention:**
+- Format: `PRD_[Dept]_[Topic]_[Assistant-Name]_v1_YYYY-MM-DD.md`
+- **Standardized Convention:** All assistant files share `[Dept]_[Topic]_[Assistant-Name]_YYYY-MM-DD` pattern (100% taxonomy match)
+- **Date Component:** `_YYYY-MM-DD` enables at-a-glance freshness tracking (critical for Instructions and Knowledge files)
+- Examples:
+  - ✅ `PRD_MK_SEO_Copywriter_v1_2025-12-02.md`
+  - ✅ `PRD_MK_SM_Newsletter-Copywriter_v1_2025-12-02.md`
+  - ✅ `PRD_MK_SEO_Keyword-Research-Assistant_v1_2025-12-02.md`
+  - ✅ `PRD_MK_SM_LinkedIn-Posts-Assistant_v1_2025-12-02.md`
+  - ❌ `PRD_SEO-Copywriter_v1.md` (missing dept prefix, topic, and date)
+  - ❌ `PRD_MK_SEO-Copywriter_v1.md` (missing topic underscore and date)
+  - ❌ `PRD_MK_SEO_Copywriter_v1.md` (missing date - cannot track freshness)
+
+**Required Sections:**
+- Executive Summary
+- Objective
+- Problem Statement
+- Solution
+- Workflow (with diagram and step-by-step)
+- Knowledge Base (NEW vs EXISTING files documented)
+- Requirements
+- Architecture
+- Key Features
+- Anti-Patterns
+- Suggested Automation
+- Expected Impact
+- Success Metrics
+- Cassidy Setup Guide (embedded in PRD)
+
+**Knowledge Base Section (MANDATORY):**
+- Must distinguish NEW knowledge files created for this assistant vs. EXISTING files consulted
+- Provides traceability (what was created) and reusability (what was reused)
+- Format:
+  ```markdown
+  ## Knowledge Base
+  
+  **New Knowledge Files Created:**
+  - `KNW_[Dept]_[Topic]_[Name].md` - [Purpose, why created]
+  
+  **Existing Knowledge Files Consulted:**
+  - `KNW_System_Communication-and-Behavior-Standards.md` - System standards (all assistants)
+  - `KNW_BU_About-XBTO-and-Products.md` - Company context (all assistants)
+  - [Other existing files]
+  ```
+
+**Template:** Use `System/2_Assets/Templates/Template_Recommendation-with-PRD-Sections.md` as reference, but PRD is the final output (recommendation is working document in chat)
+
+**Violation Protocol:**
+If PRD is created in Working-Files or wrong location, STOP, delete it, and create it in the correct location (next to Instructions file).

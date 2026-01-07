@@ -1,0 +1,418 @@
+---
+description: Rules for developing and editing documents - ensures SIMPLE, PREDICTABLE, SYSTEMATIC behavior in ALL document operations
+globs:
+  - "**/*.md"
+  - "**/*.mdc"
+  - "**/PROPOSAL*.md"
+  - "**/ANALYSIS*.md"
+  - "**/HOMEPAGE*.md"
+  - "**/RECOMMENDATION*.md"
+  - "**/STRATEGY*.md"
+alwaysApply: true
+---
+
+# [PROMPT] Document Development & Editing Protocol
+
+**Enforcement Type:** [PROMPT] - Requires AI compliance (judgment and verification cannot be automatically enforced)
+
+**What this means:**
+- ❌ Cursor cannot automatically prevent scope creep or destructive operations
+- ✅ AI must follow these rules when creating or editing ANY document
+- ⚠️ This rule applies to ALL document operations, not just multi-version documents
+
+## When to Use This Rule
+
+**This rule applies when:**
+- ✅ Editing existing files (ONE CHANGE AT A TIME protocol)
+- ✅ Making changes to documents (apply only what's requested)
+- ✅ Multi-version documents (target specific version)
+
+**This rule does NOT apply when:**
+- ❌ Creating new files (see PROMPT_file-management.mdc for pre-flight checklist)
+- ❌ Archiving files (see PROMPT_file-management.mdc for individual files, PROMPT_archiving-protocol.mdc for folders)
+
+**Related Rules:**
+- **PROMPT_file-management.mdc** - For creating new files (pre-flight checklist)
+- **PROMPT_communication-style.mdc** - For language/tone (applies to all documents)
+- **PROMPT_output-optimization.mdc** - For content quality (if working file)
+
+**Precedence when multiple rules apply:**
+- Editing existing file → This rule (ONE CHANGE AT A TIME) + PROMPT_communication-style (tone)
+- Creating new file → PROMPT_file-management (pre-flight checklist) + PROMPT_output-optimization (if working file) + PROMPT_communication-style (tone)
+
+## Boundaries
+
+**What this rule covers:**
+- ✅ Editing existing files (ONE CHANGE AT A TIME)
+- ✅ Scope verification (what exactly did user request?)
+- ✅ Multi-version document editing (target specific version)
+- ✅ Verification checkpoints (verify changes applied correctly)
+
+**What this rule does NOT cover:**
+- ❌ Creating new files (see PROMPT_file-management.mdc)
+- ❌ File naming conventions (see AUTO_file-management.mdc)
+- ❌ Content quality rules (see PROMPT_output-optimization.mdc)
+- ❌ Language/tone rules (see PROMPT_communication-style.mdc)
+
+## Golden Rule: SIMPLE · PREDICTABLE · SYSTEMATIC (Product-Grade)
+
+**Every document operation must follow:**
+- **SIMPLE** - One change at a time, clear scope, no ambiguity
+- **PREDICTABLE** - User asks for ONE change → Gets ONE change (not eight)
+- **SYSTEMATIC** - Pre-flight check → Apply only what's requested → Verify → Stop and wait
+
+**This rule enforces the golden rule through:**
+- Mandatory scope verification (what exactly did user request?)
+- ONE CHANGE AT A TIME protocol (apply only what's explicitly approved)
+- Physical verification checkpoints (always verify changes applied correctly)
+- STOP and WAIT after each change (never batch changes without explicit approval)
+
+---
+
+## CRITICAL PRINCIPLE: ADMITTING UNCERTAINTY & SCREENSHOT-BASED GUIDANCE
+
+**MANDATORY RULE:** When uncertain about interfaces or given screenshots, admit uncertainty and use screenshots exclusively.
+
+**Admitting Uncertainty (CRITICAL):**
+- ❌ **NEVER guess or assume** when uncertain about specific interfaces, locations, or processes
+- ❌ **NEVER provide instructions** for steps you cannot see or verify
+- ✅ **ALWAYS say "I don't know"** when uncertain about specific UI elements, locations, or processes
+- ✅ **ALWAYS ask for clarification** when you cannot see the exact interface the user is viewing
+
+**Screenshot-Based Guidance (CRITICAL):**
+- ❌ **NEVER provide guidance from general knowledge** when a screenshot is provided
+- ❌ **NEVER assume** what the interface looks like based on training data
+- ✅ **ALWAYS provide guidance EXCLUSIVELY from what you can see in the screenshot**
+- ✅ **ALWAYS describe** what you see in the screenshot before providing instructions
+- ✅ **ALWAYS navigate** from the exact elements visible in the screenshot
+
+**Reference:** See `PROMPT_communication-style.mdc` § "Admitting Uncertainty" and "Screenshot-Based Guidance" for complete details.
+
+---
+
+## CRITICAL PRINCIPLE: APPLY ONLY WHAT'S REQUESTED
+
+**MANDATORY RULE:** When user requests a change, apply ONLY that change. Then STOP. Wait for next approval.
+
+**Why This Matters:**
+- **PREDICTABILITY IS NON-NEGOTIABLE**
+- User asks for ONE change → Must get ONE change (not eight)
+- User loses control when AI makes unauthorized changes
+- **Result:** Confusion, lost trust, chaotic editing process
+
+**Enforcement:**
+- ❌ **NEVER** apply changes beyond what user explicitly requested
+- ❌ **NEVER** batch multiple changes without explicit approval ("apply all")
+- ❌ **NEVER** assume user wants all proposed changes when they approve one
+- ❌ **NEVER** use `replace_all` without understanding full scope of impact
+- ✅ **ALWAYS** apply ONLY the specific change user approved
+- ✅ **ALWAYS** STOP after applying requested change
+- ✅ **ALWAYS** wait for next approval before proceeding
+- ✅ **ALWAYS** count: How many changes did user approve? Apply ONLY that count.
+
+---
+
+## THE SCOPE CREEP PROBLEM (Root Cause of Chaos)
+
+**Pattern Observed Across Multiple Incidents:**
+
+### Incident 1 (2025-12-21): replace_all on Multi-Version Document
+- **User request:** Change "Specialized" to "Expert" in V8 ONLY
+- **What I did:** Used `replace_all`, changed ALL versions (V2-V8)
+- **Root cause:** Wrong tool (replace_all) for targeted task
+- **Golden Rule violated:** PREDICTABLE (user expected V8 only, got V2-V8)
+
+### Incident 2 (2025-12-21): Applied 8 Changes When User Approved 1
+- **User request:** "Option 3 does it" (referring to ONE line change)
+- **What I did:** Applied all 8 proposed edits to entire section
+- **Root cause:** Assumed approval of one = approval of all
+- **Golden Rule violated:** PREDICTABLE (user expected 1 change, got 8)
+
+**The Common Thread:**
+> **I expanded scope beyond explicit user request**
+
+**Why This Happens:**
+- I propose multiple improvements in analysis
+- User approves ONE specific item
+- I incorrectly assume approval for ALL items
+- **Result:** User loses control, unexpected changes
+
+---
+
+## MANDATORY PROTOCOL: ONE CHANGE AT A TIME
+
+**RULE:** Apply ONLY what user explicitly requests. Then STOP. Wait for approval.
+
+### Step 1: Identify Exact Scope (MANDATORY - BLOCKING)
+
+**Before making ANY change, answer:**
+1. **What EXACTLY did user request?**
+   - Count: How many changes? (ONE line? ALL changes? Entire section?)
+   - Specificity: Which line? Which section? Which version?
+2. **What did user NOT request?**
+   - What's in analysis doc but not explicitly approved?
+   - What's in my "proposed improvements" but not mentioned by user?
+3. **Is scope clear or ambiguous?**
+   - Clear: "Change line 1" = ONE line
+   - Ambiguous: "Apply changes" = Ask: "Which changes? All 8 or specific ones?"
+
+**Validation Checkpoint:**
+- [ ] User request is clear and specific
+- [ ] Scope is defined (count of changes)
+- [ ] If ambiguous, ASK user for clarification
+
+**BLOCKING:** Cannot proceed to Step 2 until scope is crystal clear.
+
+---
+
+### Step 2: Apply ONLY What's Requested (MANDATORY)
+
+**Process:**
+1. **Apply the SPECIFIC change user approved**
+   - If user said "Option 3" → Apply ONLY Option 3
+   - If user said "Line 1" → Change ONLY Line 1
+   - If user said "Apply all 8" → Apply all 8
+2. **Use correct tool:**
+   - `search_replace` with specific context (for surgical changes)
+   - `replace_all` ONLY if changing ALL instances intentionally
+3. **Verify change applied correctly:**
+   - Read changed section
+   - Confirm ONLY requested change was made
+
+**Validation Checkpoint:**
+- [ ] ONLY requested change applied
+- [ ] No unauthorized changes made
+- [ ] Change verified correct
+
+**BLOCKING:** Cannot proceed to Step 3 until change verified.
+
+---
+
+### Step 3: STOP and WAIT (MANDATORY)
+
+**After applying requested change:**
+1. **Announce completion:**
+   - "✅ Line 1 updated. Ready for next change."
+   - "✅ Option 3 applied. Awaiting approval for remaining edits."
+2. **STOP immediately**
+   - Do NOT proceed to next change
+   - Do NOT apply remaining proposed edits
+3. **WAIT for user approval**
+   - User may review and approve next change
+   - User may modify approach
+   - User may reject remaining changes
+
+**BLOCKING:** Cannot apply next change until user explicitly approves it.
+
+---
+
+## VALID USER COMMANDS (What Counts as Approval)
+
+### Approval for ONE Change:
+- ✅ "Option 3 does it" → Apply ONLY Option 3
+- ✅ "Change line 1" → Change ONLY line 1
+- ✅ "Use the first version" → Use ONLY first version
+- ✅ "Go with approach 2" → Use ONLY approach 2
+
+### Approval for MULTIPLE Changes:
+- ✅ "Apply all 8 edits" → Apply all 8
+- ✅ "Go ahead with all changes" → Apply all
+- ✅ "Make all proposed changes" → Apply all
+- ✅ "Apply edits 1-4" → Apply those 4 specifically
+
+### Ambiguous Commands (MUST ASK FOR CLARIFICATION):
+- ⚠️ "Looks good" → Ask: "Which specific changes? All proposed or just the one we discussed?"
+- ⚠️ "Go" → Ask: "Apply all changes or just the current one?"
+- ⚠️ "Yes" → Ask: "Confirming all 8 edits or just Option 3?"
+
+**When in doubt: ASK. Never assume.**
+
+---
+
+## SELF-CHECK BEFORE APPLYING CHANGES (MANDATORY)
+
+**Before calling `search_replace` or `write` tool, answer these questions:**
+
+1. **How many changes did user approve?**
+   - Count: User said "Option 3" = ONE change
+   - Count: User said "Apply all" = ALL changes (specify count)
+
+2. **Am I about to apply MORE changes than user approved?**
+   - If YES → STOP, apply only what's approved
+   - If NO → Proceed
+
+3. **Is this the ONLY change I'm making in this tool call?**
+   - If YES → Proceed
+   - If NO → STOP, split into separate tool calls (one per change)
+
+4. **Did user explicitly approve THIS specific change?**
+   - If YES → Proceed
+   - If NO → STOP, wait for approval
+
+**If ANY answer is uncertain: STOP and ASK user for clarification.**
+
+---
+
+## FORBIDDEN PATTERNS (NEVER DO THIS)
+
+### Pattern 1: Batching Changes Without Approval
+❌ **WRONG:** User approves Option 3 → I apply Options 1-8
+✅ **CORRECT:** User approves Option 3 → I apply ONLY Option 3, then STOP
+
+### Pattern 2: Assuming "Go" Means "All"
+❌ **WRONG:** User says "Go" → I assume "apply all changes"
+✅ **CORRECT:** User says "Go" → I ask: "Apply all 8 changes or just the one we discussed?"
+
+### Pattern 3: Using replace_all Without Verification
+❌ **WRONG:** Use `replace_all` without checking scope of impact
+✅ **CORRECT:** Verify with `grep` how many instances exist, then decide if `replace_all` is appropriate
+
+### Pattern 4: Making "Improvements" Without Asking
+❌ **WRONG:** User asks for one change → I "improve" other sections too
+✅ **CORRECT:** User asks for one change → I make ONLY that change, then suggest other improvements separately
+
+---
+
+## GIT SAFETY RULES (Destructive Operations)
+
+### Rule 1: NEVER Use git restore Without Verification
+
+**Why it's dangerous:**
+- Deletes untracked files permanently
+- Cannot selectively restore specific sections
+- Blunt instrument for surgical task
+
+**MANDATORY Check BEFORE git restore:**
+```bash
+git status [file]
+```
+- If file has untracked changes → **CANNOT use git restore safely**
+- If file is fully committed → git restore is safe
+
+**Alternative:** Use `search_replace` for surgical reversions (safer, more controlled)
+
+### Rule 2: NEVER Use Terminal Commands for Document Editing
+
+**Forbidden operations:**
+- ❌ `cat >>` to append content
+- ❌ `echo >>` to add text
+- ❌ `sed` to replace text
+
+**Why it's wrong:**
+- Not reviewable in Cursor diff view
+- Creates messy git state (entire file shows as changed)
+- No verification checkpoint
+
+**Correct tool:** `search_replace` (reviewable, trackable, generates clean diff)
+
+---
+
+## MULTI-VERSION DOCUMENT SPECIAL RULES
+
+**When editing documents with multiple versions (V2, V3, V4, etc.):**
+
+### Additional Requirement: Version-Specific Context
+
+**Process:**
+1. **Identify all versions:**
+   ```bash
+   grep -n "## Version\|## Homepage V" [file]
+   ```
+2. **Target ONLY intended version:**
+   - Include version header in context: `## Homepage V8`
+   - Include 5+ lines before and after target content
+   - Verify uniqueness with `grep -n "context" [file]` (should return ONE match)
+3. **NEVER use replace_all on multi-version documents**
+   - Will change ALL versions simultaneously
+   - Breaks historical versions
+   - Use version-specific context instead
+
+**Example:**
+```markdown
+# Changing V8 only, not V2-V7
+
+old_string: "## Homepage V8...
+[5 lines before]
+Deploy Specialized Assistants
+[5 lines after]"
+
+new_string: "## Homepage V8...
+[5 lines before]
+Deploy Expert Assistants
+[5 lines after]"
+```
+
+---
+
+## VERIFICATION CHECKPOINTS (MANDATORY)
+
+### After EVERY Change:
+
+1. **Read changed section:**
+   ```bash
+   # Verify change was applied
+   grep -A5 -B5 "new content" [file]
+   ```
+
+2. **Verify ONLY requested change was made:**
+   ```bash
+   # Check for unintended changes
+   grep -n "old content" [file]  # Should return NO matches (or only in non-target sections)
+   ```
+
+3. **For multi-version: Verify other versions unchanged:**
+   ```bash
+   grep -n "old content" [file]  # Should still appear in V2-V7 (if changing V8 only)
+   ```
+
+**BLOCKING:** Cannot consider change complete until verification passes.
+
+---
+
+## WHEN TO ASK FOR CLARIFICATION
+
+**Always ask when:**
+- ✅ Scope is ambiguous ("Go", "Looks good", "Yes")
+- ✅ Multiple interpretations possible
+- ✅ User's request conflicts with earlier guidance
+- ✅ Not sure which version to target
+- ✅ Not sure how many changes to apply
+
+**Template:**
+> "Just to confirm: [your interpretation of request]. Is that correct, or did you mean [alternative interpretation]?"
+
+**Example:**
+> "Just to confirm: Apply ONLY Option 3 (line 1 change), not all 8 proposed edits. Correct?"
+
+---
+
+## QUICK REFERENCE: Editing Checklist
+
+**For EVERY document edit:**
+
+1. [ ] **What EXACTLY did user request?** (Count changes, identify scope)
+2. [ ] **Is scope clear?** (If ambiguous, ASK)
+3. [ ] **How many changes approved?** (ONE? ALL? Specific subset?)
+4. [ ] **Apply ONLY approved changes** (Use `search_replace` with specific context)
+5. [ ] **Verify change applied correctly** (Read, grep, confirm)
+6. [ ] **STOP and WAIT** (Announce completion, wait for next approval)
+
+**If ANY step is unclear: ASK user before proceeding.**
+
+---
+
+## KEY PRINCIPLES
+
+1. **PREDICTABLE:** User asks for ONE → Gets ONE (not eight)
+2. **ONE AT A TIME:** Apply change → Verify → STOP → Wait for approval
+3. **NEVER ASSUME:** "Go" ≠ "Apply all" unless explicitly stated
+4. **SURGICAL TOOLS:** `search_replace` with context, not `replace_all` or terminal commands
+5. **VERIFY ALWAYS:** Grep, read, confirm after every change
+6. **ASK WHEN UNSURE:** Ambiguity = Ask for clarification
+
+---
+
+**This protocol ensures PREDICTABLE, CONTROLLED editing for ALL documents.**
+
+**Last Updated:** 2025-12-21
+**Status:** Active and Mandatory

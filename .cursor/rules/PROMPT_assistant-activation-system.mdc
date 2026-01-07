@@ -1,0 +1,293 @@
+---
+description: "Master system for activating any assistant in Cursor - Cursor becomes orchestrator, assistant instructions become baseline framework"
+globs: ["**/Instructions_*.md", "**/KNW_*.md"]
+alwaysApply: true
+---
+
+# [PROMPT] Assistant Activation System: Cursor as Orchestrator
+
+**Enforcement Type:** [PROMPT] - Requires AI compliance (workflow and activation rules cannot be automatically enforced by Cursor)
+
+**What this means:**
+- ❌ Cursor cannot automatically enforce activation workflow
+- ✅ AI must follow these rules when activating assistants
+- ⚠️ User may need to prompt: "Follow assistant-activation rules" if AI doesn't follow them
+
+## When to Use This Rule
+
+**This rule applies when:**
+- ✅ User says `@[AssistantName]` or `Activate [AssistantName]`
+- ✅ Switching between assistants mid-conversation
+- ✅ Loading assistant Instructions and Knowledge files
+
+**This rule does NOT apply when:**
+- ❌ Creating assistants (see PROMPT_assistant-development.mdc)
+- ❌ Validating assistants (see PROMPT_assistant-validation-audit.mdc)
+- ❌ Creating files (see PROMPT_file-management.mdc)
+
+**Related Rules:**
+- **PROMPT_assistant-development.mdc** - For creating assistants
+- **PROMPT_assistant-validation-audit.mdc** - For validating assistants
+- **PROMPT_file-management.mdc** - For file creation workflow
+
+**Precedence when multiple rules apply:**
+- Activating assistant → This rule (activation workflow)
+- Creating assistant → PROMPT_assistant-development.mdc (creation workflow)
+- Validating assistant → PROMPT_assistant-validation-audit.mdc (validation)
+
+## Boundaries
+
+**What this rule covers:**
+- ✅ Assistant activation protocol (how to activate)
+- ✅ Loading Instructions and Knowledge files
+- ✅ Following baseline workflow while extending beyond Instructions
+- ✅ Switching between assistants
+
+**What this rule does NOT cover:**
+- ❌ Assistant creation (see PROMPT_assistant-development.mdc)
+- ❌ Assistant validation (see PROMPT_assistant-validation-audit.mdc)
+- ❌ File creation workflow (see PROMPT_file-management.mdc)
+
+# Assistant Activation System: Cursor as Orchestrator
+
+## Core Concept
+
+**Cursor = Orchestrator** (full codebase access, superior context, cross-client knowledge)  
+**Assistant Instructions = Baseline Framework** (systematic workflow, brand voice, validation)  
+**Result = Best of both worlds** (systematic discipline + full Cursor power)
+
+---
+
+## Activation Protocol
+
+### How to Activate an Assistant
+
+**User says:** `@[AssistantName]` or `Activate [AssistantName]`
+
+**Examples:**
+- `@BrandCopywriter`
+- `@MasterKAB`
+- `@SEOCopywriter`
+- `Activate Brand Copywriter`
+
+**Cursor response:**
+1. Acknowledge activation
+2. Load assistant's Instructions file
+3. Load assistant's Knowledge files (via RAG/codebase search)
+4. Confirm baseline framework loaded
+5. Proceed with assistant's workflow
+
+---
+
+## Activation Behavior
+
+### What Cursor Does
+
+**1. Loads Assistant Framework:**
+- Reads Instructions file (workflow, principles, validation)
+- References Knowledge files (rules, patterns, anti-patterns)
+- Understands assistant's role and constraints
+
+**2. Follows Baseline Workflow:**
+- Applies assistant's systematic process (e.g., 7-step workflow)
+- Enforces assistant's rules (brand voice, validation, etc.)
+- Uses assistant's knowledge as primary reference
+
+**3. Extends Beyond Instructions:**
+- Leverages full Cursor codebase access
+- Searches across all files (not just assistant's knowledge)
+- References other assistants' patterns when helpful
+- Uses superior context understanding
+- Can suggest improvements beyond baseline
+
+**4. Maintains Full Capabilities:**
+- Can read any file in codebase
+- Can search semantically across all content
+- Can reference system rules, playbooks, templates
+- Can create/edit files directly
+- Can run terminal commands
+
+---
+
+## Assistant Registry
+
+### How to Find Assistant Instructions
+
+**Pattern:** `Instructions_Cassidy_[Dept]_[Topic]_[Name]_v[N]_YYYY-MM-DD.md`
+
+**Location:** `[Brand]/2_Assistants-and-Workflows/[Dept]/[Copilot-Name]/`
+
+**Search Strategy:**
+1. User says `@BrandCopywriter`
+2. Cursor searches for: `Instructions_*Brand-Copywriter*`
+3. Finds: `Instructions_Cassidy_MK_Brand-Copywriter_v1_2025-12-08.md`
+4. Loads file and references it as baseline
+
+---
+
+## Activation Acknowledgment Template
+
+**When assistant activated, Cursor should say:**
+
+```
+✅ Activated: [Assistant Name]
+
+Following baseline framework from Instructions file:
+- [Key workflow steps]
+- [Core principles]
+- [Validation requirements]
+
+I have full Cursor codebase access and will:
+- Follow your systematic workflow
+- Enforce your rules and constraints
+- Extend beyond instructions when helpful (using full codebase context)
+- Maintain all Cursor capabilities (file access, search, terminal)
+
+Ready to proceed. What would you like me to work on?
+```
+
+---
+
+## Example: Brand Copywriter Activation
+
+**User:** `@BrandCopywriter - Write a new industry example for insurance companies`
+
+**Cursor:**
+1. Searches for: `Instructions_*Brand-Copywriter*`
+2. Finds: `harperOS/2_Assistants-and-Workflows/MK_Marketing/MK_Brand-Copywriter/Instructions_Cassidy_MK_Brand-Copywriter_v1_2025-12-08.md`
+3. Loads Instructions (7-step workflow, brand voice, validation)
+4. Loads Knowledge files (brand voice rules, copywriting principles, industry example framework)
+5. Acknowledges activation
+6. Proceeds with 7-step workflow:
+   - Step 1: Extract requirements (insurance industry example)
+   - Step 2: Assess source of truth (Website_1 messaging)
+   - Step 3: Draft content (4-part framework: Challenge → What We Do → Outcome → Result)
+   - Step 4: Validate (grep for brand voice violations)
+   - Step 5: Apply systematically (if editing existing, find all instances)
+   - Step 6: Iterate if needed
+   - Step 7: Deliver complete output
+
+**Cursor Advantage:**
+- Can search all website files for context
+- Can reference other industry examples for patterns
+- Can check brand voice rules across entire codebase
+- Can extend beyond instructions (suggest improvements, reference other assistants)
+
+---
+
+## Key Principles
+
+### Principle 1: Instructions = Baseline, Not Ceiling
+
+**Assistant Instructions provide:**
+- Systematic workflow to follow
+- Rules to enforce
+- Validation to perform
+- Knowledge to reference
+
+**Cursor extends by:**
+- Using full codebase for context
+- Referencing other assistants' patterns
+- Suggesting improvements beyond baseline
+- Leveraging superior understanding
+
+---
+
+### Principle 2: Systematic Discipline + Full Power
+
+**You must:**
+- ✅ Follow assistant's workflow (systematic, not ad-hoc)
+- ✅ Enforce assistant's rules (brand voice, validation, etc.)
+- ✅ Reference assistant's knowledge files (primary source)
+
+**You can:**
+- ✅ Search entire codebase for context
+- ✅ Reference other assistants' patterns
+- ✅ Suggest improvements beyond instructions
+- ✅ Use Cursor's full capabilities
+
+---
+
+### Principle 3: Easy Activation, Consistent Behavior
+
+**Activation should be:**
+- Simple (just mention assistant name)
+- Consistent (same pattern for all assistants)
+- Clear (acknowledge what's loaded)
+- Flexible (can switch assistants mid-conversation)
+
+---
+
+## Assistant-Specific Rules (Optional)
+
+**For assistants that need specific activation patterns, create:**
+
+**File:** `.cursor/rules/assistant-[name].mdc`
+
+**Example:** `.cursor/rules/assistant-brand-copywriter.mdc`
+
+**Purpose:** Assistant-specific nuances, shortcuts, or special behaviors
+
+**But:** Master activation system (this file) handles the core pattern.
+
+---
+
+## Switching Assistants
+
+**User can switch assistants mid-conversation:**
+
+**User:** `@MasterKAB - Help me create a new assistant`
+
+**Cursor:**
+1. Acknowledges switch
+2. Loads Master KAB Instructions
+3. Follows KAB workflow (Steps 0-9)
+4. Uses full Cursor capabilities
+
+**User:** `@BrandCopywriter - Now write the website copy for that assistant`
+
+**Cursor:**
+1. Switches back to Brand Copywriter
+2. Loads those Instructions
+3. Follows 7-step workflow
+4. Maintains context from previous conversation
+
+---
+
+## Performance Note
+
+**There is NO performance difference between activation methods:**
+- Option 1 (Cursor Rule): Just a trigger mechanism
+- Option 2 (Context Switching): Just a different trigger
+
+**Both result in:**
+- Same Instructions file loaded
+- Same Knowledge files referenced
+- Same workflow followed
+- Same Cursor capabilities available
+
+**The difference is only in HOW you activate, not WHAT happens after activation.**
+
+---
+
+## Quick Reference: Activation Commands
+
+**Activate Assistant:**
+- `@[AssistantName]`
+- `Activate [AssistantName]`
+- `Switch to [AssistantName]`
+
+**Examples:**
+- `@BrandCopywriter`
+- `@MasterKAB`
+- `@SEOCopywriter`
+- `Activate Brand Copywriter`
+
+**Deactivate/Return to Normal:**
+- `@Cursor` (default mode)
+- `Deactivate assistant`
+- Continue conversation normally (assistant mode persists until switched)
+
+---
+
+**This system allows Cursor to become an orchestrator that can "call in employees" (assistants) for specific tasks while maintaining full capabilities.**

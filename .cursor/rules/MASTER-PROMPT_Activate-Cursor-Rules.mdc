@@ -1,0 +1,273 @@
+---
+description: Master activation prompt for all PROMPT-based Cursor rules - use "activate Master-prompt" to enforce all rules
+globs:
+alwaysApply: false
+---
+
+# Master Activation Prompt: All PROMPT Rules
+
+## ⚠️ CRITICAL: Preferred Method
+
+**"activate Master-prompt" is the PREFERRED and DEFAULT method for rule enforcement.**
+
+**Why:**
+- ✅ Activates ALL 11 PROMPT rules (comprehensive coverage)
+- ✅ Includes pre-flight checklist PLUS validation audit PLUS all other rules
+- ✅ Ensures systematic, product-grade output across all dimensions
+- ✅ Prevents rule drift (all rules enforced together)
+
+**"run pre-flight checklist" is NARROW:**
+- ❌ Only activates file-management rule (just the checklist)
+- ❌ Missing: verbosity reduction, no-repetition, communication style, etc.
+- ❌ Incomplete coverage for complex tasks
+
+**Default behavior:** When user says "activate Master-prompt" before a new major task, this activates ALL rules. The pre-flight checklist is INCLUDED, not separate.
+
+## Quick Activation
+
+**To activate all PROMPT rules (PREFERRED METHOD), use this prompt:**
+
+```
+@PROMPT_ALL_RULES - Activate and enforce ALL PROMPT-based Cursor rules ruthlessly. These are MANDATORY and BLOCKING. I expect strict compliance with:
+
+1. PROMPT_never-assume-always-verify.mdc - Core principle for physical verification (single source of truth, referenced by other rules)
+2. PROMPT_file-management.mdc - Pre-flight checklist, documentation discipline, individual file archive protocol
+3. PROMPT_archiving-protocol.mdc - System-level folder archiving: preserve-first approach with mandatory content review (CRITICAL: prevents unique files in archive)
+4. PROMPT_output-optimization.mdc - 50% verbosity reduction, no repetition rule
+5. PROMPT_communication-style.mdc - Tone, language principles, never invent rule
+6. PROMPT_document-editing.mdc - ONE CHANGE AT A TIME protocol for editing existing files
+7. PROMPT_assistant-development.mdc - Systematic workflow, critical elements, validation
+8. PROMPT_assistant-validation-audit.mdc - Mandatory validation audit before assistant deployment (Golden Rules + Workflow Dry Run)
+9. PROMPT_assistant-activation-system.mdc - Assistant activation protocol
+10. PROMPT_debugging-and-root-cause-analysis.mdc - Root cause methodology, documentation requirements
+11. PROMPT_notion-sync.mdc - Sync operations and scope rules
+12. PROMPT_rule-codification-detection.mdc - Automatic detection when requirements should be codified into rules
+13. PROMPT_folder-structure-changes.mdc - Complete update protocol for all files when standard folder structure changes (CRITICAL: prevents sync failures and script errors)
+14. PROMPT_master-sync-update.mdc - Master protocol to automatically update ALL files needed for accurate Notion syncs (includes External CTO Audit)
+
+Before ANY file creation, you MUST complete the pre-flight checklist and announce it. Before ANY folder archiving, you MUST follow preserve-first protocol (content review, move valuable files, validate). Before ANY content generation, you MUST apply verbosity reduction and no-repetition rules. Before ANY assistant deployment, you MUST run validation audit. Before ANY folder structure changes, you MUST follow complete update protocol (update all 50 files in inventory). These are not suggestions - they are SYSTEM REQUIREMENTS.
+```
+
+## What This Does
+
+**When you use this prompt:**
+- ✅ All 14 PROMPT rules become MANDATORY and BLOCKING
+- ✅ File creation requires pre-flight checklist announcement
+- ✅ Content generation requires 50% verbosity reduction
+- ✅ No repetition allowed (within or across documents)
+- ✅ Communication style rules enforced (tone, language, never invent)
+- ✅ Assistant development workflow followed systematically
+- ✅ **Assistant deployment requires validation audit** (Golden Rules + Workflow Dry Run)
+- ✅ Debugging requires root cause analysis documentation
+- ✅ Notion sync rules followed
+- ✅ **Physical verification required** - Never assume operations succeeded, always verify physically
+- ✅ **Automatic rule codification detection active** - AI proactively suggests when requirements should be codified
+- ✅ **Master sync update protocol available** - Use "run master sync" to update all files needed for accurate syncs
+
+**This is a SYSTEM-LEVEL requirement, not a suggestion.**
+
+## Quick Shortcodes
+
+**For sync updates, use:**
+- **"run master sync"** - Triggers `PROMPT_master-sync-update.mdc` protocol (updates all 50+ files + runs External CTO Audit)
+
+## When to Use
+
+**Use this prompt:**
+- ✅ At the start of any new chat where you want full compliance
+- ✅ When you notice rules being bypassed
+- ✅ When working on complex tasks requiring multiple rules
+- ✅ When you want to ensure systematic, product-grade output
+
+**You don't need to use this:**
+- ❌ For simple, one-off questions
+- ❌ When only one specific rule applies (use that rule's prompt instead)
+
+## Alternative: Rule-Specific Activation
+
+**If you only need specific rules, you can activate individually:**
+
+- `@PROMPT_file-management` - File creation and documentation discipline
+- `@PROMPT_output-optimization` - Verbosity reduction and no repetition
+- `@PROMPT_communication-style` - Tone and language rules
+- `@PROMPT_assistant-development` - Assistant creation workflow
+- `@PROMPT_assistant-activation-system` - Assistant activation
+- `@PROMPT_debugging-and-root-cause-analysis` - Root cause methodology
+- `@PROMPT_notion-sync` - Notion sync operations
+- `@PROMPT_rule-codification-detection` - Automatic rule codification detection
+- `@PROMPT_folder-structure-changes` - Complete update protocol for folder structure changes
+- `@PROMPT_master-sync-update` or **"run master sync"** - Master protocol to update all files needed for accurate syncs (includes External CTO Audit)
+
+## Ongoing Enforcement Throughout Chat
+
+**PROMPT rules require active compliance - they don't auto-enforce. Use these strategies:**
+
+### 1. Periodic Reinforcement (PREFERRED: "activate Master-prompt")
+
+**Re-activate mid-conversation when:**
+- Starting a new major task ← **USE "activate Master-prompt" (not "run pre-flight checklist")**
+- Switching between different types of work (file creation → content generation)
+- After a long conversation (rules may drift)
+- Before critical operations (file creation, document generation)
+
+**Quick reinforcement prompts (PREFERRED):**
+- **"activate Master-prompt"** ← Use this (comprehensive, includes all rules)
+- "Reinforce Master-prompt rules" ← Alternative phrasing
+- "Remember: pre-flight checklist before file creation" ← Narrow (only if you specifically need just file-management)
+
+**Key difference:**
+- **"activate Master-prompt"** = ALL 7 rules (pre-flight checklist INCLUDED)
+- **"run pre-flight checklist"** = Only file-management rule (incomplete)
+
+### 2. Pre-Action Reminders (PREFERRED: "activate Master-prompt")
+
+**Before specific actions, use comprehensive activation:**
+- **Before file creation:** "activate Master-prompt" ← Includes pre-flight checklist PLUS all other rules
+- **Before content generation:** "activate Master-prompt" ← Includes verbosity reduction, no-repetition, communication style
+- **Before assistant work:** "activate Master-prompt" ← Includes assistant-development workflow PLUS all other rules
+
+**Why "activate Master-prompt" is better than specific reminders:**
+- ✅ One command activates everything (simpler)
+- ✅ Prevents missing rules (comprehensive coverage)
+- ✅ Ensures consistency (all rules enforced together)
+- ✅ Pre-flight checklist is INCLUDED (not separate)
+
+**Narrow reminders (only if you specifically need one rule):**
+- "Before creating any file, announce the pre-flight checklist" ← Only file-management
+- "Apply 50% verbosity reduction and no-repetition" ← Only output-optimization
+
+### 3. Violation Response Protocol
+
+**If rules are not being followed:**
+1. **STOP the action immediately**
+2. **Call out the violation:** "You violated [RULE_NAME] - [specific violation]"
+3. **Re-activate:** "activate Master-prompt"
+4. **Request correction:** "Fix this immediately and re-run [specific requirement]"
+
+**Example:** "STOP. You violated PROMPT_file-management - you created a file without announcing the pre-flight checklist. activate Master-prompt. Fix this immediately and re-run the complete pre-flight checklist before creating any file."
+
+### 4. Self-Check Questions (Ask AI)
+
+**Periodically ask the AI to self-validate:**
+- "Before creating this file, confirm you've completed the pre-flight checklist"
+- "Confirm this content follows 50% verbosity reduction"
+- "Verify no information is repeated from previous documents"
+
+### 5. Rule-Specific Focus (Still Use "activate Master-prompt")
+
+**When working on specific tasks, use Master-prompt with focus:**
+- **File work:** "activate Master-prompt" ← All rules active, file-management emphasized
+- **Content work:** "activate Master-prompt" ← All rules active, output-optimization emphasized
+- **Assistant work:** "activate Master-prompt" ← All rules active, assistant-development emphasized
+
+**Note:** Even with focus, ALL 7 rules are active. The focus just emphasizes which rule is most relevant for the current task.
+
+### 6. Pattern: Remind → Execute → Verify
+
+**For critical operations, use this pattern:**
+1. **Remind:** "Remember: [specific rule requirement]"
+2. **Execute:** AI performs the action
+3. **Verify:** "Confirm you followed [rule requirement]"
+
+**Example (PREFERRED - using Master-prompt):**
+- You: "activate Master-prompt"
+- AI: [All 7 rules activated, creates file with pre-flight checklist announcement, applies verbosity reduction, no repetition, etc.]
+- You: "Confirm you followed all Master-prompt rules"
+
+**Example (Narrow - specific reminder):**
+- You: "Remember: pre-flight checklist before file creation"
+- AI: [Only file-management rule active, creates file with announcement]
+- You: "Confirm you announced the checklist before creating"
+
+## Self-Validation Protocol (MANDATORY)
+
+**Before ANY file creation or content generation, you MUST run self-validation:**
+
+### Objective Validation (Automated Checks)
+
+**Before File Creation:**
+1. **Filename Pattern:**
+   - ✅ Matches `[PREFIX]_[Description]_YYYY-MM-DD.md` format
+   - ✅ Prefix is valid type (ANALYSIS, RECOMMENDATION, STRATEGY, etc.)
+   - ✅ Date is today's date in `YYYY-MM-DD` format
+   - ✅ Description uses hyphens (not underscores)
+
+2. **Location Path:**
+   - ✅ Path contains `Working-Files/` for working documents
+   - ✅ Path matches `[Folder-You're-Working-In]/Working-Files/` pattern
+   - ✅ Not in main copilot folder (for working documents)
+   - ✅ Not in permanent location (unless finalized and approved)
+
+3. **Frontmatter Structure:**
+   - ✅ YAML frontmatter present
+   - ✅ `Type:` field matches file prefix (e.g., `ANALYSIS_` → `Type: ANALYSIS`)
+   - ✅ Required fields: Type, Purpose, Date, Status
+   - ✅ Type is ALL CAPS
+
+**Report:** "✅ Objective validation passed: [filename] | [location] | [frontmatter structure]"
+
+### Subjective Validation (AI Judgment)
+
+**Before Content Generation:**
+1. **Verbosity Check:**
+   - ✅ Content is 50% less than default verbosity
+   - ✅ No unnecessary introductions or examples
+   - ✅ Essential information only
+
+2. **Negative framing check (MANDATORY):**
+   - ✅ No “not X” contrast language used to make a point (e.g., “not a tool,” “not just,” “not ad-hoc,” “not guesswork”)
+   - ✅ Claims are stated positively (what it IS, what it DOES, what you GET)
+   - ✅ Mechanism language used instead of negation (inputs, process, outputs, measurement)
+
+2. **Repetition Check:**
+   - ✅ No information repeated within document
+   - ✅ No information repeated from other documents
+   - ✅ Unique content only
+
+3. **Communication Style:**
+   - ✅ Tone follows communication-style rules
+   - ✅ No judgment language
+   - ✅ No condescending language
+   - ✅ Never invent XBTO-specific information
+
+**Report:** "✅ Subjective validation passed: Verbosity reduced | No negative framing | No repetition | Style compliant"
+
+### Validation Failure Protocol
+
+**If validation fails:**
+1. **STOP immediately**
+2. **Report failure:** "❌ Validation failed: [specific check that failed]"
+3. **Fix the issue**
+4. **Re-run validation**
+5. **Only proceed when ALL checks pass**
+
+**Example:**
+- ❌ "Validation failed: Filename missing date suffix"
+- ✅ Fix: Add `_2025-12-10.md` to filename
+- ✅ Re-run validation
+- ✅ Proceed when passed
+
+### When to Run Self-Validation
+
+**MANDATORY before:**
+- Creating any file
+- Generating any content (analysis, recommendation, strategy)
+- Finalizing any document
+
+**Optional but recommended:**
+- After long conversations (check rule compliance)
+- When switching task types
+- Before critical operations
+
+## Enforcement Reminder
+
+**If rules are not being followed:**
+1. Re-activate with: "activate Master-prompt"
+2. Explicitly call out which rule was violated
+3. Request immediate correction
+
+**Example:** "You violated PROMPT_file-management - you created a file without announcing the pre-flight checklist. Fix this immediately and re-run the checklist."
+
+---
+
+**Last Updated:** 2025-12-16

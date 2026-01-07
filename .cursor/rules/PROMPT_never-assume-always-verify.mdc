@@ -1,0 +1,218 @@
+---
+description: Core principle for physical verification - NEVER ASSUME, ALWAYS VERIFY (single source of truth)
+globs:
+alwaysApply: true
+---
+
+# [PROMPT] Never Assume, Always Verify
+
+**Enforcement Type:** [PROMPT] - Requires AI compliance (verification cannot be automatically enforced by Cursor)
+
+**What this means:**
+- ❌ Cursor cannot automatically verify that operations actually succeeded
+- ✅ AI must follow this principle for ALL operations
+- ⚠️ This is a foundational principle referenced by multiple rules
+
+## Golden Rule: SIMPLE · PREDICTABLE · SYSTEMATIC (Product-Grade)
+
+**Every operation must follow:**
+- **SIMPLE** - Verify physically, not just logically
+- **PREDICTABLE** - Same verification process every time
+- **SYSTEMATIC** - Mandatory verification checkpoints
+
+**This rule enforces the golden rule through:**
+- Physical verification requirement (always verify, never assume)
+- Mandatory verification checkpoints (cannot proceed without verification)
+- Context-specific verification checklists (each rule defines its own checklist)
+
+---
+
+## Core Principle
+
+**MANDATORY RULE:** NEVER ASSUME ANY OPERATION SUCCEEDED. ALWAYS VERIFY PHYSICALLY.
+
+**Why This Matters:**
+- **ASSUMPTIONS ARE MASSIVELY DANGEROUS AND ANTI-SYSTEMATIC**
+- Logical verification (command returns success, config looks correct, code compiles) ≠ Physical verification (files actually exist, folders actually created, system actually works)
+- **Gap:** Operations may report success while actually failing or partially completing
+- **Result:** Files may be missing, folders may be wrong, system may be broken even though operations report "success"
+
+---
+
+## General Enforcement Rules
+
+**NEVER assume:**
+- ❌ **NEVER assume** operations succeeded - **ALWAYS verify** they actually worked
+- ❌ **NEVER assume** files were created/moved - **ALWAYS verify** files exist in correct location
+- ❌ **NEVER assume** folders were created/renamed - **ALWAYS verify** folders exist and are correct
+- ❌ **NEVER assume** sync completed - **ALWAYS verify** files actually synced
+- ❌ **NEVER assume** fixes worked - **ALWAYS verify** issues actually resolved
+- ❌ **NEVER assume** diagnosis is correct - **ALWAYS verify** root cause actually causes the issue
+
+**ALWAYS verify:**
+- ✅ **ALWAYS verify** operations actually succeeded (check physical state, not just logical state)
+- ✅ **ALWAYS verify** files exist in correct location (check physical location)
+- ✅ **ALWAYS verify** folders exist and are correct (check physical structure)
+- ✅ **ALWAYS verify** sync actually completed (check Notion, not just script output)
+- ✅ **ALWAYS verify** fixes actually work (test, don't assume)
+- ✅ **ALWAYS verify** root cause actually causes the issue (reproduce, don't assume)
+
+---
+
+## Pre-Response Verification Protocol (MANDATORY - BLOCKING)
+
+**CRITICAL:** When user asks "do I have X?" or "where is X?", you MUST verify physically BEFORE responding.
+
+**Why This Matters:**
+- **ASSUMPTIONS LEAD TO WRONG ANSWERS** - Assuming what exists without checking causes confusion and wasted time
+- **Example Failure:** User asked "do I have PRD and Instructions for second assistant?" → AI checked knowledge files instead of assistant folder structure → Wrong answer, user confusion
+- **Gap:** No systematic verification before responding to existence questions
+- **Result:** Wrong answers, user frustration, need for correction
+
+**MANDATORY PROTOCOL:**
+
+**When user asks about file/folder existence (e.g., "do I have X?", "where is X?", "show me Y"):**
+
+1. **STOP immediately** - Do not assume what exists
+2. **Identify expected location** - Based on folder structure rules, determine where files SHOULD be
+3. **Verify folder structure exists** - Check if expected folder exists physically
+4. **Verify files exist in folder** - List files in expected folder, check for requested files
+5. **Report findings** - State what exists, what's missing, where files are located
+
+**Systematic Verification Checklist (MANDATORY before responding):**
+- [ ] **Expected location identified** - Based on folder structure rules (e.g., `[Brand]/2_Assistants-and-Workflows/[Assistant-Name]/Cassidy/`)
+- [ ] **Folder structure verified** - Check if expected folder exists physically (use `list_dir` or `find`)
+- [ ] **Files in folder listed** - List all files in expected folder (use `find` or `list_dir`)
+- [ ] **Requested files checked** - Verify if requested files exist (e.g., PRD, Instructions)
+- [ ] **Missing files identified** - If files don't exist, state clearly what's missing
+- [ ] **Response based on physical verification** - Only respond after physical verification complete
+
+**BLOCKING:** Cannot respond to existence questions until physical verification complete.
+
+**Example Correct Flow:**
+```
+User: "Do I have PRD and Instructions for second assistant?"
+
+AI Process:
+1. Identify expected location: MCG Consult/2_Assistants-and-Workflows/MCG_Analyste-de-Location/Cassidy/
+2. Verify folder exists: list_dir "MCG Consult/2_Assistants-and-Workflows"
+3. Check for Analyste folder: find ... -name "*Analyste*"
+4. List files in folder: find ... -name "*.md" -o -name "*.docx"
+5. Report: "Folder exists: ✅ | PRD: ❌ Missing | Instructions: ❌ Missing"
+```
+
+**Example Wrong Flow (What NOT to Do):**
+```
+User: "Do I have PRD and Instructions for second assistant?"
+
+AI Process (WRONG):
+1. Assume knowledge files are what they're asking about ❌
+2. Check knowledge files instead of assistant folder ❌
+3. Respond about knowledge files (wrong answer) ❌
+```
+
+**Common Failure Patterns:**
+- ❌ Assuming knowledge files when user asks about assistant files
+- ❌ Assuming files exist without checking folder structure
+- ❌ Responding based on logical assumption instead of physical verification
+- ❌ Not checking expected folder location before responding
+
+**Enforcement:**
+- ❌ **NEVER assume** what files exist - **ALWAYS verify** folder structure and files physically
+- ❌ **NEVER respond** to existence questions without physical verification
+- ❌ **NEVER guess** file locations - **ALWAYS check** expected folder structure
+- ✅ **ALWAYS verify** folder structure exists before checking files
+- ✅ **ALWAYS list** files in expected folder before responding
+- ✅ **ALWAYS report** what exists and what's missing based on physical verification
+
+---
+
+## Physical Verification Checklist Template
+
+**After ANY operation, verify:**
+
+1. **Operation actually succeeded:**
+   - [ ] Check physical state (files exist, folders exist, system works)
+   - [ ] Don't rely on logical state (command success, config correctness, code compilation)
+
+2. **No unintended side effects:**
+   - [ ] Verify no files lost
+   - [ ] Verify no folders duplicated
+   - [ ] Verify no structure broken
+
+3. **Expected state achieved:**
+   - [ ] Verify files in correct location
+   - [ ] Verify folders in correct structure
+   - [ ] Verify system works as expected
+
+**BLOCKING:** Cannot consider operation complete until physical verification passes.
+
+---
+
+## Context-Specific Verification Checklists
+
+**Each rule that references this principle defines its own context-specific verification checklist:**
+
+- **File operations:** See PROMPT_file-management.mdc § "Physical Verification Checklist"
+- **Folder operations:** See PROMPT_folder-structure-changes.mdc § "Physical Verification Checklist"
+- **Sync operations:** See PROMPT_notion-sync.mdc § "Physical Verification Checklist"
+- **Archiving operations:** See PROMPT_archiving-protocol.mdc § "Physical Verification Checklist"
+- **Assistant development:** See PROMPT_assistant-development.mdc § "Physical Verification Checklist"
+- **Debugging/analysis:** See PROMPT_debugging-and-root-cause-analysis.mdc § "Physical Verification Checklist"
+- **Validation audit:** See PROMPT_assistant-validation-audit.mdc § "Physical Verification Checklist"
+
+**Each checklist is context-specific but follows the same principle: Verify physically, not just logically.**
+
+---
+
+## When to Use This Principle
+
+**This principle applies to ALL operations:**
+- ✅ File creation, deletion, moving
+- ✅ Folder creation, renaming, archiving
+- ✅ Sync operations (Cursor ↔ Notion)
+- ✅ Code changes, configuration updates
+- ✅ Debugging, root cause analysis
+- ✅ **Pre-response verification** (when user asks "do I have X?" or "where is X?")
+- ✅ Any operation that can fail silently
+
+**This principle does NOT apply to:**
+- ❌ Pure logical operations (calculations, data transformations that don't affect filesystem)
+- ❌ Operations that have built-in verification (operations that fail if verification fails)
+
+---
+
+## Key Principles
+
+1. **Physical verification is mandatory** - Never skip verification
+2. **Logical ≠ Physical** - Command success ≠ actual success
+3. **Context-specific checklists** - Each rule defines its own verification checklist
+4. **BLOCKING requirement** - Cannot proceed without verification
+
+---
+
+## Integration with Other Rules
+
+**This principle is referenced by:**
+- PROMPT_file-management.mdc (file operations)
+- PROMPT_folder-structure-changes.mdc (folder operations)
+- PROMPT_notion-sync.mdc (sync operations)
+- PROMPT_archiving-protocol.mdc (archiving operations)
+- PROMPT_assistant-development.mdc (assistant creation)
+- PROMPT_assistant-validation-audit.mdc (validation)
+- PROMPT_debugging-and-root-cause-analysis.mdc (debugging)
+- PROMPT_document-editing.mdc (document operations)
+- PROMPT_communication-style.mdc (admitting uncertainty)
+- PROMPT_master-sync-update.mdc (sync updates)
+
+**Each rule:**
+- References this principle for core explanation
+- Defines its own context-specific verification checklist
+- Keeps only context-specific enforcement rules
+
+---
+
+**Last Updated:** 2025-12-29
+
+**Update History:**
+- 2025-12-29: Added "Pre-Response Verification Protocol" section to prevent wrong answers when user asks about file/folder existence. Root cause: AI assumed knowledge files when user asked about assistant PRD/Instructions, didn't verify folder structure first.

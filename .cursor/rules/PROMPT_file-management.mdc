@@ -1,0 +1,794 @@
+---
+description: File creation workflow, documentation discipline, pre-flight checklist, and archive protocol (requires AI compliance)
+globs:
+alwaysApply: true
+---
+
+# [PROMPT] File Management Rules - Workflow & Protocols
+
+**Enforcement Type:** [PROMPT] - Requires AI compliance (workflow, documentation decisions, and protocol rules cannot be automatically enforced by Cursor)
+
+**What this means:**
+- ❌ Cursor cannot automatically enforce pre-flight checklist workflow
+- ❌ Cursor cannot automatically enforce archive protocol
+- ❌ Cursor cannot automatically check if documentation should be created
+- ✅ AI must follow these rules when creating/managing files
+- ⚠️ User may need to prompt: "Follow PROMPT_file-management rules" if AI doesn't follow them
+
+## When to Use This Rule
+
+**This rule applies when:**
+- ✅ Creating new files (pre-flight checklist required)
+- ✅ Archiving individual files (not folders)
+- ✅ Managing working documents (where they go)
+- ✅ Documentation discipline decisions (when to create documents)
+
+**This rule does NOT apply when:**
+- ❌ Editing existing files (see PROMPT_document-editing.mdc)
+- ❌ Archiving folders/multiple files (see PROMPT_archiving-protocol.mdc)
+- ❌ Folder structure changes (see PROMPT_folder-structure-changes.mdc)
+- ❌ Need folder structure definitions (see AUTO_file-management.mdc)
+
+**Related Rules:**
+- **AUTO_file-management.mdc** - References for folder structure definitions (what exists, what it's called)
+- **PROMPT_document-editing.mdc** - For editing existing files (ONE CHANGE AT A TIME)
+- **PROMPT_archiving-protocol.mdc** - For archiving folders/multiple files (preserve-first approach)
+- **PROMPT_output-optimization.mdc** - For content quality (verbosity reduction, no repetition)
+- **PROMPT_communication-style.mdc** - For language/tone (applies to all documents)
+
+**Precedence when multiple rules apply:**
+- Creating new file → This rule (pre-flight checklist) + PROMPT_output-optimization (if working file) + PROMPT_communication-style (tone)
+- Editing existing file → PROMPT_document-editing (ONE CHANGE AT A TIME) + PROMPT_communication-style (tone)
+- Archiving individual file → This rule (archive protocol)
+- Archiving folder → PROMPT_archiving-protocol (preserve-first approach)
+
+## Boundaries
+
+**What this rule covers:**
+- ✅ File creation workflow (pre-flight checklist)
+- ✅ Documentation discipline (when to create documents)
+- ✅ Working-Files workflow (decision tree for where working files go)
+- ✅ Individual file archive protocol
+- ✅ File naming conventions (prefixes, date suffixes)
+
+**What this rule does NOT cover:**
+- ❌ Folder structure definitions (see AUTO_file-management.mdc)
+- ❌ Editing existing files (see PROMPT_document-editing.mdc)
+- ❌ Archiving folders/multiple files (see PROMPT_archiving-protocol.mdc)
+- ❌ Content quality rules (see PROMPT_output-optimization.mdc)
+- ❌ Language/tone rules (see PROMPT_communication-style.mdc)
+
+## Quick Reference
+
+**Key Principles:**
+- Pre-flight checklist is MANDATORY and BLOCKING (4 steps)
+- Working-Files decision tree: What folder are you working in?
+- Documentation discipline: Create only when it adds value
+- Archive protocol: Rename with ARCHIVE_ prefix, move to Working-Files
+- ONE active Instructions file (highest version), old versions in Working-Files
+
+**Critical Rules:**
+- Announce checklist completion BEFORE calling write() tool
+- **CRITICAL: KNW_ files MUST ALWAYS be in Knowledge Base** - harperOS KNW_ files → `harperOS/1_Knowledge-Base/`, XBTO AI KNW_ files → `XBTO AI/1_Knowledge-Base/`, NEVER in System/References/ or anywhere else
+- NO Working-Files in 0_Inputs or 1_Knowledge-Base
+- All working files MUST have date suffix and frontmatter
+- Document title must be bold text (`**Title**`), NOT H1 heading
+
+## File Type Architecture: Separation of Concerns (MANDATORY)
+
+**CRITICAL:** Each file type has a specific responsibility. Violating this causes duplication and confusion.
+
+**Architecture:**
+- **Instructions file** = Source of truth for behavioral rules (ONLY place for behavioral instructions)
+- **Knowledge files** = Templates/content only (NO behavioral instructions, reference Instructions instead)
+- **Workflow files** = Reference Instructions (don't duplicate rules, reference Instructions file)
+- **PROMPT files** = Reference Instructions (don't duplicate rules, reference Instructions file)
+
+**BLOCKING Check (Step 2.5):**
+Before creating Knowledge/Workflow/PROMPT file:
+- [ ] Verify it doesn't duplicate behavioral rules from Instructions
+- [ ] If behavioral rule needed, add to Instructions file (source of truth)
+- [ ] Reference Instructions file instead of duplicating rules
+- [ ] **BLOCKING:** Cannot create file until separation of concerns verified
+
+**Why This Matters:**
+- Duplicating behavioral rules across file types violates "ONLY ONCE" principle
+- Instructions file is the single source of truth
+- Other files reference Instructions, don't duplicate
+
+---
+
+## Systematic Fix Protocol (MANDATORY - BLOCKING)
+
+**When fixing ANY issue, you MUST follow this protocol:**
+
+1. **Find ALL instances** - Use grep/search to find ALL occurrences (not just obvious ones)
+2. **Document all locations** - List every file/location where issue exists
+3. **Apply fix to ALL locations** - Fix comprehensively, not ad-hoc
+4. **Verify fix** - Use grep/search to confirm ALL instances fixed
+5. **Re-test** - Confirm fix actually works
+
+**BLOCKING:** Cannot consider fix complete until all 5 steps pass.
+
+**Example:**
+- Issue: DRAFT marking appears in emails
+- Step 1: `grep -r "DRAFT\|draft" MCG\ Consult/` → Find ALL instances
+- Step 2: Document: Instructions file (1), Knowledge file (3), Workflow file (2)
+- Step 3: Remove from ALL 6 locations
+- Step 4: `grep -r "DRAFT\|draft" MCG\ Consult/` → Verify zero instances
+- Step 5: Test email generation → Confirm DRAFT marking doesn't appear
+
+---
+
+## CRITICAL PRINCIPLE: NEVER ASSUME, ALWAYS VERIFY
+
+**See PROMPT_never-assume-always-verify.mdc for the core principle and general enforcement rules.**
+
+**This rule applies the principle to file and folder operations:**
+
+**Context-Specific Enforcement (File/Folder Operations):**
+- ❌ **NEVER assume** folder rename was executed - **ALWAYS verify** old folder removed
+- ❌ **NEVER assume** files were moved - **ALWAYS verify** files exist in new location
+- ❌ **NEVER assume** sync completed - **ALWAYS verify** physical folder structure matches logical
+- ✅ **ALWAYS verify** physical folder structure after ANY folder operation
+- ✅ **ALWAYS verify** old folders removed (if rename occurred)
+- ✅ **ALWAYS verify** new folders exist (if rename occurred)
+- ✅ **ALWAYS verify** no duplicate folders exist
+
+**Physical Verification Checklist (MANDATORY after file/folder operations):**
+- [ ] List all folders in workspace (verify actual structure)
+- [ ] Check for duplicate folders (old name + new name both exist = FAILURE)
+- [ ] Check for old folders that should be removed (old folder exists after rename = FAILURE)
+- [ ] Check for missing new folders (new folder doesn't exist after rename = FAILURE)
+- [ ] Verify folder contents (no unique files in old folders)
+- [ ] Verify files exist in correct location (after creation/move)
+
+**BLOCKING:** Cannot consider any file/folder operation complete until physical verification passes.
+
+---
+
+## CRITICAL: SEQUENTIAL TASK COMPLETION PROTOCOL
+
+**BEFORE switching to a new task, you MUST complete all sequential items in the current task.**
+
+**When user provides a sequential task list (e.g., "process these 6 files sequentially"):**
+
+1. **ANNOUNCE:** "Processing [N] items sequentially. Starting with item #1: [name]"
+2. **PROCESS EACH ITEM:** Complete item #1 fully before moving to item #2
+3. **TRACK PROGRESS:** Use todo_write to track which items are completed
+4. **COMPLETION CHECK:** Before switching tasks, verify ALL items are complete
+5. **ANNOUNCE COMPLETION:** "All [N] items processed. Summary: [list what was added]"
+
+**BLOCKING RULES:**
+- ❌ **NEVER** switch to a different task until ALL sequential items are complete
+- ❌ **NEVER** assume partial completion is acceptable
+- ❌ **NEVER** skip items because "they're similar" or "I'll come back to it"
+- ✅ **ALWAYS** process items in order (1, 2, 3, 4, 5, 6...)
+- ✅ **ALWAYS** complete each item fully before moving to next
+- ✅ **ALWAYS** announce completion of entire sequence before accepting new tasks
+
+**If interrupted by user request:**
+1. **ACKNOWLEDGE:** "I'm currently processing [N] sequential items. I've completed [X] of [N]."
+2. **CLARIFY:** "Should I pause sequential processing to handle [new request], or complete all [N] items first?"
+3. **IF USER SAYS:** "Do [new request] first" → Complete new request, then return to sequential items
+4. **IF USER SAYS:** "Continue sequential" → Complete all remaining items, then handle new request
+
+**Validation Before Switching Tasks:**
+- [ ] All sequential items processed (check todo list)
+- [ ] Each item's output documented (what was added where)
+- [ ] Completion announced to user
+- [ ] No items skipped or deferred
+
+**Key Principle:** Sequential tasks are atomic - either complete ALL items or explicitly pause with user approval. Partial completion without user awareness violates systematic workflow.
+
+---
+
+## CRITICAL: FILE CREATION BLOCKING PROTOCOL
+
+**BEFORE creating ANY file, you MUST complete this blocking protocol:**
+
+1. **ANNOUNCE:** "Pre-flight checklist: Creating [file type] document"
+2. **STATE FILENAME:** "Filename: `[PREFIX]_[Description]_YYYY-MM-DD.md`"
+3. **STATE LOCATION:** "Location: `[exact path]`"
+4. **STATE FRONTMATTER:** "Frontmatter: Type: [PREFIX], Purpose: [description], Date: [YYYY-MM-DD], Status: [status]"
+5. **VALIDATE:** Confirm all match the rules below
+6. **ONLY THEN:** Create the file
+
+**If you cannot complete steps 1-5, DO NOT CREATE THE FILE. This is a BLOCKING requirement.**
+
+**CRITICAL ENFORCEMENT (BLOCKING):**
+- **You MUST announce the checklist completion in your response text BEFORE calling write() tool**
+- **The announcement must be visible in your response, not just in your thinking**
+- **If you call write() without announcing the checklist first, you have violated this rule**
+- **Pattern: Announce → Validate → Then call write() tool**
+- **Never call write() tool without the announcement in your response text**
+- **BLOCKING:** Cannot call write() tool until checklist is announced and validated in response text
+
+## CRITICAL: FILE DELETION/ARCHIVE PROTOCOL
+
+**NEVER delete files directly. Instead, archive them.**
+
+**When a file needs to be "deleted" (due to rename, consolidation, or obsolescence):**
+
+1. **STOP immediately** - Do not use the delete_file tool
+2. **Archive instead:**
+   - Rename file with `ARCHIVE_` prefix
+   - Add date suffix if not present: `ARCHIVE_[Original-Name]_YYYY-MM-DD.md`
+   - Move to appropriate `Working-Files/` folder:
+     - If file is in copilot folder: Move to `[Copilot-Name]/Working-Files/`
+     - If file is in System subfolder: Move to `System/[Subfolder]/Working-Files/`
+     - If file is in brand folder: Move to `[Brand]/Working-Files/` (if exists) or nearest appropriate Working-Files
+3. **Announce to user:** "Archived [filename] to [location] for manual review"
+4. **User will manually delete** after review
+
+**Examples:**
+- `Instructions_v1.md` → `ARCHIVE_Instructions_v1_2025-12-09.md` in `[Copilot]/Working-Files/`
+- `STRATEGY_Old-Approach.md` → `ARCHIVE_STRATEGY_Old-Approach_2025-12-09.md` in `Working-Files/`
+
+**Exception:** Temporary scratch files explicitly created for one-time use (e.g., validation scripts output). Still prefer archiving unless user explicitly approves deletion.
+
+**This rule applies SYSTEM-WIDE: all folders, all brands, all file types.**
+
+## CRITICAL: ONE ACTIVE INSTRUCTIONS FILE RULE
+
+**ONE active Instructions file. Old versions → Working-Files/. ALL copilot files stay IN copilot folder.**
+
+**If you violate this rule, the workspace becomes a mess and the user has to clean up after you.**
+
+**Rules:**
+- ✅ **ONLY ONE active Instructions file** in the main copilot folder (highest version number)
+- ✅ **ALL old Instructions versions** must be in `Working-Files/` folder
+- ✅ **ALL copilot files** (Instructions, PRD, working docs) stay IN copilot folder, never at root
+- ❌ **NEVER** have multiple Instructions files active in main folder
+- ❌ **NEVER** leave old Instructions versions in main folder
+- ❌ **NEVER** create copilot-specific files at workspace root
+
+**Enforcement:**
+- Before creating a new Instructions version, move the current active version to `Working-Files/`
+- Count Instructions files in main folder - should be exactly 1 (highest version)
+- If you find multiple Instructions files, immediately move old versions to `Working-Files/`
+
+## CRITICAL: INCREMENTAL VERSIONING RULE (BLOCKING)
+
+**EVERY file that is edited must be versioned (v1, v2, v3, v4...). The HIGHEST version number is the active one.**
+
+**BLOCKING ENFORCEMENT:**
+- ❌ **NEVER edit a file without checking version first**
+- ❌ **NEVER edit a file without archiving current version**
+- ❌ **NEVER edit a file without creating new incremented version**
+- ✅ **ALWAYS check version, archive current, create new version BEFORE editing**
+- ✅ **BLOCKING:** Cannot edit file until version check complete (Step 3.5 in pre-flight checklist)
+
+**This applies to:**
+- ✅ Instructions files (MANDATORY)
+- ✅ Knowledge files (KNW_*.md) - MANDATORY when edited
+- ✅ PRD files - MANDATORY when edited
+- ✅ Workflow files (WORKFLOW_*.md, PROMPT_*.md) - MANDATORY when edited
+- ✅ Any file that is edited (not just Instructions)
+
+**When you edit ANY existing file:**
+1. **Identify current version** - Check filename for v[N] (e.g., v2)
+2. **Archive current version** - Move to Working-Files/ (or appropriate archive location)
+3. **Create new version** - Increment version number (v2 → v3)
+4. **Update date suffix** - Use today's date (YYYY-MM-DD)
+5. **Update frontmatter** - Change Version field to new version number
+
+**❌ BAD:**
+```
+/[Copilot-Name]/
+├── Instructions_[Name].md ← CONFUSING (no version)
+├── Instructions_[Name]_v2.md ← Which is active?
+├── Instructions_[Name]_FINAL.md ← Not systematic
+└── Instructions_[Name]_ORIGINAL.md ← Not systematic
+```
+
+**✅ GOOD:**
+```
+/[Copilot-Name]/
+├── Instructions_[Name]_v4.md ← ACTIVE (highest version)
+└── Working-Files/
+    ├── Instructions_[Name]_v1.md (original)
+    ├── Instructions_[Name]_v2.md (second version)
+    └── Instructions_[Name]_v3.md (previous version)
+```
+
+**Naming rule:**
+- **Active version:** `Instructions_[Platform]_[Dept]_[Topic]_[Name]_v[N]_YYYY-MM-DD.md` (highest number = active)
+- **Archived versions:** Same naming, but in `Working-Files/` folder
+- ❌ **NEVER use `_Live` or `_FINAL` suffixes** - use version numbers only
+
+**When creating a new Instructions version:**
+
+**Pre-Creation Validation (MANDATORY - BLOCKING):**
+1. **List all Instructions files in target folder** - Use `ls Instructions_*.md` or equivalent to find ALL existing versions
+2. **Identify ALL version numbers** - Extract v1, v2, v3, etc. from all Instructions files
+3. **Identify highest version number** - Determine which is currently active (highest v[N])
+4. **If ANY versions exist:**
+   - Move ALL old versions to `Working-Files/` (not just the current active one)
+   - Create `Working-Files/` if it doesn't exist
+   - Verify all old versions moved before proceeding
+5. **Only then proceed to create new version**
+
+**Creation Workflow:**
+1. Create `Working-Files/` if it doesn't exist
+2. Move ALL existing Instructions versions to `Working-Files/` (MANDATORY - cannot skip)
+3. Identify next version number (e.g., if highest was v4, next will be v5)
+4. Create new version with incremented number: `Instructions_[Name]_v5.md`
+5. Update date suffix to today's date
+6. Verify only ONE Instructions file remains in main folder
+
+**Example workflow:**
+```
+Current state:
+/[Copilot-Name]/
+├── Instructions_Cassidy_MK_SEO_Copywriter_v3_2025-11-28.md ← ACTIVE
+└── Working-Files/
+    ├── Instructions_Cassidy_MK_SEO_Copywriter_v1_2025-11-20.md
+    └── Instructions_Cassidy_MK_SEO_Copywriter_v2_2025-11-25.md
+
+Creating v4:
+1. Archive v3: Move to Working-Files/
+2. Create v4: Instructions_Cassidy_MK_SEO_Copywriter_v4_2025-12-11.md
+3. Result: Only v4 in main folder, v1-v3 in Working-Files/
+```
+
+**Validation before creating new version (MANDATORY - BLOCKING):**
+- [ ] **ALL existing Instructions files listed** (used `ls Instructions_*.md` or equivalent)
+- [ ] **ALL version numbers identified** (v1, v2, v3, etc. extracted from filenames)
+- [ ] **Highest version number identified** (current active version)
+- [ ] **ALL old versions will be moved to Working-Files/** (not just current active - ALL versions)
+- [ ] **Working-Files/ folder exists or will be created**
+- [ ] New version number is incremented (v[N+1])
+- [ ] New version has today's date suffix
+- [ ] Only ONE Instructions file will remain in main folder after update
+- [ ] **CRITICAL:** Cannot proceed to file creation until ALL old versions are moved
+
+## MANDATORY PRE-FLIGHT CHECKLIST (BLOCKING)
+
+**CRITICAL: This checklist is MANDATORY and BLOCKING. You MUST complete ALL steps before creating ANY file. Failure to follow this checklist is a system violation.**
+
+**Step 1: Should This Document Exist? (REQUIRED - BLOCKING)**
+
+**Documentation Discipline Checks (MUST PASS ALL):**
+- [ ] **Did the user explicitly request a document?** → If NO: assess if document would be appropriate, then ASK before creating
+- [ ] **Can this be a section in existing doc?** → If YES: add section, don't create file
+- [ ] **Is this already documented elsewhere?** → If YES: link to it, don't duplicate
+- [ ] **Will this be read more than once?** → If NO: don't create, provide answer in response
+- [ ] **Is this outcome or process?** → Process = ephemeral, don't document (provide in response)
+- [ ] **Am I serving multiple audiences?** → If YES: use sections in ONE file
+- [ ] **Is this a Playbook or Standard?** → If YES: create as working file first, suggest promotion
+
+**If you fail any check above, STOP. Do not create new file.**
+
+**File Type and Purpose (REQUIRED):**
+- [ ] What type of document is this? (ANALYSIS, RECOMMENDATION, STRATEGY, DRAFT, VALIDATION, DOCUMENTATION, etc.)
+- [ ] Is this FOR a specific copilot/assistant? → **MANDATORY**: Use copilot's Working-Files/ (NEVER in main copilot folder)
+- [ ] Is this FOR system work? → Use System/[Subfolder]/Working-Files/ (e.g., System/Playbooks/Working-Files/)
+- [ ] Is this a final document (PRD, Instructions)? → Follow specific location rules (PRD next to Instructions, Instructions in copilot folder)
+- [ ] **CRITICAL CHECK**: If this is ANALYSIS, RECOMMENDATION, STRATEGY, DRAFT, VALIDATION → MUST go in Working-Files/, never in main folder
+- [ ] **VALIDATION:** If you cannot answer these questions, STOP and ask user for clarification
+
+**Step 2: Determine Correct Location (REQUIRED)**
+- [ ] **CRITICAL CHECK: Is this a knowledge file (KNW_ prefix)?** → **MANDATORY**: Must be in Knowledge Base (`[Brand]/1_Knowledge-Base/`), NEVER in System/References/ or anywhere else
+  - [ ] **harperOS KNW_ file?** → `harperOS/1_Knowledge-Base/[Commercial|Operations|Finance]/[Dept]/KNW_*.md`
+  - [ ] **XBTO AI KNW_ file?** → `XBTO AI/1_Knowledge-Base/[Dept]/KNW_*.md`
+  - [ ] **System-level KNW_ file?** → `[Brand]/1_Knowledge-Base/All_System/KNW_System_*.md`
+  - [ ] **If KNW_ file location is NOT Knowledge Base → STOP, correct location to Knowledge Base**
+- [ ] **Step 2.5: ONLY ONCE Check (BLOCKING - NEW)** - **BEFORE creating/editing ANY file:**
+  - [ ] **Search for existing information** - Use grep/search to find if information already exists elsewhere
+  - [ ] **Verify no duplication** - If information exists, reference it instead of duplicating
+  - [ ] **Check Instructions file** - If creating Knowledge/Workflow/PROMPT file, verify it doesn't duplicate behavioral rules from Instructions
+  - [ ] **BLOCKING:** Cannot create file until ONLY ONCE check passes (no duplication found or references added)
+- [ ] **Reference AUTO_file-management.mdc for folder structure definitions** (see AUTO_file-management.mdc § "Folder Structure & Naming" for complete structure)
+- [ ] **What folder are you working in?** (Use decision tree below)
+  - [ ] Analyzing/processing input files in `0_Inputs/Commercial/`, `0_Inputs/Finance/`, or `0_Inputs/Operations/`? → **CRITICAL: NO Working-Files in 0_Inputs** - Working files cannot live in inputs section. Move to appropriate location (e.g., `3_Commercial/[Dept]/Working-Files/` for commercial work)
+  - [ ] Analyzing/processing knowledge files in `1_Knowledge-Base/[Dept]/`? → Use appropriate Working-Files location (e.g., `3_Commercial/[Dept]/Working-Files/` for commercial knowledge work)
+  - [ ] Comparing input vs. knowledge files? → Use appropriate Working-Files location based on context (NOT in 0_Inputs)
+  - [ ] Working on copilot in `2_Assistants-and-Workflows/[Dept]/[Copilot]/`? → `2_Assistants-and-Workflows/[Dept]/[Copilot]/Working-Files/`
+  - [ ] System-level work in `System/[Subfolder]/`? → `System/[Subfolder]/Working-Files/`
+- [ ] **Is this a NEW assistant/copilot?** → Create new top-level folder: `[Dept]_[Copilot-Name]/` (NOT inside another assistant's folder)
+- [ ] **Is this document FOR an existing assistant?** → **MANDATORY**: Go to that assistant's `Working-Files/` folder (NEVER in main `[Copilot-Name]/` folder)
+- [ ] **Is this a working document (ANALYSIS, RECOMMENDATION, STRATEGY, DRAFT, VALIDATION)?** → **MANDATORY**: Must go in `[Folder-You're-Working-In]/Working-Files/`, NOT in main folder
+- [ ] **Is this document FOR a client copilot?** → Go to that copilot's `Working-Files/` (create folder if needed)
+- [ ] **Is this a System-level document?** → Start in `System/[Subfolder]/Working-Files/` (e.g., System/Playbooks/Working-Files/)
+- [ ] **CRITICAL: Cannot create Playbooks or Standards by default** → Must create as working file first, then suggest promotion
+- [ ] **CRITICAL CHECK**: Verify working documents are NOT going in main folder - they MUST go in Working-Files/
+- [ ] **CRITICAL CHECK**: **NO Working-Files in 0_Inputs** - See AUTO_file-management.mdc § "Folder Structure & Naming" for 0_Inputs structure
+- [ ] **CRITICAL CHECK**: Knowledge Base should NEVER have `Working-Files/` subfolder - See AUTO_file-management.mdc § "Folder Structure & Naming" for Knowledge Base structure
+- [ ] **VALIDATION:** Confirm exact path before proceeding
+
+**Step 3: Determine Correct Naming (REQUIRED - BLOCKING)**
+- [ ] **Step 3.5: Version Check (BLOCKING - NEW)** - **BEFORE editing ANY existing file:**
+  - [ ] **Check current version** - Identify version number in filename (e.g., v2)
+  - [ ] **Archive current version** - Move to Working-Files/ (MANDATORY before editing)
+  - [ ] **Increment version** - Create new version with incremented number (v2 → v3)
+  - [ ] **Update date suffix** - Use today's date (YYYY-MM-DD)
+  - [ ] **BLOCKING:** Cannot edit file until version check complete (current version archived, new version created)
+- [ ] **MANDATORY: All working files MUST have:**
+  - [ ] Date suffix `_YYYY-MM-DD.md` → Format: `[PREFIX]_[Description]_YYYY-MM-DD.md`
+  - [ ] Type field in frontmatter (ALL CAPS) → `Type: [PREFIX]` matching file prefix
+  - [ ] Frontmatter includes: Type, Purpose, Date, Status
+- [ ] Prefix matches file type (ANALYSIS_, RECOMMENDATION_, STRATEGY_, DRAFT_, VALIDATION_, DOCUMENTATION_, etc.)
+- [ ] Description is clear and specific (use hyphens, not underscores)
+- [ ] Date is today's date (YYYY-MM-DD format) - **GET CURRENT DATE, DO NOT GUESS**
+- [ ] **VALIDATION:** Write out full filename: `[PREFIX]_[Description]_YYYY-MM-DD.md` before creating
+
+**Step 4: Final Validation (REQUIRED - BLOCKING)**
+- [ ] **CRITICAL: Knowledge File Location Check (BLOCKING)** - If file has `KNW_` prefix:
+  - [ ] **Location is in Knowledge Base?** → `[Brand]/1_Knowledge-Base/` (NOT System/References/, NOT System/Playbooks/, NOT anywhere else)
+  - [ ] **Correct brand?** → harperOS KNW_ files in `harperOS/1_Knowledge-Base/`, XBTO AI KNW_ files in `XBTO AI/1_Knowledge-Base/`
+  - [ ] **System-level KNW_ file?** → `[Brand]/1_Knowledge-Base/All_System/KNW_System_*.md`
+  - [ ] **If KNW_ file location is NOT Knowledge Base → STOP, this is a BLOCKING violation**
+- [ ] Only create in permanent locations (Tier 1/2) if document is finalized AND user explicitly approves
+- [ ] Never create new folders - **EXCEPTION:** Create `Working-Files/` if it doesn't exist for a copilot
+- [ ] **Platform folders are OPTIONAL** - Cassidy is default, files go directly in copilot folder (no `Cassidy/` subfolder unless multiple platforms)
+- [ ] **CRITICAL: Never create an assistant inside another assistant's folder** - Each assistant must have its own top-level folder
+- [ ] **CRITICAL: Working documents MUST be in Working-Files/** - If file is ANALYSIS, RECOMMENDATION, STRATEGY, DRAFT, VALIDATION, or any working document, path MUST include `Working-Files/`
+- [ ] **CRITICAL: Never create cross-brand nested folders** - Never create `XBTO AI/.../harperOS/` or `harperOS/.../XBTO AI/` structures. Brand folders must be separate, not nested.
+- [ ] **CRITICAL: Verify brand context** - When creating folders or moving files, verify you're working in the correct brand folder (XBTO AI, harperOS, etc.), not creating nested brand structures
+- [ ] **CRITICAL - SYSTEMIC ISSUE: Document Title Formatting** - The document title MUST be bolded text (`**Document Title**`), NOT a heading (H1). This is because the title is saved in Notion's separate title field (the system-level page title). Using bold text for the title ensures that the first content section starts at H1 (not H2), maintaining proper visual hierarchy. If you use H1 for the title, Notion will pull it into the title field, forcing all content to start at H2, which creates a condensed, less readable document structure. **This has been a systemic issue - always verify the title is bolded text, not a heading.**
+- [ ] **FINAL CHECK:** Verify filename matches pattern: `[PREFIX]_[Description]_YYYY-MM-DD.md`
+- [ ] **FINAL CHECK:** Verify location is correct ([Folder-You're-Working-In]/Working-Files/) - Working-Files goes in the folder you're working in, not at a higher level
+- [ ] **FINAL CHECK:** If working document, verify path includes `Working-Files/` - if not, location is WRONG
+- [ ] **FINAL CHECK:** For nested folders (e.g., `System/Infrastructure/Cursor-Notion-Sync/src/`), Working-Files goes in that folder (`src/Working-Files/`), not at `System/Infrastructure/Working-Files/`)
+- [ ] **FINAL CHECK:** Verify frontmatter will be included with Type matching prefix
+- [ ] **FINAL CHECK:** Verify no cross-brand nested structures (e.g., `XBTO AI/0_Inputs/harperOS/` is FORBIDDEN)
+- [ ] **FINAL CHECK:** Verify document title is bolded text (`**Title**`), NOT H1 heading - this ensures first content section is H1, not H2
+
+**SYSTEMATIC ENFORCEMENT RULES:**
+
+1. **Before ANY file creation, you MUST:**
+   - **ANNOUNCE checklist completion in your response text** (visible to user)
+   - Complete ALL 4 steps above
+   - Write out the full filename with date
+   - Confirm the exact path
+   - Verify frontmatter structure
+   - **Only then call write() tool**
+
+2. **SELF-CHECK before write() call:**
+   - Did I announce the checklist in my response text?
+   - Did I state filename, location, frontmatter explicitly?
+   - If NO: Announce first, then call tool
+   - **Never call write() without visible announcement in response**
+
+3. **If ANY check fails:**
+   - STOP immediately
+   - Do NOT create the file
+   - Fix the issue
+   - Re-run the checklist
+   - Only proceed when ALL checks pass
+
+4. **Validation Questions to Ask Yourself:**
+   - Does the filename follow `[PREFIX]_[Description]_YYYY-MM-DD.md`?
+   - Is the prefix a valid type (ANALYSIS, RECOMMENDATION, STRATEGY, etc.)?
+   - Is the date today's date (not yesterday, not tomorrow)?
+   - Is the location correct ([Folder-You're-Working-In]/Working-Files/)?
+   - Will frontmatter be included with Type matching prefix?
+   - **CRITICAL - SYSTEMIC ISSUE:** Is the document title bolded text (`**Title**`), NOT an H1 heading? This ensures the first content section starts at H1 (not H2), maintaining proper visual hierarchy in Notion. The title is saved in Notion's separate title field, so it must be bolded text, not a heading.
+
+5. **Common Mistakes to Prevent:**
+   - ❌ Creating files without date suffix
+   - ❌ Creating files without frontmatter
+   - ❌ Using wrong prefix (e.g., CONFIG_ instead of STRATEGY_ or DOCUMENTATION_)
+   - ❌ Creating in wrong location (e.g., config/ instead of System/[Subfolder]/Working-Files/)
+   - ❌ Using wrong date format or wrong date
+- ❌ **SYSTEMIC ISSUE:** Using H1 heading for document title instead of bolded text - This forces all content to start at H2, creating a condensed, less readable structure. The title must be bolded text (`**Title**`) because it's saved in Notion's separate title field.
+
+**IF ANY CHECK FAILS: STOP. Do not create file. Fix the issue first. This is a BLOCKING requirement.**
+
+## Copilot Working-Files (CRITICAL)
+
+**MANDATORY RULE: ALL working documents FOR an assistant MUST go in that assistant's `Working-Files/` folder. NEVER create working documents in the main assistant folder.**
+
+**When writing documents FOR a client copilot:**
+
+**Default (Cassidy only - no platform folder):**
+- **Location:** `[Brand]/2_Assistants-and-Workflows/[Dept]/[Copilot-Name]/Working-Files/`
+- **Example:** `MK_SM_Newsletter-Copywriter/Working-Files/`
+- **CRITICAL**: All ANALYSIS, RECOMMENDATION, STRATEGY, DRAFT, VALIDATION files MUST go here, NOT in `[Copilot-Name]/`
+
+**Multi-Platform (if copilot has platform folders):**
+- **Location:** `[Brand]/2_Assistants-and-Workflows/[Dept]/[Copilot-Name]/[Platform]/Working-Files/`
+- **Example:** `MK_SM_Linkedin-Posts-Assistant/Cassidy/Working-Files/`
+- **CRITICAL**: All working documents MUST go here, NOT in `[Copilot-Name]/` or `[Platform]/`
+
+**Exception to "no new folders" rule:** If `Working-Files/` doesn't exist for the copilot, CREATE it
+
+**What goes in Working-Files (MANDATORY):**
+- **ALL** Analysis documents (e.g., `ANALYSIS_*.md`) - MUST be in Working-Files, never in main folder
+- **ALL** Recommendation documents (e.g., `RECOMMENDATION_*.md`) - MUST be in Working-Files
+- **ALL** Strategy documents (e.g., `STRATEGY_*.md`) - MUST be in Working-Files
+- **ALL** Draft versions of Instructions (e.g., `Instructions_*_v[N]_draft.md`) - MUST be in Working-Files
+- **ALL** Validation reports (e.g., `VALIDATION_*.md`) - MUST be in Working-Files
+- **ALL** Changelogs (e.g., `CHANGELOG_*.md`) - MUST be in Working-Files
+- **ALL** Before/after comparisons (e.g., `BEFORE-AFTER_*.md`) - MUST be in Working-Files
+- **ALL** Executive summaries for copilot work (e.g., `EXECUTIVE-SUMMARY_*.md`) - MUST be in Working-Files
+- **ALL** Temporary or working documents related to that specific copilot - MUST be in Working-Files
+
+**What does NOT go in Working-Files:**
+- ❌ PRD (Product Requirements Document) - PRD lives next to Instructions file, NOT in Working-Files
+- ❌ Final Instructions files - Instructions live in copilot folder (or platform folder if multi-platform)
+
+**CRITICAL ENFORCEMENT:**
+- ❌ **NEVER** create `ANALYSIS_*.md`, `RECOMMENDATION_*.md`, `STRATEGY_*.md`, or any working document directly in `[Copilot-Name]/` folder
+- ❌ **NEVER** create working documents in `[Platform]/` folder (only Instructions and PRD go there)
+- ✅ **ALWAYS** create working documents in `[Copilot-Name]/Working-Files/` (or `[Platform]/Working-Files/` if multi-platform)
+- ✅ **ALWAYS** create `Working-Files/` folder if it doesn't exist (this is the ONLY exception to "never create new folders")
+
+**MANDATORY: All working files MUST have:**
+1. **Date suffix: `_YYYY-MM-DD.md`**
+   - Format: `[PREFIX]_[Description]_YYYY-MM-DD.md`
+   - Examples: `ANALYSIS_LinkedIn-Learnings_2025-11-28.md`, `RECOMMENDATION_Wire-Newsletter_2025-11-29.md`
+   - Purpose: Enables quick identification of current vs. archived files
+
+2. **Type field in frontmatter (ALL CAPS)**
+   - Format: YAML frontmatter with `Type:` field matching file prefix
+   - Type must be in ALL CAPS and match the file prefix
+   - Example:
+     ```markdown
+     ---
+     Type: ANALYSIS
+     Purpose: [Brief description]
+     Date: 2025-11-29
+     Status: [Draft/For Review/Complete]
+     ---
+     ```
+   - Valid types: ANALYSIS, RECOMMENDATION, VALIDATION, AUDIT, CHANGELOG, SUMMARY, COMPLETE, DRAFT, BRIEF, etc.
+
+### Working-Files Rule (UNIFIED - ALL FILES)
+
+**Golden Rule:** ANY file automatically generated by Cursor lives in the corresponding `Working-Files/` folder within the folder it's working under.
+
+**No exceptions. No special cases. One rule everywhere.**
+
+**CRITICAL PRINCIPLES:**
+- **Knowledge Base (`1_Knowledge-Base/`):** See AUTO_file-management.mdc § "Folder Structure & Naming" for Knowledge Base structure. ONLY contains `KNW_` files when finalized. **NEVER create `Working-Files/` in Knowledge Base.** Assistants access entire Knowledge Base folders, and working files would confuse them.
+- **Inputs (`0_Inputs/`):** See AUTO_file-management.mdc § "Folder Structure & Naming" for 0_Inputs structure. **SIMPLE structure following Golden Rule (SIMPLE · PREDICTABLE · SYSTEMATIC):**
+  - **ONLY 3 categories:** `Commercial/`, `Finance/`, `Operations/` (no department subfolders)
+  - **NO Working-Files:** Working files cannot live in inputs section - use appropriate location (e.g., `3_Commercial/[Dept]/Working-Files/`)
+  - **NO Transcripts folder:** Transcripts live directly in `Commercial/`, `Finance/`, or `Operations/` categories
+  - **Files only:** Input documents as dropped, organized by category only
+
+**Why This Matters:**
+- Assistants can have access to entire Knowledge Base folders (e.g., CS assistant accesses entire `CS_Client-Services/` folder)
+- If `Working-Files/` exists in Knowledge Base, assistants will read those files and get confused
+- Knowledge Base = final output only (`KNW_` files)
+- Inputs = source material + working files = everything needed to CREATE knowledge files
+
+**Decision Tree:**
+```
+What folder are you working in?
+│
+├─ 0_Inputs/Commercial/ or Finance/ or Operations/
+│  └─ → ❌ NEVER create Working-Files/ here
+│     (0_Inputs structure is SIMPLE: Only Commercial/, Finance/, Operations/ categories)
+│     (Working files cannot live in inputs section)
+│     (Use appropriate location: 3_Commercial/[Dept]/Working-Files/ for commercial work)
+│
+├─ 1_Knowledge-Base/[Dept]/
+│  └─ → ❌ NEVER create Working-Files/ here
+│     (Knowledge Base ONLY has KNW_ files - final output only)
+│     (Use appropriate location: 3_Commercial/[Dept]/Working-Files/ for commercial knowledge work)
+│
+├─ [Brand]/2_Assistants-and-Workflows/[Dept]/[Copilot]/
+│  └─ → [Copilot]/Working-Files/
+│
+├─ System/Playbooks/
+│  └─ → System/Playbooks/Working-Files/
+│
+├─ System/Standards/
+│  └─ → System/Standards/Working-Files/
+│
+├─ System/Templates/
+│  └─ → System/Templates/Working-Files/
+│
+├─ System/Infrastructure/
+│  └─ → System/Infrastructure/Working-Files/
+│     └─ Scripts (`.sh`) → System/Infrastructure/Working-Files/Scripts/
+│     └─ Script outputs (`.txt`) → System/Infrastructure/Working-Files/Script-Outputs/
+│
+├─ System/Infrastructure/[Subfolder]/[Nested-Folder]/
+│  └─ → System/Infrastructure/[Subfolder]/[Nested-Folder]/Working-Files/
+│     └─ Example: System/Infrastructure/Cursor-Notion-Sync/src/
+│        └─ → System/Infrastructure/Cursor-Notion-Sync/src/Working-Files/
+│
+└─ System/[Any-Subfolder]/
+   └─ → System/[Subfolder]/Working-Files/
+      └─ Default for cross-cutting work: System/Strategy/Working-Files/
+```
+
+**Examples:**
+- Analyzing input files in `0_Inputs/Commercial/`? → **NO Working-Files in 0_Inputs** - Use `3_Commercial/[Dept]/Working-Files/` (e.g., `3_Commercial/MK_Marketing/Working-Files/`)
+- Analyzing knowledge files in `1_Knowledge-Base/Commercial/MK_Marketing/` to update them? → Use `3_Commercial/MK_Marketing/Working-Files/` (NOT in Knowledge Base, NOT in 0_Inputs)
+- Comparing input file vs. knowledge file? → Use appropriate Working-Files location based on context (e.g., `3_Commercial/[Dept]/Working-Files/`)
+- Working on a copilot? → `[Brand]/2_Assistants-and-Workflows/[Dept]/[Copilot]/Working-Files/`
+- Working on a playbook? → `System/Playbooks/Working-Files/`
+- Working on infrastructure? → `System/Infrastructure/Working-Files/`
+- Working in nested infrastructure folder (e.g., `System/Infrastructure/Cursor-Notion-Sync/src/`)? → `System/Infrastructure/Cursor-Notion-Sync/src/Working-Files/`
+- Cross-cutting system work? → `System/Strategy/Working-Files/` (default)
+
+**CRITICAL:** 
+- **NEVER create `Working-Files/` in Knowledge Base** - assistants access entire Knowledge Base folders and will read working files, causing confusion
+- **NEVER create `Working-Files/` in 0_Inputs** - Working files cannot live in inputs section. Use appropriate location (e.g., `3_Commercial/[Dept]/Working-Files/`)
+- **0_Inputs structure is SIMPLE:** Only `Commercial/`, `Finance/`, `Operations/` categories (no department subfolders, no Working-Files, no Transcripts folder)
+- **Golden Rule:** SIMPLE · PREDICTABLE · SYSTEMATIC - 0_Inputs is for input files only, organized by 3 categories
+
+**MANDATORY: All working files MUST have:**
+1. **Date suffix: `_YYYY-MM-DD.md`**
+   - Format: `[PREFIX]_[Description]_YYYY-MM-DD.md`
+   - Purpose: Enables quick identification of current vs. archived files
+
+2. **Type field in frontmatter (ALL CAPS)**
+   - Format: YAML frontmatter with `Type:` field matching file prefix
+   - Type must be in ALL CAPS and match the file prefix
+   - Example:
+     ```markdown
+     ---
+     Type: ANALYSIS
+     Purpose: [Brief description]
+     Date: 2025-11-29
+     Status: [Draft/For Review/Complete]
+     ---
+     ```
+   - Valid types: ANALYSIS, RECOMMENDATION, VALIDATION, AUDIT, CHANGELOG, SUMMARY, COMPLETE, DRAFT, BRIEF, STRATEGY, DOCUMENTATION, FIXES-REQUIRED, etc.
+   - **CRITICAL:** Prefix MUST match Type (e.g., `STRATEGY_` file → `Type: STRATEGY`)
+
+**Exception:** Scripts (`.sh`) and script outputs (`.txt`) don't require date suffix or frontmatter
+
+**Rule:** All working documents go to `[Folder-You're-Working-In]/Working-Files/`. Only finalized documents graduate to permanent locations (Playbooks/, Standards/, etc.).
+
+## Violation Protocol
+
+**If you create a file that violates naming or location rules:**
+
+1. **STOP immediately** - Do not continue with any other work
+2. **Delete the incorrectly named/placed file**
+3. **Re-run the MANDATORY PRE-FLIGHT CHECKLIST** (above)
+4. **Create the file with correct name and location**
+5. **Verify:**
+   - ✅ Correct location ([Folder-You're-Working-In]/Working-Files/)
+   - ✅ Correct naming: `[PREFIX]_[Description]_YYYY-MM-DD.md`
+   - ✅ Frontmatter present with Type field matching prefix
+   - ✅ Date suffix matches today's date
+
+**Common Violations to Prevent:**
+- ❌ Files without date suffix (e.g., `CONFIG-STRATEGY.md` instead of `STRATEGY_Notion-Sync-Config_2025-12-08.md`)
+- ❌ Files without frontmatter (missing Type field)
+- ❌ Files in wrong location (e.g., config docs in `config/` instead of `System/Infrastructure/Working-Files/`)
+- ❌ **Working documents in main copilot folder** (e.g., `ANALYSIS_*.md` in `[Copilot-Name]/` instead of `[Copilot-Name]/Working-Files/`)
+- ❌ **Working files in Knowledge Base** (e.g., `1_Knowledge-Base/[Dept]/Working-Files/` - assistants access entire Knowledge Base folders and will read working files, causing confusion)
+- ❌ **Working files in 0_Inputs** (e.g., `0_Inputs/Commercial/Working-Files/` - Working files cannot live in inputs section)
+- ❌ **Department subfolders in 0_Inputs** (e.g., `0_Inputs/Commercial/BD_Sales/` - 0_Inputs structure is SIMPLE: only Commercial/, Finance/, Operations/)
+- ❌ **Transcripts folder in 0_Inputs** (e.g., `0_Inputs/Transcripts/` - Transcripts live directly in Commercial/, Finance/, or Operations/)
+- ❌ Files with wrong prefix (e.g., `CONFIG_` instead of `STRATEGY_` or `DOCUMENTATION_`)
+- ❌ Files created directly in Tier 1/2 without starting in Working-Files first
+- ❌ **Cross-brand nested folders** (e.g., `XBTO AI/0_Inputs/harperOS/` or `harperOS/2_Assistants-and-Workflows/XBTO AI/`) - Brand folders must be separate, not nested. See `Playbook_File-Management_2025-12-11.md` § "Cross-Brand Nested Folder Prevention" for complete prevention guidance.
+
+**Root Cause Analysis:**
+Violations happen when the pre-flight checklist is skipped. To prevent this:
+- The checklist is now BLOCKING (cannot proceed without completion)
+- You must announce filename, location, and frontmatter BEFORE creating
+- **You MUST announce the checklist in your response text BEFORE calling write() tool**
+- **The announcement must be visible in your response, not just in your thinking**
+- **If you call write() without announcing the checklist first, you have violated this rule**
+- If you cannot state these explicitly, DO NOT CREATE THE FILE
+
+**Foolproof Enforcement Pattern:**
+1. **In your response text, announce:** "Pre-flight checklist: Creating [type] document"
+2. **State:** Filename, Location, Frontmatter
+3. **Then and only then:** Call write() tool
+4. **Never call write() without the announcement visible in your response text**
+
+**NEW DOCUMENT WORKFLOW (MANDATORY):**
+- **All new documents MUST start in `[Folder-You're-Working-In]/Working-Files/`**
+- **CRITICAL: Cannot create Playbooks or Standards by default**
+  - Must create as working file first (e.g., `DRAFT_Playbook_*.md` or `ANALYSIS_*.md`)
+  - Can suggest adding to existing playbook/standard
+  - Can suggest creating new playbook/standard, but cannot create it directly
+  - User must explicitly approve creation of new Playbook_ or System_ files
+- Only move to permanent location (Tier 1/2) after:
+  - Document is finalized
+  - Content is validated
+  - User explicitly approves graduation
+- **Exception:** Updating existing documents in permanent locations (edit in place)
+- **Never:** Create new documents directly in Tier 1/2 folders
+
+---
+
+## Documentation Discipline (PREVENTS BLOAT)
+
+### Document Creation Decision Logic
+
+**When to ASK about creating a document:**
+- Analysis or recommendations that will be referenced later
+- Setup/configuration instructions that others will need
+- Decisions or recommendations that need to be tracked
+- Complex information that benefits from structured format
+
+**When to provide answer directly (NO document):**
+- Quick answers to questions
+- Simple recommendations or suggestions
+- One-time clarifications
+- Comparisons or evaluations that are conversational
+
+**Process:**
+1. **Assess:** Would a document be more useful than an in-response answer?
+2. **If YES:** Ask user: "This seems like it would benefit from a document. Should I create [Document Type] for [Purpose]?"
+3. **If NO:** Provide answer directly in response
+4. **Wait for approval:** Only create document after user confirms
+
+**Balance Rule:** Create documents when they add value (reference, tracking, sharing), not for every request. When in doubt, ask.
+
+### Maximum Documents Per Task
+
+**Default:** ONE comprehensive document per major task
+
+**Structure:**
+- Executive Summary (1 page - TL;DR)
+- Core Content (5-8 pages)
+- Deployment Guide (1 page)
+- Appendix (reference only)
+
+**Exception:** Separate team brief ONLY for non-technical stakeholders. Max 2 files total.
+
+### Mandatory Length Limits
+
+| Document Type | Max Words | Max Pages |
+|--------------|-----------|-----------|
+| Executive Summary | 500 | 1 |
+| Team Brief | 1,000 | 2 |
+| Analysis/Implementation | 5,000 | 10 |
+| Technical Spec | 2,500 | 5 |
+
+**Enforcement:** Validate word count before saving. If over limit, cut ruthlessly.
+
+### Working-Files Retention
+
+**What belongs:**
+- ✅ Raw data files (CSV, Excel)
+- ✅ Version backups (archived instructions with `_vN` suffix)
+- ✅ ONE active scratchpad (if ongoing task)
+
+**What does NOT belong:**
+- ❌ Multiple "final" documents
+- ❌ Anything with "Complete" status
+- ❌ Multiple summaries/briefs/reports for same task
+- ❌ Process validation files (VALIDATION_, INTEGRATION_, COMPRESSION_)
+
+### Forbidden Patterns
+
+**NEVER create:**
+- ❌ "How to use this document" sections
+- ❌ "Documentation index" files
+- ❌ "Reading guide by role"
+- ❌ "Navigation guide" (only if 50+ files exist)
+- ❌ Separate executive summary file
+- ❌ Separate before/after file
+- ❌ Separate completion report
+- ❌ **Cross-brand nested folders** (e.g., `XBTO AI/0_Inputs/harperOS/` or `harperOS/2_Assistants-and-Workflows/XBTO AI/`)
+  - **Why:** Brand folders must be separate, not nested. Nested structures cause files to sync to wrong Notion workspace.
+  - **Root Cause:** File organization code treated brand names as department names, creating nested structures.
+  - **Prevention:** Always verify brand context when creating folders. Use absolute paths or verify you're in the correct brand folder.
+  - **Reference:** See `Playbook_File-Management_2025-12-11.md` § "Cross-Brand Nested Folder Prevention" for full root cause analysis and prevention guidance.
+
+### Single Source of Truth
+
+If same information appears in 2+ places, you're violating this rule.
+
+**Fix:**
+1. Choose ONE canonical location
+2. Other docs link: "See [Doc] § [Section]"
+3. NEVER copy/paste information across files
+
+### Cleanup Triggers
+
+**When user says "audit docs" or "check bloat":**
+1. Count total files in Working-Files/
+2. Identify files with "Complete" status still there
+3. Identify duplicate content
+4. Recommend consolidation
+
+**When user says "clean working files":**
+1. Identify completed tasks
+2. Propose archiving intermediate docs
+3. Execute after approval

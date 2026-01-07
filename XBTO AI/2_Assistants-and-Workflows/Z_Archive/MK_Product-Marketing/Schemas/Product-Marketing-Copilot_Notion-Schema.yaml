@@ -1,0 +1,226 @@
+openapi: 3.1.0
+info:
+  title: Product Marketing (Notion – Competitive Intelligence)
+  version: "1.0.0"
+
+servers:
+  - url: https://api.notion.com
+
+paths:
+  /v1/databases/{{NOTION_DATABASE_ID}}:
+    get:
+      operationId: getDatabase
+      summary: Retrieve database schema
+      parameters:
+        - name: Notion-Version
+          in: header
+          required: true
+          schema: { type: string }
+          example: "2022-06-28"
+      responses: { "200": { description: OK } }
+
+  /v1/databases/{{NOTION_DATABASE_ID}}/query:
+    post:
+      operationId: queryFindings
+      summary: Query competitive intelligence findings
+      parameters:
+        - name: Notion-Version
+          in: header
+          required: true
+          schema: { type: string }
+          example: "2022-06-28"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                filter: { type: object }
+                sorts:
+                  type: array
+                  items: { type: object }
+                page_size: { type: integer, example: 50 }
+      responses: { "200": { description: OK } }
+
+  /v1/pages:
+    post:
+      operationId: createFinding
+      summary: Create a new finding, report, or competitor entry
+      parameters:
+        - name: Notion-Version
+          in: header
+          required: true
+          schema: { type: string }
+          example: "2022-06-28"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [parent, properties]
+              properties:
+                parent:
+                  type: object
+                  required: [database_id]
+                  properties:
+                    database_id:
+                      type: string
+                      example: "{{NOTION_DATABASE_ID}}"
+                properties:
+                  type: object
+                  description: >
+                    Database properties. "Title" is Title, "Type" is Select,
+                    "Workflow" is Select, "Status" is Select, "Priority" is Select,
+                    "Date" is Date, "Competitor" is Select, "Category" is Select,
+                    "Audience_Segment" is Select, "Market_Impact" is Select,
+                    "Source" is URL, "Summary" is Text, "Comparison_Grid" is Text,
+                    "Action Items" is Text.
+                  properties:
+                    Title:
+                      type: object
+                      properties:
+                        title:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              text:
+                                type: object
+                                properties:
+                                  content:
+                                    type: string
+                                    example: "Coinbase launches new custody product"
+                    Type:
+                      type: object
+                      properties:
+                        select:
+                          type: object
+                          properties:
+                            name: { type: string, example: "Finding" }
+                    Workflow:
+                      type: object
+                      properties:
+                        select:
+                          type: object
+                          properties:
+                            name: { type: string, example: "Competitive Analysis" }
+                    Status:
+                      type: object
+                      properties:
+                        select:
+                          type: object
+                          properties:
+                            name: { type: string, example: "Active" }
+                    Priority:
+                      type: object
+                      properties:
+                        select:
+                          type: object
+                          properties:
+                            name: { type: string, example: "High" }
+                    Date:
+                      type: object
+                      properties:
+                        date:
+                          type: object
+                          properties:
+                            start: { type: string, format: date, example: "2025-11-06" }
+                    Competitor:
+                      type: object
+                      properties:
+                        select:
+                          type: object
+                          properties:
+                            name: { type: string, example: "Coinbase" }
+                    Category:
+                      type: object
+                      properties:
+                        select:
+                          type: object
+                          properties:
+                            name: { type: string, example: "Product" }
+                    Audience_Segment:
+                      type: object
+                      properties:
+                        select:
+                          type: object
+                          properties:
+                            name: { type: string, example: "Your Customers" }
+                    Market_Impact:
+                      type: object
+                      properties:
+                        select:
+                          type: object
+                          properties:
+                            name: { type: string, example: "Gaining" }
+                    Source:
+                      type: object
+                      properties:
+                        url: { type: string, example: "https://example.com/article" }
+                    Summary:
+                      type: object
+                      properties:
+                        rich_text:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              text:
+                                type: object
+                                properties:
+                                  content: { type: string, example: "Key insight here" }
+                    Comparison_Grid:
+                      type: object
+                      properties:
+                        rich_text:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              text:
+                                type: object
+                                properties:
+                                  content: { type: string, example: "Feature comparison grid data" }
+                    Action Items:
+                      type: object
+                      properties:
+                        rich_text:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              text:
+                                type: object
+                                properties:
+                                  content: { type: string, example: "Review positioning" }
+      responses: { "200": { description: OK } }
+
+  /v1/pages/{page_id}:
+    patch:
+      operationId: updateFinding
+      summary: Update an existing finding or report
+      parameters:
+        - name: page_id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: Notion-Version
+          in: header
+          required: true
+          schema: { type: string }
+          example: "2022-06-28"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                properties:
+                  type: object
+                  description: >
+                    Update any database properties. Same structure as create.
+      responses: { "200": { description: OK } }
+

@@ -1,0 +1,283 @@
+---
+description: Naming conventions and formatting rules for Knowledge and Reference files
+globs: "**/KNW_*.md,**/REF_*.md,**/Knowledge/**/*.md"
+alwaysApply: false
+---
+
+# [AUTO] Knowledge File Standards
+
+**Enforcement Type:** [AUTO] - Can be automatically enforced (naming and structure can be validated)
+
+**What this means:**
+- ✅ Cursor can validate naming patterns and file structure via linters/validators
+- ✅ File structure can be checked automatically
+- ⚠️ Still requires AI compliance for content quality (formatting, structure)
+
+# Knowledge File Standards
+
+## CRITICAL: Knowledge File Location (MANDATORY - BLOCKING)
+
+**MANDATORY RULE:** ALL knowledge files with `KNW_` prefix MUST ALWAYS be located in the Knowledge Base (`1_Knowledge-Base/`) of the correct brand.
+
+**Location Rules:**
+- ✅ **harperOS knowledge files** → `harperOS/1_Knowledge-Base/[Commercial|Operations|Finance]/[Dept]/KNW_*.md`
+- ✅ **XBTO AI knowledge files** → `XBTO AI/1_Knowledge-Base/[Dept]/KNW_*.md`
+- ✅ **System-level knowledge files** → `[Brand]/1_Knowledge-Base/All_System/KNW_System_*.md`
+- ❌ **NEVER in System/References/** - Knowledge files belong in Knowledge Base, not System folder
+- ❌ **NEVER in System/Playbooks/** - Knowledge files belong in Knowledge Base
+- ❌ **NEVER in any other location** - Knowledge files MUST be in Knowledge Base
+
+**Examples:**
+- ✅ `harperOS/1_Knowledge-Base/Commercial/MK_Marketing/KNW_MK_Brand-Voice_2025-12-29.md`
+- ✅ `XBTO AI/1_Knowledge-Base/All_System/KNW_System_Cursor-Rules-System-Architecture_2025-12-29.md`
+- ✅ `XBTO AI/1_Knowledge-Base/BD_Sales/KNW_BD_Sales-Process-Overview_2025-11-10.md`
+- ❌ `System/References/KNW_System_*.md` (WRONG - must be in Knowledge Base)
+- ❌ `System/Playbooks/KNW_System_*.md` (WRONG - must be in Knowledge Base)
+
+**Enforcement:**
+- This is a BLOCKING requirement - cannot create KNW_ file outside Knowledge Base
+- Pre-flight checklist (PROMPT_file-management.mdc) must verify location before creating
+- If KNW_ file is found outside Knowledge Base, it must be moved immediately
+
+**Why This Matters:**
+- Assistants access entire Knowledge Base folders - files outside Knowledge Base won't be found
+- Knowledge Base is the single source of truth for all knowledge files
+- System folder is for infrastructure, not knowledge content
+
+---
+
+## Standardized Naming Convention (MANDATORY)
+
+**All assistant files share common elements (100% taxonomy match):**
+- `[Dept]_` - Department prefix (MK_, BD_, CS_, HR_, etc.)
+- `[Topic]_` - Subject prefix (SM_, SEO_, etc.) - MANDATORY for Marketing knowledge files
+- `[Name]` - File name (assistant-specific or general topic name)
+- `_YYYY-MM-DD` - Date (enables at-a-glance freshness tracking)
+
+**Knowledge file-specific:**
+- `KNW_` - Knowledge file prefix
+- No version number (knowledge files are versioned by content updates, tracked via date)
+
+## File Naming Convention
+
+**Format:** `KNW_[Dept]_[Topic]_[Name]_YYYY-MM-DD.md`
+
+**Component Breakdown:**
+- `KNW_` - Knowledge file prefix
+- `[Dept]_` - Department prefix (MK_, BD_, CS_, HR_, etc.)
+- `[Topic]_` - Subject prefix (SM_, SEO_, etc.) - MANDATORY for Marketing knowledge files
+- `[Name]` - File name (use hyphens: Article-Examples-and-Structure, Tone-of-Voice)
+- `_YYYY-MM-DD` - Date (creation or last major update date) - enables freshness tracking
+
+**Prefixes:**
+- `KNW_` = Knowledge file (core content)
+- `REF_` = Reference file (supporting docs, often PDFs) - Format: `REF_[Dept]_[Topic]_[Name].[ext]`
+
+**Department Codes:**
+- `BD` = Business Development / Sales
+- `CS` = Client Services
+- `HR` = People & Culture
+- `RC` = Risk & Compliance
+- `MK` = Marketing
+- `BU` = Business & Brand
+- `PT` = Productivity (Next Actions)
+- `FO` = FinOps (Financial Operations)
+- `System` = System-level (all assistants)
+
+**XBTO Entity Naming (FinOps - CRITICAL):**
+- ✅ **XCOF Funds** - Correct (XBTO Crypto Opportunities Fund)
+- ✅ **XBTOI DMM** - Correct (XBTO International - Designated Market Making)
+  - ❌ NOT "XBTI-DMM" or "XBTI DMM"
+- ✅ **XBTOI Lago** - Correct (XBTO International - Lago operations)
+  - ❌ NOT "XBTI-Logo Bonds" or "XBTI-Logo"
+- ✅ **Stablehouse** - Correct (single word, platform operations)
+  - ❌ NOT "Stable House" or "Stablehouse Platform"
+
+**Subject Prefixes (Marketing - MANDATORY):**
+- `SM_` = Social Media
+- `SEO_` = SEO
+- `BU_` = Business & Brand (for BU department)
+
+**Valid Examples:**
+```
+✅ KNW_MK_SEO_Article-Examples-and-Structure_2025-11-28.md
+✅ KNW_MK_SEO_Keyword-Research-Templates_2025-12-02.md
+✅ KNW_MK_SM_LinkedIn-Post-Archetypes-and-Examples_2025-11-27.md
+✅ KNW_MK_SM_Newsletter-Examples-and-Structure_2025-11-28.md
+✅ KNW_HR_Benefits-and-Compensation_2025-11-15.md (no subject prefix for HR)
+✅ KNW_BD_Sales-Process-Overview_2025-11-10.md (no subject prefix for BD)
+✅ KNW_System_Communication-and-Behavior-Standards_2025-11-20.md (system-level)
+✅ REF_HR_ADGM-Data-Protection-Regulations-2021.pdf (Reference files use year in name, not date suffix)
+```
+
+**Invalid Examples:**
+```
+❌ KNW_MK_SEO-Article-Examples-and-Structure.md (missing underscore after Topic, missing date)
+❌ KNW_SEO-Article-Examples.md (missing Dept prefix, missing date)
+❌ KNW_MK_Article-Examples.md (missing Topic prefix for Marketing, missing date)
+❌ KNW_MK_SEO_Article-Examples-and-Structure_2025-11-28 (missing .md extension)
+```
+
+**Reference Examples from Codebase:**
+- See @XBTO AI/1_Knowledge-Base/HR_People/KNW_HR_Benefits-and-Compensation.md for standard knowledge file structure
+- See @XBTO AI/1_Knowledge-Base/All_System/KNW_System_Communication-and-Behavior-Standards.md for system-level knowledge file
+- See @XBTO AI/1_Knowledge-Base/BD_Sales/KNW_BD_Master-Retrieval-BD-Trainee.md for Master Retrieval file example
+
+## Master Retrieval File (MANDATORY if 3+ knowledge files)
+
+**When:** Any copilot with 3+ knowledge files MUST have a Master Retrieval file
+
+**Naming:** `KNW_[Dept]_[Topic]_Master-Retrieval-[Assistant-Name]_YYYY-MM-DD.md`
+
+**Format follows standardized convention:**
+- `KNW_` - Knowledge file prefix
+- `[Dept]_` - Department prefix
+- `[Topic]_` - Subject prefix (MANDATORY for Marketing)
+- `Master-Retrieval-` - Fixed component
+- `[Assistant-Name]` - Copilot name (use hyphens)
+- `_YYYY-MM-DD` - Date (creation or last major update date)
+
+**Examples:**
+```
+✅ KNW_MK_SM_Master-Retrieval-LinkedIn-Posts-Assistant_2025-11-27.md
+✅ KNW_MK_SEO_Master-Retrieval-Keyword-Research-Assistant_2025-12-02.md
+✅ KNW_BD_Master-Retrieval-Sales-Trainee_2025-11-15.md (no subject prefix for BD)
+```
+
+**Purpose:** Routes queries to correct files/sections, speeds up retrieval, reduces hallucination
+
+**Required Sections:**
+1. Canonical Knowledge Files (exact names)
+2. Retrieval Logic (intent → file mapping)
+3. High-Value Anchors (file.md → § Section)
+4. Intent Shortcuts (query → route table)
+5. Escalation Contacts
+
+## Notion Formatting Rules (MANDATORY)
+
+**GOLDEN RULE: Main document title is H1 with diamond bullet (⬥). All major sections are H1 with ⬥. Never skip heading levels. Always follow strict hierarchy: Main Title (H1 with ⬥) → H1 (with ⬥) → H2 → H3 → Bold.**
+
+**For Knowledge Files (Standard Documents):**
+
+**Main Document Title:**
+```
+❌ **Benefits Guide** (bold text - not a heading)
+❌ # Benefits Guide (missing diamond bullet)
+✅ # ⬥ Benefits Guide (H1 with diamond bullet)
+```
+
+**Content Hierarchy (MANDATORY - Never Skip Levels):**
+- **H1 with ⬥ (`# ⬥ Title`)**: Main document title and all major sections (e.g., "Executive Summary", "What This Covers")
+- **H2 (`##`)**: Subsections directly under H1 (MANDATORY - cannot skip to H3)
+- **H3 (`###`)**: Detailed breakdowns directly under H2 (MANDATORY - cannot skip to bold)
+- **Bold text (`**Header:**`)**: Granular sub-headers within H3 sections ONLY (NOT H4 - Notion only supports H1, H2, H3)
+
+**Why:** Using H1 with diamond bullet (⬥) for the main title and all major sections provides visual consistency and proper hierarchy. The diamond bullet marks all H1 headings clearly.
+
+**CRITICAL: Never Skip Heading Levels**
+
+**Mandatory Structure:**
+```
+# ⬥ Main Document Title (H1 with diamond bullet)
+
+**Prepared for:** [Name]  
+**Date:** [Date]  
+**Purpose:** [Purpose]
+
+# ⬥ First Major Section (H1 with diamond bullet)
+
+## Subsection (H2) - MANDATORY before H3
+
+### Detailed Breakdown (H3) - MANDATORY before bold headers
+
+**Granular Header (Bold - only within H3 sections)**
+```
+
+**Common Violations to Prevent:**
+- ❌ Main title as bold text → Should be H1 with ⬥
+- ❌ Major sections as H2 → Should be H1 with ⬥
+- ❌ H1 without ⬥ → Must include ⬥ for all H1 headings
+- ❌ H1 directly to H3 (skipping H2) → Must use H2 first
+- ❌ H2 directly to bold text (skipping H3) → Must use H3 first
+- ❌ Using H4 (`####`) → Notion doesn't support H4, use bold text instead
+- ❌ Bold headers under H1 or H2 → Convert to H2 or H3 respectively
+
+**Self-Validation Before Creating/Editing Knowledge Files:**
+- [ ] Main title is H1 with ⬥ (not bold text)
+- [ ] All major sections are H1 with ⬥ (not H2)
+- [ ] All H1 headings include ⬥ diamond bullet
+- [ ] All subsections under H1 are H2 (not H3 or bold)
+- [ ] All subsections under H2 are H3 (not bold)
+- [ ] Bold headers only appear within H3 sections
+- [ ] No heading levels are skipped
+
+**For Notion Website Files (`_NOTION.md` suffix):**
+**CRITICAL:** All content headings must start at H1 (`##` in markdown), not H1 (`#`).
+
+**Why:** Notion provides an automatic page title field. Starting all content at H1 (`##` in markdown) ensures proper visual hierarchy and prevents dense pages with small H2 headings.
+
+**Rule:** Shift all headings down one level:
+- Original H1 (`#`) → H1 (`##` in markdown)
+- Original H2 (`##`) → H2 (`###` in markdown)
+- Original H3 (`###`) → H3 (`####` in markdown)
+
+**Reference:** See `System/Playbooks/Playbook_Notion-Content-Formatting_2025-11-27.md` for complete formatting rules.
+
+**Bold Anchors:**
+```
+❌ - Employees are entitled to 20 days PTO
+✅ - **PTO entitlement:** Employees are entitled to 20 days
+```
+
+**Paragraph Formatting:**
+- **One sentence per line** - Break every paragraph so each sentence is on its own line (MANDATORY for Notion formatting)
+- Max 3-5 sentences per paragraph (each on its own line)
+
+**No Complex Tables:** If table cells need bullets or multiple lines, convert to list
+
+**Frontmatter (required):**
+```markdown
+**File-Type**: Knowledge
+
+**Department**: [Department Name]
+
+**Topic**: [Topic Name]
+
+**Description**: [1-2 sentence description]
+```
+
+## Quick Links Section (Company-Wide Copilots)
+
+For HR, Business & Brand, and other company-wide copilots, ALWAYS include:
+
+```markdown
+## Quick Links
+
+**[Category]:**
+- [Link text](https://notion.so/...) - Description
+```
+
+## Validation Checklist
+
+Before declaring a Knowledge file done:
+- [ ] **CRITICAL: Location is in Knowledge Base** - File is in `[Brand]/1_Knowledge-Base/` (NOT System/References/, NOT System/Playbooks/, NOT anywhere else)
+- [ ] **CRITICAL: Correct brand location** - harperOS KNW_ files in `harperOS/1_Knowledge-Base/`, XBTO AI KNW_ files in `XBTO AI/1_Knowledge-Base/`
+- [ ] **CRITICAL: System-level KNW_ files** - Must be in `[Brand]/1_Knowledge-Base/All_System/KNW_System_*.md`
+- [ ] Naming follows `KNW_[Dept]_[Topic]_[Name]_YYYY-MM-DD.md` format (standardized convention)
+- [ ] Department prefix present (MK_, BD_, CS_, HR_, etc.)
+- [ ] Subject prefix present (SM_, SEO_, etc.) - MANDATORY for Marketing knowledge files
+- [ ] File name uses hyphens (not underscores) for multi-word names
+- [ ] Date present? (YYYY-MM-DD format) - enables freshness tracking
+- [ ] Frontmatter includes File-Type, Department, Topic, Description
+- [ ] Main document title is H1 with ⬥ (`# ⬥ Title`), not bold text
+- [ ] All major sections are H1 with ⬥ (`# ⬥ Section`), not H2
+- [ ] All H1 headings include ⬥ diamond bullet
+- [ ] **CRITICAL:** All subsections under H1 are H2 (never skip to H3)
+- [ ] **CRITICAL:** All subsections under H2 are H3 (never skip to bold)
+- [ ] **CRITICAL:** No H4 (`####`) headings - Use bold text instead (Notion only supports H1, H2, H3)
+- [ ] **CRITICAL:** Bold headers only appear within H3 sections (never under H1 or H2)
+- [ ] **CRITICAL:** No heading levels are skipped (H1 → H2 → H3 → Bold)
+- [ ] Bold anchors used for scannability
+- [ ] Paragraphs are 3-5 lines max
+- [ ] Quick Links section (if company-wide copilot)
+- [ ] Master Retrieval file exists (if 3+ knowledge files)

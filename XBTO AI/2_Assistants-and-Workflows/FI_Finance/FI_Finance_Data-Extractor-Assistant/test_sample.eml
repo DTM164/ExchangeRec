@@ -1,0 +1,23 @@
+From: notifications@bank.com
+To: finance@xbto.com
+Subject: Funds Transfer Notification
+Date: Mon, 11 Dec 2025 10:30:00 -0500
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+This funds transfer was received on [2025-12-11], for [$50,000.00]
+
+Sender:
+
+        Name                   :  [Chase Bank]           
+
+        ABA #                 :  [021000021]
+
+        Reference #         :  [REF123456789]    
+
+OMAD Reference #         :  [OMAD-2025-12-11-001]
+
+Originator Info: [John Doe, Account #123456789]
+
+Other Bank Info: [Wells Fargo, Routing #121000248]
+

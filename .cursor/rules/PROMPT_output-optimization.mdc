@@ -1,0 +1,333 @@
+---
+description: Enforces 50% verbosity reduction for working files, drafts, and analysis documents (excludes Instructions and Knowledge files)
+globs: "**/Working-Files/**", "**/*ANALYSIS*.md", "**/*RECOMMENDATION*.md", "**/*SUMMARY*.md", "**/*DRAFT*.md", "**/*BRIEF*.md", "**/*PROPOSAL*.md"
+alwaysApply: true
+---
+
+# [PROMPT] Output Optimization Rules
+
+**Enforcement Type:** [PROMPT] - Requires AI compliance (content quality rules cannot be automatically enforced by Cursor)
+
+**What this means:**
+- ❌ Cursor cannot automatically check verbosity, repetition, or content quality
+- ✅ AI must follow these rules when creating files matching the globs
+- ⚠️ User may need to prompt: "Apply output-optimization rules" if AI doesn't follow them
+
+## When to Use This Rule
+
+**This rule applies when:**
+- ✅ Creating working files (ANALYSIS, RECOMMENDATION, STRATEGY, DRAFT, VALIDATION, etc.)
+- ✅ Creating summary files (SUMMARY, BRIEF, etc.)
+- ✅ Creating proposal files (PROPOSAL, etc.)
+
+**This rule does NOT apply when:**
+- ❌ Creating Instructions files (full verbosity allowed)
+- ❌ Creating Knowledge files (KNW_ prefix - full verbosity allowed)
+- ❌ Files in `1_Knowledge-Base/` folders (full verbosity allowed)
+
+**Related Rules:**
+- **PROMPT_file-management.mdc** - For file creation workflow (pre-flight checklist)
+- **PROMPT_communication-style.mdc** - For language/tone (applies to all documents, including working files)
+
+**Precedence when multiple rules apply:**
+- Creating working file → PROMPT_file-management (pre-flight checklist) + This rule (verbosity reduction) + PROMPT_communication-style (tone)
+- Creating Instructions file → PROMPT_file-management (pre-flight checklist) + PROMPT_communication-style (tone) - This rule does NOT apply
+
+## Boundaries
+
+**What this rule covers:**
+- ✅ Content quality (verbosity reduction, no repetition)
+- ✅ Working file structure (maximum 2-3 files, consolidate content)
+- ✅ Essential information only (no fluff, no filler)
+
+**What this rule does NOT cover:**
+- ❌ Language/tone rules (see PROMPT_communication-style.mdc)
+- ❌ File creation workflow (see PROMPT_file-management.mdc)
+- ❌ File naming conventions (see AUTO_file-management.mdc)
+
+# Output Optimization Rules
+
+## Golden Rule: SIMPLE · PREDICTABLE · SYSTEMATIC (Product-Grade)
+
+**Every output must follow:**
+- **SIMPLE** - Essential information only, no fluff (Zinsser: "Strip every sentence to its cleanest components")
+- **PREDICTABLE** - Consistent format, same structure (Zinsser: "Unity is the anchor of good writing")
+- **SYSTEMATIC** - Mandatory verbosity reduction, automated checks (Zinsser: "Writing is rewriting")
+
+**This rule enforces the golden rule through:**
+- 50% verbosity reduction (force efficiency) - Zinsser: "Most writing can be cut in half without losing meaning"
+- Maximum 2-3 working files (prevent bloat)
+- Structured output (bullets, tables, lists)
+- Systematic enforcement (applies automatically)
+- Clutter elimination (remove every word that serves no function)
+
+## Scope: When These Rules Apply
+
+**EXCEPTIONS (Full verbosity allowed):**
+- Files with "Instructions" in the name (e.g., `Instructions_*.md`)
+- Knowledge files with "KNW" prefix (e.g., `KNW_*.md`)
+- Files in `1_Knowledge-Base/` folders
+
+**APPLIES TO (50% verbosity reduction required):**
+- All working files (e.g., `Working-Files/`, `ANALYSIS_*.md`, `RECOMMENDATION_*.md`)
+- Draft files (e.g., `DRAFT_*.md`, files in `Working-Files/`)
+- Analysis files (e.g., `ANALYSIS_*.md`, `REVIEW_*.md`)
+- Recommendation files (e.g., `RECOMMENDATION_*.md`, `PROPOSAL_*.md`)
+- Summary files (e.g., `SUMMARY_*.md`, `BRIEF_*.md`)
+- Any temporary or intermediate files
+
+## Mandatory Output Rules (For Non-Exception Files)
+
+When generating content for files that are NOT Instructions or Knowledge (KNW) files:
+
+1. **Verbosity Reduction: Write 50% less than normal (MANDATORY)**
+   - **CRITICAL:** This is not a suggestion, it's a requirement
+   - **Zinsser Principle:** "Rewriting is the essence of writing well. Most writing can be cut in half without losing meaning."
+   - Prioritize efficiency over completeness
+   - Strip every sentence to its cleanest components (remove every word that serves no function)
+   - If you would normally write 3 paragraphs, write 1
+   - If you would normally write 10 bullet points, write 5
+   - If you would normally write 2 pages, write 1 page
+   - Target: Essential information only
+   - **Self-check:** Before finalizing, cut content by 50% if you haven't already
+   - **Read aloud test:** If it sounds awkward or wordy, cut more
+
+2. **Essential Information Only (Zinsser: "Clutter is the Disease")**
+   - No fluff, no filler, no redundant explanations
+   - Remove every word that serves no function
+   - Eliminate redundant phrases ("free gift," "past history," "very unique")
+   - Remove qualifiers that weaken your point ("sort of," "kind of," "rather," "quite")
+   - Skip introductory paragraphs that don't add value
+   - Remove "how to use this document" sections
+   - Eliminate unnecessary context or background
+   - **Zinsser Test:** Can you remove this word without changing the meaning? If yes, remove it.
+
+3. **Maximum 2-3 Working Files**
+   - Consolidate related content into single files
+   - Use sections within files, not separate files
+   - Only create new file if content is truly distinct
+   - Prefer appending to existing files over creating new ones
+   - Example: Instead of `ANALYSIS_part1.md`, `ANALYSIS_part2.md`, `ANALYSIS_summary.md` → Use `ANALYSIS_consolidated.md` with sections
+
+4. **No Verbose Introductions or Examples**
+   - Get straight to the content
+   - Skip "Introduction" sections
+   - Include 1-2 examples maximum (not 5-10)
+   - Examples only if critical to understanding
+   - No "for example" or "as an illustration" unless essential
+
+## Format Guidelines
+
+- **Structure:** Use headers (`##`) for sections, bullets (`-`) or tables as appropriate for content
+- **Length:** Target 50% reduction from default verbosity
+- **Density:** High information density, minimal prose
+- **Clarity:** Clear and concise, not brief and confusing
+- **Format Choice:** Use the most appropriate format (bullets, tables, structured lists) for the content type
+
+## Strategic Document Principles (CRITICAL - Applies to ALL Documents)
+
+**These principles apply to ALL strategic documents (proposals, SOWs, recommendations, analyses):**
+
+**Note:** Language and tone principles (judgment, condescension, euphemisms, voice, fear mongering, unnecessary phrases) are in `communication-style.mdc`. This section focuses on content structure and verbosity.
+
+### 1. No Repetition (CRITICAL - MANDATORY ENFORCEMENT)
+
+**MANDATORY RULE:** ONLY ONCE is allowed. Every piece of information appears exactly once, in the right place. This is FORBIDDEN - saying the same thing twice is not allowed.
+
+**Enforcement Protocol:**
+- ❌ **NEVER** say the same thing in multiple places (ONLY ONCE allowed)
+- ❌ **NEVER** repeat the same phrasing across sections (ONLY ONCE allowed)
+- ❌ **NEVER** repeat information already covered in another document (ONLY ONCE allowed)
+- ❌ **NEVER** create sections that duplicate information from other sections (ONLY ONCE allowed)
+- ❌ **NEVER** repeat specific facts/numbers/phrases (e.g., "11 locations", same question/answer examples) - ONLY ONCE allowed
+- ✅ **ALWAYS** say things once, in the right place
+- ✅ **ALWAYS** reference other documents/sections instead of repeating
+- ✅ **ALWAYS** check if information already exists before adding it
+- ✅ **ALWAYS** ruthlessly assess repetition before finalizing any document
+
+**Why:** Repetition makes you seem shallow. When you repeat the same thing in 2 places, it gives the impression you don't have much depth and you're spreading the little you have as much as you can. ONLY ONCE is allowed - this is non-negotiable.
+
+**Ruthless Assessment Protocol (MANDATORY - BLOCKING):**
+**BEFORE writing any section, you MUST:**
+1. **Search for existing information** - Use grep/search to find if information already exists
+2. **Verify no duplication** - If information exists, reference it instead of repeating
+3. **BLOCKING:** Cannot write section until ONLY ONCE check passes
+
+**Assessment Checklist (MANDATORY):**
+Before writing any section, RUTHLESSLY assess:
+1. "Have I already said this elsewhere in this document?" → If YES: Delete or reference instead (ONLY ONCE allowed)
+2. "Is this information already in another document?" → If YES: Reference the document, don't repeat (ONLY ONCE allowed)
+3. "Am I repeating the same phrasing?" → If YES: Rewrite with different language or remove (ONLY ONCE allowed)
+4. "Does this section duplicate information from another section?" → If YES: Consolidate or remove (ONLY ONCE allowed)
+5. "Am I repeating company/context details already documented?" → If YES: Reference, don't repeat (ONLY ONCE allowed)
+6. "Am I repeating problem statements or challenges already documented?" → If YES: Reference, don't repeat (ONLY ONCE allowed)
+7. "Am I repeating specific facts/numbers/phrases?" → If YES: Remove duplicate (ONLY ONCE allowed - e.g., "11 locations" appears only once, same question/answer examples appear only once)
+
+**Cross-Document Check (MANDATORY for Research/Analysis Documents):**
+Before creating research/analysis documents:
+1. Check existing documents for same information
+2. If information exists → Reference it, don't repeat it
+3. If creating companion document → Focus on unique angle, reference shared context
+4. Example: Situational Analysis has company context → Technology Patterns references it, doesn't repeat it
+
+**Common Violations (ONLY ONCE Allowed - Examples from Real Violations):**
+- "What's Included" section when deliverables already described elsewhere
+- Repeating workflow details in multiple sections
+- Repeating knowledge base structure in multiple places
+- Timeline information scattered across sections
+- Repeating company/context information across multiple documents
+- Repeating problem statements in multiple sections
+- Repeating solution details in multiple places
+- Repeating research findings across multiple research documents
+- Repeating "For ADRI's Context" or similar contextual information that's already in another document
+- **Repeating specific facts/numbers** (e.g., "11 locations" appears 3 times - should be ONCE)
+- **Repeating same question/answer examples** (e.g., "Which vendor should we use for category X?" appears in both "The Job" and "How It Works" - should be ONCE)
+- **Repeating same phrases** (e.g., "data galore", "wealth of data", "extensive data" - should be ONCE)
+- **Repeating workflow steps** (e.g., "Invoice created → Assistant analyzes" appears in both "How It Works" and workflow - should be ONCE)
+
+**Cross-Document Repetition (CRITICAL):**
+- ❌ **NEVER** repeat information from one document in another document
+- ❌ **NEVER** repeat company/context details that are already documented elsewhere
+- ❌ **NEVER** repeat problem statements or challenges already documented
+- ✅ **ALWAYS** reference other documents instead of repeating their content
+- ✅ **ALWAYS** assume reader has access to related documents
+- ✅ **ALWAYS** use links/references: "See [Document Name] for details on [topic]"
+
+**Ruthless Post-Write Review (MANDATORY):**
+After writing, RUTHLESSLY review entire document:
+1. **Scan for repeated phrases or concepts** - Use grep/search to find all instances of key phrases (e.g., "11 locations", specific question/answer patterns)
+2. **Identify duplicate information** - Check every section for repeated concepts, facts, or explanations
+3. **Remove duplicates ruthlessly** - ONLY ONCE is allowed - remove all duplicates, consolidate into single location
+4. **Use references/links instead of repeating** - If information exists elsewhere, reference it, don't repeat it
+5. **Verify specific facts/numbers appear only once** - Check for repeated numbers, locations, timeframes, etc. (ONLY ONCE allowed)
+6. **Check for same question/answer patterns** - If you show an example in "The Job" section, don't repeat the same example in "How It Works" (ONLY ONCE allowed)
+
+### 2. Remove Redundant Sections
+- ❌ **NEVER** create "What's Included" if deliverables already described
+- ❌ **NEVER** create "What's Not Included" if obvious or irrelevant
+- ❌ **NEVER** create redundant "Practicalities" or "System Architecture" sections
+- ✅ **ALWAYS** ask: "Is this information already covered?" before creating any section
+
+**Common Redundant Sections:**
+- "What's Included" / "What's Not Included"
+- "Why This Works" (if already in "What Makes This Different")
+- "Practicalities" (if platform info already in Architecture)
+- Duplicate "Timeline" sections
+
+### 3. Scannable Structure
+- ✅ Use tables for timelines, deliverables, comparisons
+- ✅ Use bullets with bold anchors (1-2 word anchors)
+- ✅ Short paragraphs (3-5 lines max)
+- ✅ Clear heading hierarchy (H1 → H2 → H3 → Bold)
+- ✅ White space and clarity over volume
+
+### 4. Less Is More Convincing (CRITICAL)
+- ❌ **NEVER** meander or include too much content (hard to follow)
+- ✅ **ALWAYS** streamline ruthlessly (the more you say, the less convincing you are)
+- ✅ **ALWAYS** cut content that doesn't add essential value
+
+**Why:** Too much content makes documents meander and hard to follow. Concise, focused content is more persuasive.
+
+**Reference:** 
+- Language and tone principles (judgment, condescension, euphemisms, voice, fear mongering, unnecessary phrases) → See `communication-style.mdc`
+- Complete strategic document principles → See `KNW_BD_SOW_Strategic-Document-Principles_2025-12-09.md`
+
+## Enforcement
+
+**MANDATORY ENFORCEMENT PROTOCOL:**
+
+These rules apply automatically to all non-exception files. When generating content:
+
+1. **Pre-Write Check:**
+   - Check if file is Instructions or KNW file → Full verbosity allowed
+   - Otherwise → Apply 50% reduction rules above
+   - **Check for repetition:** Scan existing content to ensure you're not repeating information
+
+2. **During Writing:**
+   - Apply 50% verbosity reduction (write 50% less than default)
+   - **No repetition:** Never say the same thing twice
+   - **For strategic documents (PROPOSAL, SOW, RECOMMENDATION):** Apply strategic document principles (no repetition, remove redundant sections, scannable structure)
+   - **For all documents:** Apply language/tone principles from `communication-style.mdc` (no judgment, no condescension, limit euphemisms, etc.)
+
+3. **Post-Write Review (MANDATORY - RUTHLESS ENFORCEMENT):**
+   - **Zinsser Principle:** "Writing is rewriting. The first draft is just the beginning. Rewriting is where the game is won or lost."
+   - **Ruthless repetition check:** Scan entire document for repeated information - use grep/search to find all instances of key phrases, facts, numbers
+   - **ONLY ONCE verification:** Verify every fact, number, phrase, example appears only once (e.g., "11 locations" appears only once, same question/answer examples appear only once)
+   - **Cross-document check:** Verify you're not repeating information from other documents
+   - **Consolidation:** Remove duplicates ruthlessly - ONLY ONCE is allowed
+   - **Clutter check:** Remove every word that serves no function - strip sentences to cleanest components
+   - **Verbosity check:** Count words/sections - if not 50% reduced, cut more
+   - **Read aloud test:** Read the document aloud - if it sounds awkward or wordy, cut more
+   - **Final cut:** Cut any remaining verbosity, repetition, or non-essential content
+   - **Validation:** Ask "Can I say this in half the words?" → If YES, do it
+   - **Zinsser Test:** "Can I remove this word without changing the meaning?" → If YES, remove it
+   - **Ruthless assessment:** Ask "Have I said this before?" → If YES, remove it (ONLY ONCE allowed)
+
+**Violation Protocol (RUTHLESS ENFORCEMENT):**
+If you catch yourself repeating information:
+1. **STOP immediately** - Repetition is FORBIDDEN (ONLY ONCE allowed)
+2. **Identify where information already exists** - Use grep/search to find all instances
+3. **Remove duplicate ruthlessly** - Keep only ONE instance, remove all others
+4. **Continue with unique content only** - Never repeat, only add new information
+
+**Ruthless Assessment Process (MANDATORY Before Finalizing):**
+1. **Use grep/search tools** to find all instances of key phrases, facts, numbers (e.g., `grep "11 locations"`, `grep "Which vendor should we use"`)
+2. **Count occurrences** - If any fact/phrase appears more than once, it's a violation
+3. **Remove all duplicates** - Keep only the first/best instance, remove all others
+4. **Verify ONLY ONCE** - Every fact, number, phrase, example appears exactly once
+5. **Cross-check sections** - Ensure "The Job" doesn't repeat what's in "How It Works", workflow doesn't repeat what's in assistant description
+
+**Ruthless Self-Validation Questions (Before Finalizing - MANDATORY):**
+- Have I said this before in this document? → Remove if YES (ONLY ONCE allowed)
+- Is this information in another document? → Reference instead of repeating (ONLY ONCE allowed)
+- Am I repeating the same phrasing? → Rewrite or remove (ONLY ONCE allowed)
+- Am I repeating specific facts/numbers/phrases? → Remove duplicate (ONLY ONCE allowed - e.g., "11 locations", same question/answer examples)
+- Does this add unique value? → Remove if NO
+- Have I ruthlessly assessed for repetition? → If NO, do it now before finalizing
+
+## Reference: "On Writing Well" Principles
+
+**For deeper understanding of rewriting and simplicity principles referenced in this rule, see:**
+- `KNW_IP_Writing_On-Writing-Well-Principles_2025-12-16.md` - Complete guide to Zinsser's principles aligned with harperOS standards
+
+**Key Zinsser principles integrated:**
+- Rewriting: Writing is rewriting - the first draft is just the beginning
+- Clutter elimination: Remove every word that serves no function
+- Simplicity: Strip every sentence to its cleanest components
+- 50% rule: Most writing can be cut in half without losing meaning
+- Read aloud test: If it sounds awkward, fix it
+
+## Examples
+
+**❌ Bad (Verbose):**
+```markdown
+# Analysis of Marketing Copilot Performance
+
+## Introduction
+This document provides a comprehensive analysis of the marketing copilot performance over the past quarter. We will examine various metrics, identify key trends, and provide recommendations for improvement.
+
+## Key Findings
+1. The copilot has shown significant improvement in engagement rates...
+2. User satisfaction scores have increased by 15%...
+[10 more findings with verbose explanations]
+
+## Recommendations
+Based on our analysis, we recommend the following actions...
+[5 paragraphs of recommendations]
+```
+
+**✅ Good (50% Reduction):**
+```markdown
+# Marketing Copilot Performance Analysis
+
+## Key Findings
+- Engagement rates: +25% vs previous quarter
+- User satisfaction: +15% improvement
+- Response accuracy: 92% (target: 90%)
+- Average response time: 2.3s (target: <3s)
+
+## Recommendations
+- Optimize retrieval for FAQ queries
+- Add fallback routing for complex requests
+- Implement user feedback loop
+```

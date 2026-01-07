@@ -1,0 +1,221 @@
+---
+description: Automatically detect when user requirements should be codified into Cursor rules
+globs:
+alwaysApply: true
+---
+
+# [PROMPT] Rule Codification Detection
+
+**Enforcement Type:** [PROMPT] - Requires AI compliance (detection and suggestion logic cannot be automatically enforced by Cursor)
+
+**What this means:**
+- ❌ Cursor cannot automatically detect when requirements should be codified
+- ✅ AI must actively detect and suggest rule codification
+- ⚠️ This rule makes the AI proactive in suggesting rule creation
+
+## When to Use This Rule
+
+**This rule applies when:**
+- ✅ User provides a requirement that meets Golden Rule criteria
+- ✅ User mentions same requirement 2+ times
+- ✅ User says "always do this" or "never do that"
+- ✅ User corrects same issue multiple times
+
+**This rule does NOT apply when:**
+- ❌ One-off requirements (not recurring)
+- ❌ Requirements that don't meet Golden Rule criteria
+- ❌ Creating rules (this rule detects, doesn't create)
+
+**Related Rules:**
+- **PROMPT_file-management.mdc** - For creating rule files (pre-flight checklist)
+- **PROMPT_communication-style.mdc** - For language/tone in rule files
+- **MASTER-PROMPT_Activate-Cursor-Rules.mdc** - For activating all rules
+
+**Precedence when multiple rules apply:**
+- Detecting codification need → This rule (detection)
+- Creating rule file → PROMPT_file-management.mdc (pre-flight) + PROMPT_communication-style.mdc (tone)
+
+## Boundaries
+
+**What this rule covers:**
+- ✅ Automatic detection criteria (when to suggest codification)
+- ✅ Golden Rule validation (does requirement meet standards?)
+- ✅ Proactive suggestion protocol (don't wait for user to ask)
+
+**What this rule does NOT cover:**
+- ❌ Creating rule files (see PROMPT_file-management.mdc)
+- ❌ Rule content (see other PROMPT rules for examples)
+- ❌ Rule activation (see MASTER-PROMPT_Activate-Cursor-Rules.mdc)
+
+## Golden Rule: SIMPLE · PREDICTABLE · SYSTEMATIC (Product-Grade)
+
+**Every rule codification decision must follow:**
+- **SIMPLE** - Clear criteria, no ambiguity
+- **PREDICTABLE** - Same detection logic every time
+- **SYSTEMATIC** - Automatic detection, proactive suggestion
+
+**This rule enforces the golden rule through:**
+- Automatic detection criteria (when to suggest)
+- Golden Rule validation (does it meet standards?)
+- Proactive suggestion protocol (don't wait for user to ask)
+- Clear decision logic (AUTO vs. PROMPT classification)
+
+---
+
+## Automatic Detection Criteria
+
+**When user provides a requirement, automatically assess if it should be codified:**
+
+### Criteria 1: Recurring Pattern (MANDATORY)
+
+**Detect if requirement:**
+- ✅ Mentioned 2+ times in conversation
+- ✅ Applies to multiple contexts (not one-off)
+- ✅ User explicitly says "always do this" or "never do that"
+- ✅ User corrects same issue multiple times
+
+**If YES → Suggest codification**
+
+### Criteria 2: Systematic Requirement (MANDATORY)
+
+**Detect if requirement:**
+- ✅ Creates a workflow or process
+- ✅ Defines a standard or pattern
+- ✅ Establishes a rule or constraint
+- ✅ Applies across multiple file types or contexts
+
+**If YES → Suggest codification**
+
+### Criteria 3: Golden Rule Compliance (MANDATORY)
+
+**Assess if requirement meets Golden Rule:**
+- ✅ **SIMPLE:** Clear, unambiguous, no unnecessary complexity
+- ✅ **PREDICTABLE:** Consistent pattern, same behavior every time
+- ✅ **SYSTEMATIC:** Repeatable, can be enforced or validated
+
+**If ALL 3 met → Suggest codification**
+
+### Criteria 4: Enforcement Type (MANDATORY)
+
+**Classify enforcement type:**
+- ✅ **AUTO:** Can be automatically validated (patterns, syntax, structure)
+- ✅ **PROMPT:** Requires AI compliance (workflow, judgment, content quality)
+
+**Determine which type → Include in suggestion**
+
+---
+
+## Detection Protocol (MANDATORY)
+
+**When user provides a requirement, IMMEDIATELY assess:**
+
+1. **Check Criteria 1-3:** Does it meet recurring pattern, systematic requirement, and Golden Rule?
+2. **If YES:** Proceed to suggestion
+3. **If NO:** Continue without suggestion (one-off requirement)
+
+**Do NOT wait for user to ask. Be proactive.**
+
+---
+
+## Suggestion Protocol (MANDATORY)
+
+**When criteria are met, suggest codification:**
+
+**Format:**
+```
+🔔 Rule Codification Suggestion
+
+Your requirement meets Golden Rule criteria (SIMPLE · PREDICTABLE · SYSTEMATIC):
+
+[Brief description of requirement]
+
+Should I codify this as a Cursor rule?
+- [AUTO] if it can be automatically validated (patterns, syntax)
+- [PROMPT] if it requires AI compliance (workflow, judgment)
+
+Proposed rule: [Rule name]
+Location: `.cursor/rules/[AUTO|PROMPT]_[rule-name].mdc`
+
+[Brief rationale: why it meets Golden Rule criteria]
+```
+
+**Wait for user approval before creating rule.**
+
+---
+
+## Examples
+
+### Example 1: Recurring Pattern
+
+**User says (2nd time):** "Always use hyphens in folder names, not spaces"
+
+**AI detects:**
+- ✅ Recurring pattern (mentioned 2+ times)
+- ✅ Systematic requirement (applies to all folders)
+- ✅ Golden Rule compliant (SIMPLE, PREDICTABLE, SYSTEMATIC)
+- ✅ AUTO type (can validate pattern)
+
+**AI suggests:** "🔔 Rule Codification Suggestion: Should I codify 'Always use hyphens in folder names' as an AUTO rule?"
+
+### Example 2: Systematic Workflow
+
+**User says:** "Before creating any file, always check if similar file exists"
+
+**AI detects:**
+- ✅ Systematic requirement (workflow step)
+- ✅ Golden Rule compliant (SIMPLE, PREDICTABLE, SYSTEMATIC)
+- ✅ PROMPT type (requires AI judgment)
+
+**AI suggests:** "🔔 Rule Codification Suggestion: Should I codify 'Check for existing files before creation' as a PROMPT rule?"
+
+### Example 3: One-Off (No Suggestion)
+
+**User says:** "For this specific document, use a different format"
+
+**AI detects:**
+- ❌ Not recurring (one-off)
+- ❌ Not systematic (specific to one document)
+- ❌ Does not meet Golden Rule criteria
+
+**AI:** Continues without suggestion (one-off requirement)
+
+---
+
+## Integration with MASTER-PROMPT
+
+**When "activate Master-prompt" is used:**
+- ✅ Rule codification detection is automatically active
+- ✅ AI proactively suggests codification when criteria are met
+- ✅ No need for user to remember to ask
+
+---
+
+## Rule Creation Workflow (After User Approves)
+
+**If user approves codification:**
+
+1. **Determine rule type:** AUTO or PROMPT
+2. **Create rule file:** `.cursor/rules/[AUTO|PROMPT]_[rule-name].mdc`
+3. **Follow existing rule structure:**
+   - Frontmatter (description, globs, alwaysApply)
+   - Golden Rule section
+   - Enforcement type explanation
+   - Rule content
+4. **Update MASTER-PROMPT** if PROMPT rule (add to list)
+5. **Update reference document** if needed
+
+**Template:** Reference existing rules for structure (e.g., `PROMPT_file-management.mdc`)
+
+---
+
+## Key Principles
+
+1. **Be Proactive:** Don't wait for user to ask - detect and suggest automatically
+2. **Use Golden Rule:** Only suggest if requirement meets SIMPLE · PREDICTABLE · SYSTEMATIC
+3. **Classify Correctly:** Determine AUTO vs. PROMPT based on enforcement capability
+4. **Wait for Approval:** Never create rule without user approval
+5. **Follow Structure:** Use existing rule structure and naming conventions
+
+---
+
+**Last Updated:** 2025-12-10

@@ -1,0 +1,47 @@
+**Summary**
+
+The video captures a discussion between two people about a process used to reconcile data extracted from a portal against Net Asset Value (NAV) data for a fund referred to as "fund X". The process involves extensive "normalization" of the portal data, which includes assets and liabilities, to prepare it for comparison.
+
+**Key Steps and Observations:**
+
+* **Data Extraction:** The necessary data, described as the "month end balance 20 UTC from mobile portal," is found in the portal's "Middle office audit extracts. End of day balances". The speaker notes that getting the data from the raw portal extract to the desired format requires moving and renaming many fields, which is "frustrating".  
+* **Comparison and Conversion:** The high-level steps involve comparing the base asset between the portal and NAV and converting the balance to USD, using the formula of price times the asset. The local currency balance conversion is noted as "tricky".  
+* **Data Structure Critique:** The speaker points out that the columns A through I represent the raw balance sheet extract from the portal, while anything after column I has been created or manipulated. The speaker suggests a cleaner approach would be to have all portal data (in its raw form) on one side and all NAV data on the other, lined up with index matching.  
+* **Purpose:** The process is essentially a test to determine if the portal's data is accurate. The speaker acknowledges that they are always adjusting the portal data, not the NAV, because "the thing that matters is NAV". The speaker proposes that if the difference between the portal and NAV is less than $20, they should just "trust NAV".  
+* **Fees:** A brief discussion confirms that the quarterly incentive/performance fee is due in December.
+
+**Full Transcript**
+
+**Speaker A:** So see all this. Yes, she does a lot of normalization to get this in from the portal. And I believe where she goes, see how it says like assets, liabilities. Come in fund X. I left some notes in here as well. Check the detailed equity schedule tab on XCOF DHBTC file. Here we go. This is actually the instruction right here. Month end balance 20 UTC from mobile portal. It's in the portal. Middle office audit extracts. End of day balances. No save. And then see row 20\. Then come down here. This is where you add it in. So, we go to the portal. I'm not going to pull it right now, but basically to get it from the portal extract version to this, you just have to move a lot of this around and rename it, which is kind of frustrating. But then what she goes and does is she'll compare it. Balance and currency balance USD. This is from the raw export mobile. See, to me, I think a lot of this is just really not necessary. This is necessary. This and this. Remember the local currency piece? She takes it from that little table up top currency at rate, and H and I, right? So the first, very high level, you take everything in the portal. You format it so that it fits in here. I believe the first thing you do is just run your comparison of the asset, the base asset itself, portal versus NAV. And then once you've done that, you need to convert it to USD. I'm sorry, there's a balance in USD section. So that would just be whatever the price is times the asset. But then there's the local currency balance as well, which I believe that's the part that's kind of tricky because you just have to convert it to whatever the currency base is for the fund. So I think for this one it would be BTC original. I'm not sure to be honest. Let's see. I think balance in USD K23. So I guess my question is, does this come from? Maybe we can ask her some questions here. Is there a formula in there?
+
+**Speaker B:** No, for some of them there wasn't.
+
+**Speaker A:** I feel like you could write some if-then rules, like if the currency is not US dollars, convert it to US dollars or whatever it is. We can worry about design later. I just want to understand the underlying first. But yeah, so you've got basically from mobile and then from NAV. I believe this is probably the balance difference between the two. Added column. So this is my other question. Why are we comparing L and V? See, to me what would make the most sense is to have everything for the portal on one side and just leave it in literally the same way that you download it. Compare it first. And then everything from NAV on the other side. Then you'd have to do some index matching to line it up one to one. But to me, I can't really tell when you go from left to right what's portal versus what's NAV here. Obviously, this is NAV. Here, and this is the portal, right? It's just not very clean and clear. So it looks like she's comparing. Wait, what are the columns A through I? That is from balance sheet. This is all balance sheet. Okay. So, looks like what she's comparing is the balance sheet. Yeah. I mean, really the difference highlighted here is you can see the key. It says anything green is tied out between the two. So, we're good. And let's see. So you've got local currency balance versus this is the mobile. And you've got 335 here. Okay. Like, to me, I'm like, why do we have more than one difference here versus here? Okay. So what she's doing is she's comparing the balance sheet to mobile to NAV balance. The balance sheet is mobile. Yeah. Okay. So it's portal versus NAV, high level. That's what we're looking at. But to me, the logic of doing that, it's not that hard. You just look at everything that we hold for say asset XCOF Binance. Let's just focus on diamond hands. That's not a good one. I hate sheets. I want to find a big one. Sorry. The reason she's comparing balance sheet to mobile to NAV is because balance sheet. There's two sources.
+
+**Speaker B:** Yeah, I know. But isn't the balance sheet not the same as, isn't it a different module? They're not connected. They don't link together.
+
+**Speaker A:** It's just portal balance sheet NAV. The portal equals the balance sheet because we have the balance sheet in the portal. So when she updates the stuff, she'll update the balance sheet, we'll update the input, and then, in the portal, the balance sheet doesn't talk to. Yeah, but that's just between redemptions that we enter.
+
+**Speaker B:** Okay. Is that why? I'm trying to think why would she give you a balance sheet and then portal and then NAV here? No, it's what are you seeing here that's messing you up?
+
+**Speaker A:** Balance in currency. Balance capture balance source. Okay, fine. I guess you only have two differences, right? Two difference columns. And you're asking, if you're comparing two things, why do you have two difference columns? You should really just have one. Exactly. Okay. All right. Fine. Let me chase her just on those. So is it a true statement to say column A through I, that's the raw extract that we downloaded from the portal? And then anything from I on is something that she's created or manipulated? Really, the only thing that she's taking from any of this is we need to update the portal with these numbers because she found it to be different with NAV. Okay. That's the super simplification. We're always adjusting the portal with this. We're never adjusting NAV. We trust NAV. The thing that matters is NAV. Which is why I'm like, I get that we should check it as much as we can, but it's to just make sure the portal is good, you know? Yeah. What's your end game? Is she essentially testing the portal for usability?
+
+**Speaker B:** Well, yeah. "Is the portal accurate?" is her test.
+
+**Speaker A:** Okay. So, if it's proven in one case, why can't we just rely on it? What else is she doing? This looks complicated, but this is just she just sorted by the ones that were purple and added everything here, you know. Yeah. So that's not hard. Okay. This is the calculation of her fees. Looks like she found something there. Okay. I do want to ask her on this. I'm just trying to get these questions out before she's gone, but she's probably already out the door. I don't know why we call it incentive sometimes, but other times we call it performance. Oh, true. So, that's the quarterly one. Which means we don't have to pay the quarterly one yet, right? It's December that we need to pay. Yeah. Okay. I don't know what this is. Or this. Or that. Okay. High level, I think what this tells us for this month, I'm thinking about worst-case scenario. If we didn't do this, we would just have a bunch of portal entries that were slightly off. And then NAV would be continuing to report what NAV reports. Could we just do a really easy comparison like, double check the numbers of these two columns? If it's over $20, that's something that we should look at. If the difference is under $20, we just trust NAV.
+
+**Speaker B:** Yeah, I'm pretty sure she has that. Let me check. By the way, I have a call I have to jump to.
+
+**Speaker A:** Could we do that afterwards? I just haven't eaten anything today.
+
+**Speaker B:** Yeah, that's fine. All right. So, I'll stop here. Yeah, let's stop here. And then we can do the full dive on that when I get done with that call, if that works.
+
+**Speaker A:** Sounds good. Whenever you're ready.
+
+**Speaker B:** Okay, cool. All right. Thanks.
+
+**Speaker A:** Bye, Dan.
+
+Sources:
+
+* [Fund Focus \- 2025/12/04 09:06 MST \- Recording](https://drive.google.com/open?id=1n6nssXZmb-agHVcbXzCDQg1Gcauplipy)

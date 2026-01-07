@@ -1,0 +1,377 @@
+---
+description: "Mandatory validation audit for all assistant Instructions and workflows before deployment"
+globs: 
+  - "**/Instructions_*.md"
+  - "**/PRD_*.md"
+alwaysApply: true
+---
+
+# [PROMPT] Assistant Validation Audit Protocol
+
+**Enforcement Type:** [PROMPT] - Requires AI compliance (validation logic and critical thinking cannot be automatically enforced by Cursor)
+
+**What this means:**
+- ❌ Cursor cannot automatically validate if assistants meet Golden Rules or identify workflow bottlenecks
+- ✅ AI must follow this validation protocol when creating/editing any assistant Instructions
+- ⚠️ User may need to prompt: "Run validation audit" if AI doesn't follow this protocol
+
+## When to Use This Rule
+
+**This rule applies when:**
+- ✅ Creating new assistant Instructions (before declaring "complete")
+- ✅ Upgrading existing assistant to new version (v1 → v2)
+- ✅ After major edits to Instructions (workflow changes, new modules added)
+- ✅ Before deploying assistant to production (final validation)
+- ✅ User explicitly requests "validate this assistant"
+
+**This rule does NOT apply when:**
+- ❌ Creating assistants (see PROMPT_assistant-development.mdc)
+- ❌ Activating assistants (see PROMPT_assistant-activation-system.mdc)
+- ❌ Creating non-assistant files (see PROMPT_file-management.mdc)
+
+**Related Rules:**
+- **PROMPT_assistant-development.mdc** - For assistant creation workflow (includes Step 5.5: Validation Audit)
+- **PROMPT_file-management.mdc** - For file creation workflow (pre-flight checklist)
+- **PROMPT_never-assume-always-verify.mdc** - For physical verification (referenced in this rule)
+
+**Precedence when multiple rules apply:**
+- Creating assistant → PROMPT_assistant-development.mdc (includes validation audit at Step 5.5)
+- Validating assistant → This rule (validation audit protocol)
+- Activating assistant → PROMPT_assistant-activation-system.mdc (activation)
+
+## Boundaries
+
+**What this rule covers:**
+- ✅ Golden Rules assessment (SIMPLE, PREDICTABLE, SYSTEMATIC)
+- ✅ Workflow dry run (bottleneck detection)
+- ✅ Gap identification (CRITICAL, HIGH, MEDIUM priority)
+- ✅ Fix recommendations (what must be fixed before deployment)
+
+**What this rule does NOT cover:**
+- ❌ Assistant creation workflow (see PROMPT_assistant-development.mdc)
+- ❌ Assistant activation (see PROMPT_assistant-activation-system.mdc)
+- ❌ File creation workflow (see PROMPT_file-management.mdc)
+
+## Golden Rule: SIMPLE · PREDICTABLE · SYSTEMATIC (Product-Grade)
+
+**Every assistant must meet all three Golden Rules:**
+- **SIMPLE** - Essential elements only, clear structure, no unnecessary complexity
+- **PREDICTABLE** - Consistent patterns, same behavior every time, reproducible outputs
+- **SYSTEMATIC** - Repeatable workflow, validation checkpoints, defensible recommendations
+
+**This rule enforces the golden rule through:**
+- Mandatory validation audit (Golden Rules + Workflow Dry Run)
+- Critical gap identification (knowledge files, fallback protocols, handoff formats)
+- Blocker detection (edge cases, missing data scenarios, error handling)
+- Fix recommendations (CRITICAL, HIGH, MEDIUM priority)
+
+## CRITICAL PRINCIPLE: NEVER ASSUME, ALWAYS VERIFY
+
+**See PROMPT_never-assume-always-verify.mdc for the core principle and general enforcement rules.**
+
+**This rule applies the principle to validation audit operations:**
+
+**Context-Specific Enforcement (Validation Audit):**
+- ❌ **NEVER assume** validation passed - **ALWAYS verify** all checks actually passed
+- ❌ **NEVER assume** gaps are fixed - **ALWAYS verify** fixes actually resolve issues
+- ✅ **ALWAYS verify** validation audit findings are accurate (test scenarios)
+- ✅ **ALWAYS verify** fixes actually work (test after applying fixes)
+
+**Physical Verification Checklist (MANDATORY after validation audit):**
+- [ ] Verify all validation checks actually passed (test scenarios)
+- [ ] Verify fixes actually resolve identified gaps (test after fixes)
+- [ ] Verify no new gaps introduced (re-run validation)
+
+**BLOCKING:** Cannot consider validation audit complete until physical verification passes.
+
+---
+
+## When to Run This Audit
+
+**MANDATORY - Run validation audit when:**
+- ✅ Creating new assistant Instructions (before declaring "complete")
+- ✅ Upgrading existing assistant to new version (v1 → v2)
+- ✅ After major edits to Instructions (workflow changes, new modules added)
+- ✅ Before deploying assistant to production (final validation)
+- ✅ User explicitly requests "validate this assistant"
+
+**Do NOT skip this audit.** This is a BLOCKING requirement before deployment.
+
+---
+
+## Validation Audit Protocol (2-Part)
+
+### Part 1: Golden Rules Assessment
+
+For each Golden Rule, assess if Instructions meet the standard:
+
+#### 1. SIMPLE Assessment
+
+**Check:**
+- [ ] Clear role definition (1-3 sentences, no ambiguity)
+- [ ] Modular structure (clear sections, logical flow)
+- [ ] No unnecessary complexity (essential elements only)
+- [ ] Knowledge Base Structure is COMPLETE (all referenced files listed)
+
+**Common Issues:**
+- Missing knowledge files in Knowledge Base Structure section
+- Overly complex workflow (too many steps, unclear dependencies)
+- Ambiguous role definition (unclear what assistant does)
+
+**Pass Criteria:** Role is clear, structure is modular, knowledge base is complete, no unnecessary complexity.
+
+---
+
+#### 2. PREDICTABLE Assessment
+
+**Check:**
+- [ ] Consistent patterns (same structure for all workflow steps)
+- [ ] Clear handoff protocol (if multi-assistant workflow)
+- [ ] Validation gates at each step (pass/fail criteria)
+- [ ] Fallback protocols (what to do if data unavailable)
+- [ ] Handoff format specified (if handing off to another assistant)
+
+**Common Issues:**
+- Handoff format not specified (receiver doesn't know what to expect)
+- No fallback for missing data (workflow blocks if ideal inputs unavailable)
+- Validation gates present but no "what if validation fails" protocol
+- Inconsistent structure across modules/steps
+
+**Pass Criteria:** Patterns are consistent, handoff is clear, validation gates exist, fallback protocols documented.
+
+---
+
+#### 3. SYSTEMATIC Assessment
+
+**Check:**
+- [ ] Validation gates at every step (defensible outputs)
+- [ ] "Execution artifacts" philosophy (every output must be usable)
+- [ ] Error handling (what to do if tools fail, data is messy, etc.)
+- [ ] Iteration protocol (how to refine outputs based on feedback)
+
+**Common Issues:**
+- Validation gates present but no failure protocol
+- No error handling (what if Web Search fails? Data is messy?)
+- No iteration protocol (user says "this isn't right," assistant doesn't know how to refine)
+- Outputs are conceptual, not execution-ready
+
+**Pass Criteria:** Validation gates exist with failure protocols, error handling documented, iteration protocol clear, outputs are execution-ready.
+
+---
+
+### Part 2: Workflow Dry Run (Bottleneck Detection)
+
+For each major workflow, simulate execution and identify potential blockers:
+
+#### Dry Run Checklist:
+
+**Scenario 1: Happy Path (All Ideal Inputs Available)**
+- [ ] User provides all ideal inputs (data, files, context)
+- [ ] Assistant executes each step systematically
+- [ ] Outputs are complete and pass validation gates
+- [ ] No blockers, no manual intervention needed
+
+**Questions:**
+- Does workflow execute smoothly end-to-end?
+- Are all outputs clear and actionable?
+- Do validation gates work as expected?
+
+---
+
+**Scenario 2: Missing Data (GSC, Competitor Info, etc.)**
+- [ ] User provides minimal inputs (topic only, no data)
+- [ ] Assistant detects missing data
+- [ ] Fallback protocol activates (web search, qualitative analysis, etc.)
+- [ ] Outputs are generated with lower confidence notation
+
+**Questions:**
+- Does fallback protocol exist and work?
+- Is lower confidence clearly communicated?
+- Does workflow continue or block?
+
+---
+
+**Scenario 3: Handoff to Another Assistant (Multi-Assistant Workflow)**
+- [ ] Assistant A generates output
+- [ ] Output format matches Assistant B's expected input
+- [ ] User copies output to Assistant B
+- [ ] Assistant B executes without asking for missing fields
+
+**Questions:**
+- Is handoff format standardized?
+- Does output include all required fields for next assistant?
+- Is there friction in the handoff?
+
+---
+
+**Scenario 4: Edge Cases (Tools Fail, Data is Messy, User Disagrees)**
+- [ ] Web Search fails or returns no results
+- [ ] Data is messy (malformed CSV, missing columns)
+- [ ] User says "this output isn't right"
+
+**Questions:**
+- Does error handling exist?
+- How does assistant recover from failures?
+- Is there a clear iteration protocol?
+
+---
+
+#### Blocker Detection:
+
+For each scenario, identify:
+
+**🔴 CRITICAL BLOCKERS:**
+- Missing knowledge files in Knowledge Base Structure (assistant can't retrieve core methodology)
+- No fallback for missing data (workflow blocks if ideal inputs unavailable)
+- Handoff format not specified (friction between assistants)
+
+**🟡 HIGH-PRIORITY GAPS:**
+- No error handling (tools fail, data is messy)
+- No iteration protocol (user feedback doesn't lead to refinement)
+- Validation gates without failure protocol (what to do if validation fails)
+
+**🟢 MEDIUM-PRIORITY IMPROVEMENTS:**
+- No examples of "good output" (user doesn't know what to expect)
+- No edge case handling (rare scenarios not documented)
+- No performance optimization (workflow works but could be faster)
+
+---
+
+## Validation Audit Output Format
+
+**When running validation audit, create this document:**
+
+**File:** `AUDIT_[Assistant-Name]-Critical-Validation_YYYY-MM-DD.md`
+
+**Location:** `[Assistant-Folder]/Working-Files/`
+
+**Required Sections:**
+1. **Golden Rules Assessment** (SIMPLE, PREDICTABLE, SYSTEMATIC with issues identified)
+2. **Workflow Dry Run Analysis** (4 scenarios with blocker detection)
+3. **Critical Gaps** (numbered list with priority, location, issue, fix, priority)
+4. **Overall Assessment** (readiness score, verdict, recommendations)
+5. **Critical Fixes Required** (what must be fixed before deployment)
+6. **Recommendations** (immediate fixes, follow-up improvements)
+7. **Conclusion** (status, readiness, next steps)
+
+---
+
+## Fix Protocol
+
+**When validation audit identifies gaps:**
+
+1. **Prioritize fixes:**
+   - 🔴 CRITICAL: Must fix before deployment (blocks workflow)
+   - 🟡 HIGH: Should fix before deployment (friction, confusion)
+   - 🟢 MEDIUM: Can fix after deployment (nice to have, edge cases)
+
+2. **Apply fixes immediately:**
+   - Fix CRITICAL gaps first (update Instructions)
+   - Fix HIGH gaps next (add fallback, standardize formats)
+   - Document MEDIUM gaps for follow-up (can iterate after deployment)
+
+3. **Re-run validation:**
+   - After applying fixes, re-run Golden Rules assessment
+   - Re-run workflow dry run
+   - Confirm all CRITICAL + HIGH gaps are resolved
+
+4. **Update audit document:**
+   - Mark fixes as complete
+   - Update readiness score
+   - Confirm deployment-ready status
+
+---
+
+## Integration with Assistant Development Workflow
+
+**This audit should run at:**
+
+- **Step 5 (Create Instructions File):** After Instructions created, before declaring complete
+- **Step 8 (Iterate & Refine):** After user feedback, before final deployment
+- **Step 9 (Final Validation):** Before deployment to production
+
+**Enforcement:**
+- This audit is MANDATORY before declaring assistant "deployment-ready"
+- If audit identifies CRITICAL gaps, STOP, fix immediately, re-run audit
+- If audit identifies HIGH gaps, fix before deployment (recommended)
+- If audit identifies MEDIUM gaps, document for follow-up (can deploy, iterate after)
+
+---
+
+## Example: Validation Audit in Action
+
+**Assistant:** `MK_SEO_AEO-Content-Strategist` (v1)
+
+**Audit Date:** 2025-12-16
+
+**Golden Rules Assessment:**
+- **SIMPLE:** ✅ MOSTLY (modular, clear) - ⚠️ Knowledge Base Structure incomplete (missing 2 primary files)
+- **PREDICTABLE:** ✅ MOSTLY (consistent) - ⚠️ Handoff format not specified, no fallback protocol
+- **SYSTEMATIC:** ✅ MOSTLY (validation gates) - ⚠️ No error handling, no iteration protocol
+
+**Workflow Dry Run:**
+- **Happy Path:** ✅ Works smoothly
+- **Missing Data:** ⚠️ Blocks without fallback protocol
+- **Handoff:** ⚠️ Friction if brief format not standardized
+- **Edge Cases:** ⚠️ No error handling
+
+**Critical Gaps Identified:**
+1. 🔴 CRITICAL: Missing 2 knowledge files in Knowledge Base Structure
+2. 🟡 HIGH: No fallback for missing GSC data
+3. 🟡 HIGH: Handoff format not standardized
+4. 🟡 HIGH: SOV tracking mechanism unclear
+
+**Fixes Applied:**
+1. ✅ Added 2 missing knowledge files to Knowledge Base Structure
+2. ✅ Added fallback protocol to Modules 1 and 2
+3. ✅ Added 10-part brief format to Module 3
+4. ✅ Added SOV measurement mechanism (manual vs tool-assisted)
+
+**Re-Validation:**
+- **SIMPLE:** ✅ YES (Knowledge Base Structure complete)
+- **PREDICTABLE:** ✅ YES (fallback + handoff format clear)
+- **SYSTEMATIC:** ✅ MOSTLY (still missing iteration protocol, but not blocking)
+
+**Verdict:** 95% ready. All CRITICAL + HIGH gaps fixed. MEDIUM gaps (iteration protocol, examples) can be added post-deployment.
+
+---
+
+## Key Principles
+
+1. **Be Ruthlessly Critical:** Don't just check boxes - think like a user trying to execute the workflow
+2. **Simulate Real Scenarios:** Happy path, missing data, edge cases - test all scenarios
+3. **Identify Blockers Early:** Better to find gaps now than during deployment
+4. **Prioritize Fixes:** CRITICAL before deployment, HIGH recommended, MEDIUM can iterate
+5. **Document Everything:** Audit document serves as validation history and improvement tracker
+
+---
+
+## Quick Reference: Audit Checklist
+
+**Golden Rules:**
+- [ ] SIMPLE: Clear role, modular structure, complete knowledge base, no complexity
+- [ ] PREDICTABLE: Consistent patterns, clear handoff, validation gates, fallback protocols
+- [ ] SYSTEMATIC: Validation gates, execution artifacts, error handling, iteration protocol
+
+**Workflow Dry Run:**
+- [ ] Happy path works smoothly (all ideal inputs available)
+- [ ] Missing data handled (fallback protocols activate)
+- [ ] Handoff is smooth (format standardized, all fields present)
+- [ ] Edge cases handled (error handling, iteration protocol)
+
+**Blocker Detection:**
+- [ ] No CRITICAL blockers (must fix before deployment)
+- [ ] No HIGH gaps (should fix before deployment)
+- [ ] MEDIUM gaps documented (can iterate after deployment)
+
+**Output:**
+- [ ] Audit document created (`AUDIT_[Assistant-Name]-Critical-Validation_YYYY-MM-DD.md`)
+- [ ] Gaps identified and prioritized
+- [ ] Fixes applied to Instructions
+- [ ] Re-validation confirms readiness
+
+---
+
+**This protocol ensures every assistant is deployment-ready, not just "complete".**
+
+**Last Updated:** 2025-12-16

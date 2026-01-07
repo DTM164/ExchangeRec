@@ -1,0 +1,141 @@
+---
+description: Spell out acronyms on first use - Full Name (Acronym) pattern
+globs:
+  - "**/*.md"
+  - "**/*.txt"
+alwaysApply: true
+---
+
+# [AUTO] Acronym Spelling Convention
+
+**Enforcement Type:** [AUTO] - Can be automatically validated (pattern matching for first use)
+
+**What this means:**
+- ✅ Acronym spelling pattern can be validated via search
+- ✅ First-use detection can be automated
+- ⚠️ Still requires AI judgment to identify "first use" in context
+
+## Golden Rule: SIMPLE · PREDICTABLE · SYSTEMATIC (Product-Grade)
+
+**Every acronym must follow:**
+- **SIMPLE** - Clear, consistent acronym introduction
+- **PREDICTABLE** - Same pattern every time (Full Name (Acronym))
+- **SYSTEMATIC** - Readers always know what acronyms mean
+
+**This rule enforces the golden rule through:**
+- Standardized spelling pattern: Full Name (Acronym)
+- Clear first-use rule: spell out first 2 times, acronym only after
+- Automated validation: searchable pattern
+
+---
+
+## Pattern: Full Name (Acronym)
+
+**MANDATORY:** On first use, always spell out full name followed by acronym in parentheses.
+
+**Pattern:** `Full Name (Acronym)`
+
+**Examples:**
+- ✅ `Search Engine Optimization (SEO)`
+- ✅ `Answer Engine Optimization (AEO)`
+- ✅ `Google Search Console (GSC)`
+- ✅ `Search Engine Results Page (SERP)`
+- ✅ `Share of Voice (SOV)`
+- ✅ `Product Requirements Document (PRD)`
+- ❌ `SEO (Search Engine Optimization)` (backward - acronym first)
+- ❌ `Search Engine Optimization - SEO` (dash instead of parentheses)
+
+---
+
+## First Use Rule: Spell Out Twice, Then Acronym Only
+
+**Pattern:**
+1. **First use:** Full Name (Acronym)
+2. **Second use:** Full Name (Acronym) OR just Acronym (if recently used)
+3. **Third use onward:** Acronym only
+
+**Examples:**
+
+**First use (introduce):**
+> "A solid content strategy is built around knowing where the opportunity lies—using Search Engine Optimization (SEO) topic research and Answer Engine Optimization (AEO) prompt research."
+
+**Second use (reinforce or acronym):**
+> "Bluevine needs a systematic way to create well-structured content that performs on both search engines (SEO) and answer engines (AEO)."
+
+**Third use onward (acronym only):**
+> "The SEO/AEO Content Strategist turns search and performance signals into prioritized topic roadmaps."
+> "We'll use proven SEO/AEO methodologies (Reforge + Graphite)."
+
+---
+
+## Common Acronyms (for reference)
+
+**Marketing/SEO:**
+- SEO = Search Engine Optimization
+- AEO = Answer Engine Optimization
+- SERP = Search Engine Results Page
+- GSC = Google Search Console
+- SOV = Share of Voice
+- ROI = Return on Investment
+- CTA = Call to Action
+
+**Business/Operations:**
+- PRD = Product Requirements Document
+- SOW = Scope of Work / Statement of Work
+- KPI = Key Performance Indicator
+- SLA = Service Level Agreement
+
+**Technical:**
+- API = Application Programming Interface
+- UI = User Interface
+- UX = User Experience
+- AI = Artificial Intelligence (usually well-known, but spell out if audience is non-technical)
+
+---
+
+## Validation
+
+**Check first use:**
+```bash
+# Search for acronyms without full name on first use
+grep -n "SEO" [file] | head -1  # Check if first instance has full name
+grep -n "AEO" [file] | head -1  # Check if first instance has full name
+```
+
+**Common violations:**
+- Acronym appears before full name is introduced
+- Full name appears without acronym in parentheses on first use
+- Acronym in parentheses, full name outside (backward pattern)
+
+---
+
+## Exceptions
+
+**Well-known acronyms (use judgment):**
+- AI (Artificial Intelligence) - usually don't need to spell out if audience is tech-savvy
+- CEO, CFO, CTO - usually don't need to spell out
+- USA, UK - geographic acronyms usually don't need spelling out
+
+**In titles/headers:**
+- Can use acronym-only in headers if already introduced in prose
+- Example: `## SEO/AEO Content Strategist` (if SEO/AEO already spelled out above)
+
+---
+
+## Enforcement Protocol
+
+**Before finalizing any document:**
+1. Search for all acronyms: `grep -o '\b[A-Z]{2,}\b' [file] | sort -u`
+2. For each acronym, find first use: `grep -n "ACRONYM" [file] | head -1`
+3. Verify first use follows pattern: `Full Name (Acronym)`
+4. Verify second use reinforces or uses acronym only
+5. Verify third use onward uses acronym only
+
+**If violation found:**
+1. Locate first use of acronym
+2. Add full name before acronym: `Full Name (Acronym)`
+3. Adjust subsequent uses (2nd = reinforce or acronym, 3rd+ = acronym only)
+
+---
+
+**Last Updated:** 2025-12-16

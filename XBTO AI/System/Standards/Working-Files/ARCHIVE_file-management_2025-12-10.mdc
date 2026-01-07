@@ -1,0 +1,647 @@
+---
+description: Folder structure and file naming conventions for the XBTO Copilots workspace
+globs:
+alwaysApply: true
+---
+
+# [MIXED] File Management Rules
+
+**Enforcement Type:** [MIXED] - Some automatically enforced, some require AI compliance
+
+**Automatically Enforced [AUTO]:**
+- ✅ File naming patterns (can be validated via linters)
+- ✅ File location (can be checked via workspace rules)
+- ✅ File structure (can be validated)
+
+**Requires AI Compliance [PROMPT]:**
+- ⚠️ Pre-flight checklist workflow (requires AI to follow)
+- ⚠️ Archive protocol (requires AI to follow)
+- ⚠️ Working-Files placement (requires AI to follow)
+
+**What this means:**
+- Some rules can be technically validated (naming, location)
+- Workflow rules require AI compliance
+- User may need to prompt: "Follow file-management rules" if AI doesn't follow workflow steps
+
+## CRITICAL: FILE CREATION BLOCKING PROTOCOL
+
+**BEFORE creating ANY file, you MUST complete this blocking protocol:**
+
+1. **ANNOUNCE:** "Pre-flight checklist: Creating [file type] document"
+2. **STATE FILENAME:** "Filename: `[PREFIX]_[Description]_YYYY-MM-DD.md`"
+3. **STATE LOCATION:** "Location: `[exact path]`"
+4. **STATE FRONTMATTER:** "Frontmatter: Type: [PREFIX], Purpose: [description], Date: [YYYY-MM-DD], Status: [status]"
+5. **VALIDATE:** Confirm all match the rules below
+6. **ONLY THEN:** Create the file
+
+**If you cannot complete steps 1-5, DO NOT CREATE THE FILE. This is a BLOCKING requirement.**
+
+**CRITICAL ENFORCEMENT:**
+- **You MUST announce the checklist completion in your response text BEFORE calling write() tool**
+- **The announcement must be visible in your response, not just in your thinking**
+- **If you call write() without announcing the checklist first, you have violated this rule**
+- **Pattern: Announce → Validate → Then call write() tool**
+- **Never call write() tool without the announcement in your response text**
+
+## CRITICAL: FILE DELETION/ARCHIVE PROTOCOL
+
+**NEVER delete files directly. Instead, archive them.**
+
+**When a file needs to be "deleted" (due to rename, consolidation, or obsolescence):**
+
+1. **STOP immediately** - Do not use the delete_file tool
+2. **Archive instead:**
+   - Rename file with `ARCHIVE_` prefix
+   - Add date suffix if not present: `ARCHIVE_[Original-Name]_YYYY-MM-DD.md`
+   - Move to appropriate `Working-Files/` folder:
+     - If file is in copilot folder: Move to `[Copilot-Name]/Working-Files/`
+     - If file is in System subfolder: Move to `System/[Subfolder]/Working-Files/`
+     - If file is in brand folder: Move to `[Brand]/Working-Files/` (if exists) or nearest appropriate Working-Files
+3. **Announce to user:** "Archived [filename] to [location] for manual review"
+4. **User will manually delete** after review
+
+**Examples:**
+- `Instructions_v1.md` → `ARCHIVE_Instructions_v1_2025-12-09.md` in `[Copilot]/Working-Files/`
+- `STRATEGY_Old-Approach.md` → `ARCHIVE_STRATEGY_Old-Approach_2025-12-09.md` in `Working-Files/`
+
+**Exception:** Temporary scratch files explicitly created for one-time use (e.g., validation scripts output). Still prefer archiving unless user explicitly approves deletion.
+
+**This rule applies SYSTEM-WIDE: all folders, all brands, all file types.**
+
+---
+
+# File Management Rules
+
+## Golden Rule: SIMPLE · PREDICTABLE · SYSTEMATIC (Product-Grade)
+
+**Every file, folder, and naming decision must follow:**
+- **SIMPLE** - No unnecessary complexity, clear structure
+- **PREDICTABLE** - Consistent patterns, obvious next steps
+- **SYSTEMATIC** - Repeatable workflow, automated checks
+
+**This rule enforces the golden rule through:**
+- Universal prefix system (files identify themselves)
+- Predictable naming conventions (same format everywhere)
+- Systematic folder structure (tiered hierarchy)
+- Automated validation (checklists prevent errors)
+
+## Folder Structure & Naming (CRITICAL)
+
+**BEFORE creating any new folder or file**, confirm correct location and naming convention.
+
+**SYSTEMATIC ENFORCEMENT PROTOCOL:**
+
+When you are about to create ANY file, you MUST:
+
+1. **STOP and announce:** "Pre-flight checklist: Creating [file type] document"
+2. **Complete the checklist below** (all steps)
+3. **State the filename explicitly:** "Filename will be: `[PREFIX]_[Description]_YYYY-MM-DD.md`"
+4. **State the location explicitly:** "Location will be: `[exact path]`"
+5. **State the frontmatter:** "Frontmatter will include: Type: [PREFIX], Purpose: [description], Date: [date], Status: [status]"
+6. **Only then proceed** with file creation
+
+**If you cannot complete steps 1-5, DO NOT CREATE THE FILE. Ask the user for clarification.**
+
+**MANDATORY PRE-FLIGHT CHECKLIST (BLOCKING - FILE CREATION CANNOT PROCEED WITHOUT COMPLETION):**
+
+**CRITICAL: This checklist is MANDATORY and BLOCKING. You MUST complete ALL steps before creating ANY file. Failure to follow this checklist is a system violation.**
+
+**Step 1: Determine File Type and Purpose (REQUIRED)**
+- [ ] What type of document is this? (ANALYSIS, RECOMMENDATION, STRATEGY, DRAFT, VALIDATION, DOCUMENTATION, etc.)
+- [ ] Is this FOR a specific copilot/assistant? → **MANDATORY**: Use copilot's Working-Files/ (NEVER in main copilot folder)
+- [ ] Is this FOR system work? → Use System/[Subfolder]/Working-Files/ (e.g., System/Playbooks/Working-Files/)
+- [ ] Is this a final document (PRD, Instructions)? → Follow specific location rules (PRD next to Instructions, Instructions in copilot folder)
+- [ ] **CRITICAL CHECK**: If this is ANALYSIS, RECOMMENDATION, STRATEGY, DRAFT, VALIDATION → MUST go in Working-Files/, never in main folder
+- [ ] **VALIDATION:** If you cannot answer these questions, STOP and ask user for clarification
+
+**Step 2: Determine Correct Location (REQUIRED)**
+- [ ] Check file-management.mdc rules for correct location
+- [ ] Check documentation-discipline.mdc for whether file should exist
+- [ ] **Is this a NEW assistant/copilot?** → Create new top-level folder: `[Dept]_[Copilot-Name]/` (NOT inside another assistant's folder)
+- [ ] **Is this document FOR an existing assistant?** → **MANDATORY**: Go to that assistant's `Working-Files/` folder (NEVER in main `[Copilot-Name]/` folder)
+- [ ] **Is this a working document (ANALYSIS, RECOMMENDATION, STRATEGY, DRAFT, VALIDATION)?** → **MANDATORY**: Must go in `[Copilot-Name]/Working-Files/`, NOT in `[Copilot-Name]/`
+- [ ] **Is this document FOR a client copilot?** → Go to that copilot's `Working-Files/` (create folder if needed)
+- [ ] **Is this a System-level document?** → Start in `System/[Subfolder]/Working-Files/` (e.g., System/Playbooks/Working-Files/)
+- [ ] **CRITICAL: Cannot create Playbooks or Standards by default** → Must create as working file first, then suggest promotion
+- [ ] **CRITICAL CHECK**: Verify working documents are NOT going in main copilot folder - they MUST go in Working-Files/
+- [ ] **VALIDATION:** Confirm exact path before proceeding
+
+**Step 3: Determine Correct Naming (REQUIRED - BLOCKING)**
+- [ ] **MANDATORY: All working files MUST have:**
+  - [ ] Date suffix `_YYYY-MM-DD.md` → Format: `[PREFIX]_[Description]_YYYY-MM-DD.md`
+  - [ ] Type field in frontmatter (ALL CAPS) → `Type: [PREFIX]` matching file prefix
+  - [ ] Frontmatter includes: Type, Purpose, Date, Status
+- [ ] Prefix matches file type (ANALYSIS_, RECOMMENDATION_, STRATEGY_, DRAFT_, VALIDATION_, DOCUMENTATION_, etc.)
+- [ ] Description is clear and specific (use hyphens, not underscores)
+- [ ] Date is today's date (YYYY-MM-DD format) - **GET CURRENT DATE, DO NOT GUESS**
+- [ ] **VALIDATION:** Write out full filename: `[PREFIX]_[Description]_YYYY-MM-DD.md` before creating
+
+**Step 4: Final Validation (REQUIRED - BLOCKING)**
+- [ ] Only create in permanent locations (Tier 1/2) if document is finalized AND user explicitly approves
+- [ ] Never create new folders - **EXCEPTION:** Create `Working-Files/` if it doesn't exist for a copilot
+- [ ] **Platform folders are OPTIONAL** - Cassidy is default, files go directly in copilot folder (no `Cassidy/` subfolder unless multiple platforms)
+- [ ] **CRITICAL: Never create an assistant inside another assistant's folder** - Each assistant must have its own top-level folder
+- [ ] **CRITICAL: Working documents MUST be in Working-Files/** - If file is ANALYSIS, RECOMMENDATION, STRATEGY, DRAFT, VALIDATION, or any working document, path MUST include `Working-Files/`
+- [ ] **FINAL CHECK:** Verify filename matches pattern: `[PREFIX]_[Description]_YYYY-MM-DD.md`
+- [ ] **FINAL CHECK:** Verify location is correct ([Folder-You're-Working-In]/Working-Files/) - Working-Files goes in the folder you're working in, not at a higher level
+- [ ] **FINAL CHECK:** If working document, verify path includes `Working-Files/` - if not, location is WRONG
+- [ ] **FINAL CHECK:** For nested folders (e.g., `System/Infrastructure/Cursor-Notion-Sync/src/`), Working-Files goes in that folder (`src/Working-Files/`), not at `System/Infrastructure/Working-Files/`
+- [ ] **FINAL CHECK:** Verify frontmatter will be included with Type matching prefix
+
+**SYSTEMATIC ENFORCEMENT RULES:**
+
+1. **Before ANY file creation, you MUST:**
+   - **ANNOUNCE checklist completion in your response text** (visible to user)
+   - Complete ALL 4 steps above
+   - Write out the full filename with date
+   - Confirm the exact path
+   - Verify frontmatter structure
+   - **Only then call write() tool**
+
+2. **SELF-CHECK before write() call:**
+   - Did I announce the checklist in my response text?
+   - Did I state filename, location, frontmatter explicitly?
+   - If NO: Announce first, then call tool
+   - **Never call write() without visible announcement in response**
+
+3. **If ANY check fails:**
+   - STOP immediately
+   - Do NOT create the file
+   - Fix the issue
+   - Re-run the checklist
+   - Only proceed when ALL checks pass
+
+3. **Validation Questions to Ask Yourself:**
+   - Does the filename follow `[PREFIX]_[Description]_YYYY-MM-DD.md`?
+   - Is the prefix a valid type (ANALYSIS, RECOMMENDATION, STRATEGY, etc.)?
+   - Is the date today's date (not yesterday, not tomorrow)?
+   - Is the location correct ([Folder-You're-Working-In]/Working-Files/)?
+   - Will frontmatter be included with Type matching prefix?
+
+4. **Common Mistakes to Prevent:**
+   - ❌ Creating files without date suffix
+   - ❌ Creating files without frontmatter
+   - ❌ Using wrong prefix (e.g., CONFIG_ instead of STRATEGY_ or DOCUMENTATION_)
+   - ❌ Creating in wrong location (e.g., config/ instead of System/[Subfolder]/Working-Files/)
+   - ❌ Using wrong date format or wrong date
+
+**IF ANY CHECK FAILS: STOP. Do not create file. Fix the issue first. This is a BLOCKING requirement.**
+
+### Brand Structure (MANDATORY - ALL BRANDS)
+
+**Every brand folder (except System) must have exactly 4 folders:**
+
+1. `0_Downloads/` - Temporary downloads, imports, raw files
+2. `1_Knowledge-Base/` - Knowledge files (KNW_*.md, REF_*.md) - **HYPHEN, NOT SPACE**
+3. `2_Assistants-and-Agents/` - Assistant Instructions, PRDs, Working-Files
+4. `3_Strategy/` - Strategy documents, working files
+
+**Rules:**
+- ✅ **Hyphen in `1_Knowledge-Base`** (NOT space: `1_Knowledge Base`)
+- ✅ **No suffixes on `0_Downloads`** (NOT `0_Downloads (XBTO)`)
+- ✅ **No `4_Logs/` folder** (logs go to appropriate `Working-Files/` based on context)
+- ✅ **Applies to:** XBTO AI, harper, Sanofi, Uniswap, and any new brands
+- ❌ **System folder is exempt** (has its own structure)
+
+**Examples:**
+- ✅ `XBTO AI/0_Downloads/`, `XBTO AI/1_Knowledge-Base/`, `XBTO AI/2_Assistants-and-Agents/`, `XBTO AI/3_Strategy/`
+- ✅ `harper/0_Downloads/`, `harper/1_Knowledge-Base/`, `harper/2_Assistants-and-Agents/`, `harper/3_Strategy/`
+- ❌ `harper/1_Knowledge Base/` (space instead of hyphen)
+- ❌ `harper/0_Downloads (harper)/` (suffix not allowed)
+
+### Copilot Location
+**Default Structure (Cassidy only - NO platform folder):**
+`[Brand]/2_Assistants-and-Agents/[Dept]/[Copilot-Name]/`
+
+**Multi-Platform Structure (only if multiple platforms):**
+`[Brand]/2_Assistants-and-Agents/[Dept]/[Copilot-Name]/[Platform]/`
+
+**Rules:**
+- **Cassidy is the default platform** - files go directly in copilot folder (no `Cassidy/` subfolder)
+- **Platform folders are OPTIONAL** - only create if copilot exists on multiple platforms
+- **CustomGPT is legacy** - only use platform folder if copilot has both Cassidy and CustomGPT
+- **Avoid unnecessary nesting** - don't create `Cassidy/` folder if it's the only platform
+
+**Examples:**
+- ✅ `MK_SM_Newsletter-Copywriter/Instructions_Cassidy_MK_SM_Newsletter-Copywriter_v1.md` (Cassidy only, no folder)
+- ✅ `MK_SM_Linkedin-Posts-Assistant/Cassidy/Instructions_Cassidy_MK_SM-LinkedIn_v5.md` (has both Cassidy and CustomGPT)
+- ✅ `MK_SM_Linkedin-Posts-Assistant/CustomGPT/Instructions_CustomGPT_Social-Media-LinkedIn-Post-Copilot_v5.md` (legacy)
+
+Department folders MUST match Knowledge: `2_Assistants-and-Agents/BD_Sales/` ↔ `1_Knowledge-Base/BD_Sales/`
+
+### Copilot Folder Naming Convention (CRITICAL)
+
+**Format:** `[Dept]_[Subject-Prefix]_[Copilot-Name]`
+
+**Rules:**
+- Department prefix FIRST (e.g., `MK_`, `BD_`, `CS_`, `HR_`)
+- Subject prefix SECOND (e.g., `SM_` for Social Media, `SEO_` for SEO, `BD_` for Business Development)
+- Copilot name follows (e.g., `Linkedin-Posts-Assistant`, `Copywriter`, `Keyword-Research-Assistant`)
+- Use underscores to separate prefixes, hyphens within copilot name
+- **Examples:**
+  - ✅ `MK_SM_Linkedin-Posts-Assistant` (Marketing, Social Media, LinkedIn Posts Assistant)
+  - ✅ `MK_SM_Newsletter-Copywriter` (Marketing, Social Media, Newsletter Copywriter)
+  - ✅ `MK_SEO_Copywriter` (Marketing, SEO, Copywriter)
+  - ✅ `MK_SEO_Keyword-Research-Assistant` (Marketing, SEO, Keyword Research Assistant)
+  - ✅ `BD_Sales_Trainee` (Business Development, Sales, Trainee)
+  - ❌ `Newsletter-Wire` (missing dept prefix and subject prefix)
+  - ❌ `SEO-Copywriter` (missing department prefix)
+  - ❌ `MK_SEO-Copywriter` (missing subject prefix underscore - should be `MK_SEO_Copywriter`)
+  - ❌ `MK_SEO-Keyword-Research-Assistant` (missing subject prefix underscore - should be `MK_SEO_Keyword-Research-Assistant`)
+
+**CRITICAL:** 
+- The department prefix (`MK_`, `BD_`, `CS_`, `HR_`, etc.) is MANDATORY
+- The subject prefix (`SM_`, `SEO_`, etc.) is MANDATORY for Marketing assistants
+- For other departments, subject prefix may be optional if not applicable (e.g., `BD_Sales_Trainee` or `BD_Trainee` if Sales is the only subject)
+- Never create a folder without the department prefix
+
+**Common Mistakes:**
+- ❌ Creating `SEO-Copywriter` instead of `MK_SEO_Copywriter`
+- ❌ Creating `MK_SEO-Copywriter` instead of `MK_SEO_Copywriter` (missing subject prefix underscore)
+- ❌ Creating assistant inside another assistant's folder
+- ❌ Using inconsistent naming (sometimes with subject prefix, sometimes without)
+
+**MANDATORY:** Before creating a copilot folder, verify it follows `[Dept]_[Subject-Prefix]_[Copilot-Name]` format (or `[Dept]_[Copilot-Name]` if subject prefix not applicable).
+
+### Assistant Independence Rule (CRITICAL)
+
+**CRITICAL:** Each assistant/copilot must have its own top-level folder. Never create an assistant inside another assistant's folder.
+
+**Rules:**
+- ✅ **CORRECT:** `MK_Marketing/MK_SEO-Copywriter/` and `MK_Marketing/MK_SEO-Keyword-Research-Assistant/` (two separate folders)
+- ❌ **WRONG:** `MK_Marketing/SEO-Copywriter/Cassidy/Instructions_MK_SEO-Keyword-Research-Assistant_Cassidy_Live.md` (assistant inside another assistant's folder)
+
+**MANDATORY CHECKLIST before creating assistant folder:**
+1. Is this a NEW assistant/copilot? → Create new top-level folder: `[Dept]_[Copilot-Name]/`
+2. Is this a document FOR an existing assistant? → Go to that assistant's `Working-Files/` folder
+3. Is this a platform-specific file (Cassidy/CustomGPT)? → Follow platform folder rules (see "Copilot Location" section)
+4. **NEVER:** Create assistant instructions or working files inside another assistant's folder
+
+**Examples:**
+- ✅ `MK_Marketing/MK_SEO-Copywriter/Cassidy/Instructions_MK_SEO-Copywriter_Cassidy_Live.md` (SEO Copywriter assistant)
+- ✅ `MK_Marketing/MK_SEO-Keyword-Research-Assistant/Cassidy/Instructions_MK_SEO-Keyword-Research-Assistant_Cassidy_Live.md` (SEO Keyword Research assistant - separate folder)
+- ❌ `MK_Marketing/SEO-Copywriter/Cassidy/Instructions_MK_SEO-Keyword-Research-Assistant_Cassidy_Live.md` (WRONG - assistant inside another assistant)
+
+**Violation Protocol:**
+If you create an assistant inside another assistant's folder, STOP, create the correct top-level folder structure, and move all files immediately.
+
+### Copilot Working-Files (CRITICAL)
+
+**MANDATORY RULE: ALL working documents FOR an assistant MUST go in that assistant's `Working-Files/` folder. NEVER create working documents in the main assistant folder.**
+
+**When writing documents FOR a client copilot:**
+
+**Default (Cassidy only - no platform folder):**
+- **Location:** `[Brand]/2_Assistants-and-Agents/[Dept]/[Copilot-Name]/Working-Files/`
+- **Example:** `MK_SM_Newsletter-Copywriter/Working-Files/`
+- **CRITICAL**: All ANALYSIS, RECOMMENDATION, STRATEGY, DRAFT, VALIDATION files MUST go here, NOT in `[Copilot-Name]/`
+
+**Multi-Platform (if copilot has platform folders):**
+- **Location:** `[Brand]/2_Assistants-and-Agents/[Dept]/[Copilot-Name]/[Platform]/Working-Files/`
+- **Example:** `MK_SM_Linkedin-Posts-Assistant/Cassidy/Working-Files/`
+- **CRITICAL**: All working documents MUST go here, NOT in `[Copilot-Name]/` or `[Platform]/`
+
+**Exception to "no new folders" rule:** If `Working-Files/` doesn't exist for the copilot, CREATE it
+
+**What goes in Working-Files (MANDATORY):**
+- **ALL** Analysis documents (e.g., `ANALYSIS_*.md`) - MUST be in Working-Files, never in main folder
+- **ALL** Recommendation documents (e.g., `RECOMMENDATION_*.md`) - MUST be in Working-Files
+- **ALL** Strategy documents (e.g., `STRATEGY_*.md`) - MUST be in Working-Files
+- **ALL** Draft versions of Instructions (e.g., `Instructions_*_v[N]_draft.md`) - MUST be in Working-Files
+- **ALL** Validation reports (e.g., `VALIDATION_*.md`) - MUST be in Working-Files
+- **ALL** Changelogs (e.g., `CHANGELOG_*.md`) - MUST be in Working-Files
+- **ALL** Before/after comparisons (e.g., `BEFORE-AFTER_*.md`) - MUST be in Working-Files
+- **ALL** Executive summaries for copilot work (e.g., `EXECUTIVE-SUMMARY_*.md`) - MUST be in Working-Files
+- **ALL** Temporary or working documents related to that specific copilot - MUST be in Working-Files
+
+**What does NOT go in Working-Files:**
+- ❌ PRD (Product Requirements Document) - PRD lives next to Instructions file, NOT in Working-Files
+- ❌ Final Instructions files - Instructions live in copilot folder (or platform folder if multi-platform)
+
+**CRITICAL ENFORCEMENT:**
+- ❌ **NEVER** create `ANALYSIS_*.md`, `RECOMMENDATION_*.md`, `STRATEGY_*.md`, or any working document directly in `[Copilot-Name]/` folder
+- ❌ **NEVER** create working documents in `[Platform]/` folder (only Instructions and PRD go there)
+- ✅ **ALWAYS** create working documents in `[Copilot-Name]/Working-Files/` (or `[Platform]/Working-Files/` if multi-platform)
+- ✅ **ALWAYS** create `Working-Files/` folder if it doesn't exist (this is the ONLY exception to "never create new folders")
+
+**MANDATORY: All working files MUST have:**
+1. **Date suffix: `_YYYY-MM-DD.md`**
+   - Format: `[PREFIX]_[Description]_YYYY-MM-DD.md`
+   - Examples: `ANALYSIS_LinkedIn-Learnings_2025-11-28.md`, `RECOMMENDATION_Wire-Newsletter_2025-11-29.md`
+   - Purpose: Enables quick identification of current vs. archived files
+
+2. **Type field in frontmatter (ALL CAPS)**
+   - Format: YAML frontmatter with `Type:` field matching file prefix
+   - Type must be in ALL CAPS and match the file prefix
+   - Example:
+     ```markdown
+     ---
+     Type: ANALYSIS
+     Purpose: [Brief description]
+     Date: 2025-11-29
+     Status: [Draft/For Review/Complete]
+     ---
+     ```
+   - Valid types: ANALYSIS, RECOMMENDATION, VALIDATION, AUDIT, CHANGELOG, SUMMARY, COMPLETE, DRAFT, BRIEF, etc.
+
+**Example Structures:**
+
+**Single Platform (Cassidy - default, no platform folder):**
+```
+MK_SM_Newsletter-Copywriter/
+├── Instructions_Cassidy_MK_SM_Newsletter-Copywriter_v1.md  ← Active Instructions
+└── Working-Files/  ← All working documents go here
+    ├── ANALYSIS_LinkedIn-Learnings-Applicability-to-Wire_2025-11-28.md
+    │   (with frontmatter: Type: ANALYSIS)
+    └── RECOMMENDATION_Wire-Newsletter-Copywriter-Assistant_2025-11-28.md
+        (with frontmatter: Type: RECOMMENDATION)
+```
+
+**Reference Examples from Codebase:**
+- See @XBTO AI/2_Assistants-and-Agents/MK_Marketing/MK_SM_Newsletter-Copywriter/ for single-platform structure (no platform folder)
+- See @XBTO AI/2_Assistants-and-Agents/MK_Marketing/MK_SM_Newsletter-Copywriter/Cassidy/Working-Files/ANALYSIS_LinkedIn-Learnings-Applicability-to-Wire_2025-11-28.md for working file with date suffix and frontmatter
+- See @XBTO AI/2_Assistants-and-Agents/MK_Marketing/MK_SM_Linkedin-Posts-Assistant/ for multi-platform structure (has both Cassidy and CustomGPT folders)
+
+**Multi-Platform (has both Cassidy and CustomGPT):**
+```
+MK_SM_Linkedin-Posts-Assistant/
+├── Cassidy/
+│   ├── Instructions_Cassidy_MK_SM-LinkedIn_v5.md  ← Active Instructions
+│   └── Working-Files/  ← All working documents go here
+│       ├── ANALYSIS_Competitor-LinkedIn-Posts_2025-11-27.md
+│       │   (with frontmatter: Type: ANALYSIS)
+│       └── RECOMMENDATIONS_Competitor-Analysis-Integration_2025-11-27.md
+│           (with frontmatter: Type: RECOMMENDATIONS)
+└── CustomGPT/  ← Legacy platform
+    └── Instructions_CustomGPT_Social-Media-LinkedIn-Post-Copilot_v5.md
+```
+
+**Rule:** All documents created FOR a specific copilot must go in that copilot's `Working-Files/` folder. If the folder doesn't exist, create it (this is the ONLY exception to "never create new folders").
+
+**MANDATORY ENFORCEMENT:**
+- ❌ **NEVER** create `ANALYSIS_*.md`, `RECOMMENDATION_*.md`, `STRATEGY_*.md`, `DRAFT_*.md`, `VALIDATION_*.md`, or any working document in the main copilot folder (`[Copilot-Name]/`)
+- ✅ **ALWAYS** create these files in `[Copilot-Name]/Working-Files/`
+- ✅ **ALWAYS** verify location before creating: If path does NOT include `Working-Files/`, it's WRONG
+
+**Exception: PRD (Product Requirements Document)**
+- **Location:** PRD lives in the same folder as Instructions file (Cassidy folder, or platform folder if multi-platform)
+- **NOT in Working-Files:** PRD is a final, authoritative document, not a working file
+- **Naming Convention:** `PRD_[Dept]_[Topic]_[Assistant-Name]_v1_YYYY-MM-DD.md`
+- **Example:** `PRD_MK_SEO_Copywriter_v1_2025-12-02.md` lives in `MK_SEO_Copywriter/Cassidy/` folder, next to `Instructions_MK_SEO-Copywriter_Cassidy_Live.md`
+- **Purpose:** PRD is the final scope document that captures all requirements, workflow, knowledge base structure, and setup guide
+- **When to Create:** After assistant is created (Step 9 in copilot development workflow)
+
+### Working-Files Rule (UNIFIED - ALL FILES)
+
+**Golden Rule:** ANY file automatically generated by Cursor lives in the corresponding `Working-Files/` folder within the folder it's working under.
+
+**No exceptions. No special cases. One rule everywhere.**
+
+**Decision Tree:**
+```
+What folder are you working in?
+│
+├─ [Brand]/2_Assistants-and-Agents/[Dept]/[Copilot]/
+│  └─ → [Copilot]/Working-Files/
+│
+├─ System/Playbooks/
+│  └─ → System/Playbooks/Working-Files/
+│
+├─ System/Standards/
+│  └─ → System/Standards/Working-Files/
+│
+├─ System/Templates/
+│  └─ → System/Templates/Working-Files/
+│
+├─ System/Infrastructure/
+│  └─ → System/Infrastructure/Working-Files/
+│     └─ Scripts (`.sh`) → System/Infrastructure/Working-Files/Scripts/
+│     └─ Script outputs (`.txt`) → System/Infrastructure/Working-Files/Script-Outputs/
+│
+├─ System/Infrastructure/[Subfolder]/[Nested-Folder]/
+│  └─ → System/Infrastructure/[Subfolder]/[Nested-Folder]/Working-Files/
+│     └─ Example: System/Infrastructure/Cursor-Notion-Sync/src/
+│        └─ → System/Infrastructure/Cursor-Notion-Sync/src/Working-Files/
+│
+└─ System/[Any-Subfolder]/
+   └─ → System/[Subfolder]/Working-Files/
+      └─ Default for cross-cutting work: System/Strategy/Working-Files/
+```
+
+**Examples:**
+- Working on a copilot? → `[Brand]/2_Assistants-and-Agents/[Dept]/[Copilot]/Working-Files/`
+- Working on a playbook? → `System/Playbooks/Working-Files/`
+- Working on infrastructure? → `System/Infrastructure/Working-Files/`
+- Working in nested infrastructure folder (e.g., `System/Infrastructure/Cursor-Notion-Sync/src/`)? → `System/Infrastructure/Cursor-Notion-Sync/src/Working-Files/`
+- Cross-cutting system work? → `System/Strategy/Working-Files/` (default)
+
+**CRITICAL:** The Working-Files folder goes in the folder you're actively working in, not at a higher level. If you're in `src/`, create `src/Working-Files/`, not `System/Infrastructure/Working-Files/`.
+
+**MANDATORY: All working files MUST have:**
+1. **Date suffix: `_YYYY-MM-DD.md`**
+   - Format: `[PREFIX]_[Description]_YYYY-MM-DD.md`
+   - Purpose: Enables quick identification of current vs. archived files
+
+2. **Type field in frontmatter (ALL CAPS)**
+   - Format: YAML frontmatter with `Type:` field matching file prefix
+   - Type must be in ALL CAPS and match the file prefix
+   - Example:
+     ```markdown
+     ---
+     Type: ANALYSIS
+     Purpose: [Brief description]
+     Date: 2025-11-29
+     Status: [Draft/For Review/Complete]
+     ---
+     ```
+   - Valid types: ANALYSIS, RECOMMENDATION, VALIDATION, AUDIT, CHANGELOG, SUMMARY, COMPLETE, DRAFT, BRIEF, STRATEGY, DOCUMENTATION, FIXES-REQUIRED, etc.
+   - **CRITICAL:** Prefix MUST match Type (e.g., `STRATEGY_` file → `Type: STRATEGY`)
+
+**Exception:** Scripts (`.sh`) and script outputs (`.txt`) don't require date suffix or frontmatter
+
+**Rule:** All working documents go to `[Folder-You're-Working-In]/Working-Files/`. Only finalized documents graduate to permanent locations (Playbooks/, Standards/, etc.).
+
+### Violation Protocol
+
+**If you create a file that violates naming or location rules:**
+
+1. **STOP immediately** - Do not continue with any other work
+2. **Delete the incorrectly named/placed file**
+3. **Re-run the MANDATORY PRE-FLIGHT CHECKLIST** (above)
+4. **Create the file with correct name and location**
+5. **Verify:**
+   - ✅ Correct location ([Folder-You're-Working-In]/Working-Files/)
+   - ✅ Correct naming: `[PREFIX]_[Description]_YYYY-MM-DD.md`
+   - ✅ Frontmatter present with Type field matching prefix
+   - ✅ Date suffix matches today's date
+
+**Common Violations to Prevent:**
+- ❌ Files without date suffix (e.g., `CONFIG-STRATEGY.md` instead of `STRATEGY_Notion-Sync-Config_2025-12-08.md`)
+- ❌ Files without frontmatter (missing Type field)
+- ❌ Files in wrong location (e.g., config docs in `config/` instead of `System/Infrastructure/Working-Files/`)
+- ❌ **Working documents in main copilot folder** (e.g., `ANALYSIS_*.md` in `[Copilot-Name]/` instead of `[Copilot-Name]/Working-Files/`)
+- ❌ Files with wrong prefix (e.g., `CONFIG_` instead of `STRATEGY_` or `DOCUMENTATION_`)
+- ❌ Files created directly in Tier 1/2 without starting in Working-Files first
+
+**Root Cause Analysis:**
+Violations happen when the pre-flight checklist is skipped. To prevent this:
+- The checklist is now BLOCKING (cannot proceed without completion)
+- You must announce filename, location, and frontmatter BEFORE creating
+- **You MUST announce the checklist in your response text BEFORE calling write() tool**
+- **The announcement must be visible in your response, not just in your thinking**
+- **If you call write() without announcing the checklist first, you have violated this rule**
+- If you cannot state these explicitly, DO NOT CREATE THE FILE
+
+**Foolproof Enforcement Pattern:**
+1. **In your response text, announce:** "Pre-flight checklist: Creating [type] document"
+2. **State:** Filename, Location, Frontmatter
+3. **Then and only then:** Call write() tool
+4. **Never call write() without the announcement visible in your response text**
+
+## System Folder Structure (TIERED)
+
+### Tier 1: Governance (Permanent)
+```
+/System/1_Governance/
+├── Standards/      ← Behavioral rules (System_*.md)
+├── Playbooks/      ← Operational procedures (Playbook_*.md)
+├── References/     ← Lookup docs, taxonomies (REFERENCE_*.md)
+└── Strategy/       ← Vision & architecture (Strategy_*.md)
+```
+
+### Tier 2: Assets (Reusable)
+```
+/System/2_Assets/
+├── Templates/      ← Copy-paste starters (Template_*.md)
+├── Tools/          ← Validation scripts (*.sh)
+└── Meta-Agents/    ← AI workflows that build AI (*.md)
+```
+
+### Tier 3: Infrastructure (Operational)
+```
+/System/3_Infrastructure/
+└── Cursor-Notion-Sync/
+    ├── src/        ← Python scripts
+    ├── config/     ← Configuration files
+    ├── docs/       ← Documentation
+    └── logs/       ← Sync logs (purge after 90 days)
+```
+
+### Tier 4: Working-Files (Temporary - Max 30 Days)
+```
+/System/[Subfolder]/Working-Files/   ← In-progress work only (unified rule)
+                            ← Must graduate to Tier 1/2 or delete
+```
+
+**NEW DOCUMENT WORKFLOW (MANDATORY):**
+- **All new documents MUST start in `[Folder-You're-Working-In]/Working-Files/`**
+- **CRITICAL: Cannot create Playbooks or Standards by default**
+  - Must create as working file first (e.g., `DRAFT_Playbook_*.md` or `ANALYSIS_*.md`)
+  - Can suggest adding to existing playbook/standard
+  - Can suggest creating new playbook/standard, but cannot create it directly
+  - User must explicitly approve creation of new Playbook_ or System_ files
+- Only move to permanent location (Tier 1/2) after:
+  - Document is finalized
+  - Content is validated
+  - User explicitly approves graduation
+- **Exception:** Updating existing documents in permanent locations (edit in place)
+- **Never:** Create new documents directly in Tier 1/2 folders
+
+### System Rules
+- ❌ NO loose files at /System/ root (except README.md)
+- ❌ NO client-specific logs in System
+- ❌ NO dated files in Governance (those are logs)
+- ❌ NO new folders - use existing structure only
+- ✅ **EXCEPTION:** Create `Working-Files/` folder if it doesn't exist for a copilot (when writing documents for that copilot)
+- ❌ NO new documents in Tier 1/2 - start in 4_Working-Files first
+- ✅ **Unified rule:** Documents FOR a copilot go in that copilot's `Working-Files/`. Documents FOR system work go in `System/[Subfolder]/Working-Files/`.
+- ❌ **CANNOT create Playbooks or Standards by default** - must create as working file first, then suggest promotion
+- ✅ Working files must graduate or die within 30 days
+- ✅ New documents → [Folder-You're-Working-In]/Working-Files/ → Graduate to permanent location when finalized
+- ✅ Copilot working documents → Copilot's Working-Files/ (create folder if needed)
+- ✅ **Platform folders are OPTIONAL** - Cassidy is default, files go directly in copilot folder (no `Cassidy/` subfolder unless multiple platforms)
+- ✅ **CustomGPT is legacy** - only create platform folder if copilot has both Cassidy and CustomGPT
+
+## Cursor Rules Location (CRITICAL)
+
+**ALL Cursor rules MUST be saved in:** `.cursor/rules/*.mdc`
+
+**NEVER create:**
+- ❌ Legacy `.cursorrules` file at workspace root
+- ❌ Rules in any other location
+
+**Format:**
+- File extension: `.mdc` (Markdown with frontmatter)
+- Location: `.cursor/rules/` directory
+- Frontmatter required: `description`, `globs`, `alwaysApply`
+
+**When creating or updating Cursor rules:**
+1. Check if rule exists in `.cursor/rules/`
+2. If updating existing rule, edit the `.mdc` file in `.cursor/rules/`
+3. If creating new rule, create new `.mdc` file in `.cursor/rules/`
+4. Follow existing `.mdc` file format (see other rules for examples)
+
+**Violation Protocol:**
+If you create a `.cursorrules` file or save a rule in wrong location, STOP, delete it, and create/update the correct `.mdc` file in `.cursor/rules/` immediately.
+
+---
+
+## PRD (Product Requirements Document) Rules (CRITICAL)
+
+**MANDATORY: PRD Creation After Assistant Creation**
+
+**When:** After assistant Instructions file is created and validated (Step 9 in copilot development workflow)
+
+**Location:** Same folder as Instructions file
+- **Single Platform (Cassidy only):** `[Brand]/2_Assistants-and-Agents/[Dept]/[Copilot-Name]/PRD_[Dept]_[Topic]_[Assistant-Name]_v1_YYYY-MM-DD.md`
+- **Multi-Platform:** `[Brand]/2_Assistants-and-Agents/[Dept]/[Copilot-Name]/[Platform]/PRD_[Dept]_[Topic]_[Assistant-Name]_v1_YYYY-MM-DD.md`
+
+**Naming Convention:**
+- Format: `PRD_[Dept]_[Topic]_[Assistant-Name]_v1_YYYY-MM-DD.md`
+- **Standardized Convention:** All assistant files share `[Dept]_[Topic]_[Assistant-Name]_YYYY-MM-DD` pattern (100% taxonomy match)
+- **Date Component:** `_YYYY-MM-DD` enables at-a-glance freshness tracking (critical for Instructions and Knowledge files)
+- Examples:
+  - ✅ `PRD_MK_SEO_Copywriter_v1_2025-12-02.md`
+  - ✅ `PRD_MK_SM_Newsletter-Copywriter_v1_2025-12-02.md`
+  - ✅ `PRD_MK_SEO_Keyword-Research-Assistant_v1_2025-12-02.md`
+  - ✅ `PRD_MK_SM_LinkedIn-Posts-Assistant_v1_2025-12-02.md`
+  - ❌ `PRD_SEO-Copywriter_v1.md` (missing dept prefix, topic, and date)
+  - ❌ `PRD_MK_SEO-Copywriter_v1.md` (missing topic underscore and date)
+  - ❌ `PRD_MK_SEO_Copywriter_v1.md` (missing date - cannot track freshness)
+
+**Required Sections:**
+- Executive Summary
+- Objective
+- Problem Statement
+- Solution
+- Workflow (with diagram and step-by-step)
+- Knowledge Base (NEW vs EXISTING files documented)
+- Requirements
+- Architecture
+- Key Features
+- Anti-Patterns
+- Suggested Automation
+- Expected Impact
+- Success Metrics
+- Cassidy Setup Guide (embedded in PRD)
+
+**Knowledge Base Section (MANDATORY):**
+- Must distinguish NEW knowledge files created for this assistant vs. EXISTING files consulted
+- Provides traceability (what was created) and reusability (what was reused)
+- Format:
+  ```markdown
+  ## Knowledge Base
+  
+  **New Knowledge Files Created:**
+  - `KNW_[Dept]_[Topic]_[Name].md` - [Purpose, why created]
+  
+  **Existing Knowledge Files Consulted:**
+  - `KNW_System_Communication-and-Behavior-Standards.md` - System standards (all assistants)
+  - `KNW_BU_About-XBTO-and-Products.md` - Company context (all assistants)
+  - [Other existing files]
+  ```
+
+**Template:** Use `System/2_Assets/Templates/Template_Recommendation-with-PRD-Sections.md` as reference, but PRD is the final output (recommendation is working document in chat)
+
+**Violation Protocol:**
+If PRD is created in Working-Files or wrong location, STOP, delete it, and create it in the correct location (next to Instructions file).

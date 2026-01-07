@@ -1,0 +1,843 @@
+---
+description: "Systematic approach for creating and editing assistants in Cursor, adapted from KAB workflow"
+globs:
+alwaysApply: true
+---
+
+# [PROMPT] Assistant Development: Systematic Workflow (Cursor)
+
+**Enforcement Type:** [PROMPT] - Requires AI compliance (workflow and business logic rules cannot be automatically enforced by Cursor)
+
+**What this means:**
+- ❌ Cursor cannot automatically enforce workflow steps or business logic
+- ✅ AI must follow these rules when creating/editing assistants
+- ⚠️ User may need to prompt: "Follow assistant-development rules" if AI doesn't follow them
+
+## When to Use This Rule
+
+**This rule applies when:**
+- ✅ Creating new assistants/copilots
+- ✅ Editing existing assistant Instructions files
+- ✅ Upgrading assistant versions (v1 → v2)
+- ✅ Creating PRDs for assistants
+- ✅ Creating knowledge files for assistants
+
+**This rule does NOT apply when:**
+- ❌ Validating assistants (see PROMPT_assistant-validation-audit.mdc)
+- ❌ Activating assistants (see PROMPT_assistant-activation-system.mdc)
+- ❌ Creating non-assistant files (see PROMPT_file-management.mdc)
+
+**Related Rules:**
+- **PROMPT_assistant-validation-audit.mdc** - For validating assistants before deployment
+- **PROMPT_file-management.mdc** - For file creation workflow (pre-flight checklist)
+- **PROMPT_communication-style.mdc** - For language/tone in Instructions files
+- **AUTO_file-management.mdc** - For folder structure definitions
+- **AUTO_instructions-naming.mdc** - For Instructions file naming conventions
+
+**Precedence when multiple rules apply:**
+- Creating assistant → This rule (workflow) + PROMPT_file-management (pre-flight) + PROMPT_communication-style (tone)
+- Validating assistant → PROMPT_assistant-validation-audit.mdc (validation audit)
+- Activating assistant → PROMPT_assistant-activation-system.mdc (activation)
+
+## Boundaries
+
+**What this rule covers:**
+- ✅ Assistant creation workflow (Steps 0-9)
+- ✅ Formula selection (decision tree)
+- ✅ Pattern matching (reference existing assistants)
+- ✅ Knowledge base assessment (prevent duplicates)
+- ✅ Instructions file structure
+- ✅ PRD creation
+- ✅ Validation audit (Step 5.5)
+
+**What this rule does NOT cover:**
+- ❌ File creation workflow (see PROMPT_file-management.mdc)
+- ❌ Assistant validation (see PROMPT_assistant-validation-audit.mdc)
+- ❌ Assistant activation (see PROMPT_assistant-activation-system.mdc)
+- ❌ Folder structure definitions (see AUTO_file-management.mdc)
+- ❌ Naming conventions (see AUTO_instructions-naming.mdc)
+
+# Assistant Development: Systematic Workflow (Cursor)
+
+## Golden Rule: SIMPLE · PREDICTABLE · SYSTEMATIC (Product-Grade)
+
+**Every assistant development must follow:**
+- **SIMPLE** - Essential elements only, no unnecessary complexity
+- **PREDICTABLE** - Consistent patterns, clear decision trees
+- **SYSTEMATIC** - Repeatable workflow, validation checkpoints
+
+**This rule enforces the golden rule through:**
+- Formula selection logic (systematic decision tree)
+- Pattern matching approach (reference existing assistants)
+- Validation framework (naming, structure, compliance)
+- Flexible workflow (adapts to sophisticated inputs)
+- Operational workflow (folder structure, knowledge base, platform guidance)
+
+## CRITICAL PRINCIPLE: NEVER ASSUME, ALWAYS VERIFY
+
+**See PROMPT_never-assume-always-verify.mdc for the core principle and general enforcement rules.**
+
+**This rule applies the principle to assistant development operations:**
+
+**Context-Specific Enforcement (Assistant Development):**
+- ❌ **NEVER assume** files were created - **ALWAYS verify** files exist in correct location
+- ❌ **NEVER assume** folders were created - **ALWAYS verify** folders exist
+- ❌ **NEVER assume** knowledge files exist - **ALWAYS verify** before referencing
+- ❌ **NEVER assume** folder structure is correct - **ALWAYS verify** physical structure matches logical
+- ✅ **ALWAYS verify** files exist after creation (check physical location)
+- ✅ **ALWAYS verify** folders exist after creation (check physical location)
+- ✅ **ALWAYS verify** knowledge files exist before referencing (check physical location)
+- ✅ **ALWAYS verify** folder structure matches expected (check physical structure)
+
+**Physical Verification Checklist (MANDATORY after assistant development operations):**
+- [ ] Verify files exist in correct location (after creation)
+- [ ] Verify folders exist (after creation)
+- [ ] Verify knowledge files exist before referencing (check before adding to Instructions)
+- [ ] Verify folder structure matches expected (check physical structure)
+
+---
+
+## Core Principles
+
+**Three Principles:**
+
+1. **Extract First, Build Second** - Parse user's prompt to extract requirements automatically (assistant name, platform, context, references), then build systematically using formula and patterns.
+
+2. **Follow Systematic Workflow** - Use formula selection, pattern matching, and validation framework. Never skip critical elements (regulatory compliance, naming conventions, PRD requirement).
+
+3. **Iterate Collaboratively** - Create files directly in Cursor, refine iteratively based on user feedback, leverage codebase search and file creation tools.
+
+**Key Difference from KAB:**
+- **KAB (End Users):** Step-by-step guidance, generates complete outputs ready for copy-paste
+- **Cursor (Development):** Collaborative iteration, direct file creation, leverages codebase tools, allows sophisticated inputs
+
+---
+
+## System-Level Requirements (MANDATORY)
+
+**All assistants must inherit from system-level standards:**
+
+- **For Cassidy/end-user assistants:** Reference `KNW_System_Communication-and-Behavior-Standards.md`
+  - Location: `[Brand]/1_Knowledge-Base/All_System/KNW_System_Communication-and-Behavior-Standards.md`
+  - Upload to **System** collection in Cassidy Knowledge Base
+  - Reference in Instructions: `**System Dependencies:** Inherit KNW_System_Communication-and-Behavior-Standards.md`
+- **For CustomGPT/Gemini:** Upload `System_XBTO-Copilot-Standards.md` (full version with file editing rules)
+- **For Cursor/development:** Use `System_XBTO-Copilot-Standards.md` (full version with file editing, documentation, version control rules)
+
+**Inheritance Rules:**
+- ✅ **ALWAYS include** System Dependencies header at top of Instructions file (after frontmatter)
+- ✅ **ALWAYS reference** correct system standards file for platform
+- ✅ **ALWAYS maintain** consistency with system behavioral rules
+- ✅ **ALWAYS adapt** for assistant's unique requirements (flexibility principle)
+
+---
+
+## When Editing an Existing Assistant
+
+**Pre-Edit Checklist:**
+
+1. **Check system-level dependencies are included**
+   - Verify System Dependencies header is present at top of Instructions file (after frontmatter)
+   - Confirm correct system standards file is referenced for platform
+   - Check for any missing system requirements
+
+2. **Verify System Dependencies header is at top**
+   - Must be first section after frontmatter
+   - Format: `**System Dependencies:** Inherit KNW_System_Communication-and-Behavior-Standards.md` (Cassidy)
+   - Format: `**System Dependencies:** Inherits all tone, behavior, and formatting rules from System-Standards.md` (CustomGPT/Gemini)
+
+3. **Review similar assistants for patterns**
+   - Check assistants in same department
+   - Review assistants with similar functionality
+   - Identify proven patterns to maintain consistency
+
+4. **Maintain consistency with tone and behavioral rules**
+   - Follow system standards
+   - Keep tone consistent across assistants
+   - Ensure behavioral rules are enforced
+
+5. **Adapt freely for unique requirements**
+   - Customize routing logic if needed
+   - Adjust output format for specific use cases
+   - Extend beyond baseline when required
+
+---
+
+## Pre-Flight Checklist (MANDATORY)
+
+Before creating any assistant, validate:
+
+1. **Requirements Extracted:**
+   - Assistant name, department, brand, platform
+   - Purpose, baseline reference, specific requirements
+   - Workflow context, integrations, features
+
+2. **Formula Selected:**
+   - Use decision tree (see Formula Selection below)
+   - Identify baseline assistant for pattern matching
+   - Confirm platform selection
+
+3. **Pattern Matching:**
+   - Search codebase for similar assistants
+   - Reference existing structures (Instructions, PRDs, Knowledge files)
+   - Identify proven patterns to maintain consistency
+
+4. **Critical Elements Confirmed:**
+   - Regulatory compliance file will be included (`KNW_System_Regulatory-Compliance-Essentials_2025-12-02.md`)
+   - Naming conventions will be followed (date suffixes, taxonomic match)
+   - PRD will be created (complete scope document)
+
+---
+
+## Formula Selection (SYSTEMATIC DECISION TREE)
+
+**Purpose:** Select appropriate starting point based on assistant requirements.
+
+**Decision Tree:**
+
+**Question 1: Knowledge base size?**
+- **Small (1-5 files):** → Formula 1: Simple Retrieval
+- **Large (6+ files):** → Continue to Question 2
+
+**Question 2: Need routing/complex workflows?**
+- **Yes:** → Formula 2: Complex Retrieval
+- **No:** → Continue to Question 3
+
+**Question 3: Need external integrations/actions?**
+- **Yes:** → Formula 3: Action-Based
+- **No:** → Formula 1: Simple Retrieval
+
+**Question 4: Need both retrieval AND actions?**
+- **Yes:** → Formula 4: Hybrid (combine Formula 2 + 3)
+
+**Formula Reference:**
+
+| Formula | Use Case | Example | Key Features |
+|---------|----------|---------|--------------|
+| **Formula 1: Simple Retrieval** | Small knowledge base (1-5 files), simple queries | Brand Copilot | Direct retrieval, minimal routing |
+| **Formula 2: Complex Retrieval** | Large knowledge base (6+ files), complex workflows, routing | CS Onboarding | Routing logic, workflow steps, multiple knowledge sources |
+| **Formula 3: Action-Based** | External integrations, automations | Next Actions | Tool usage, API integrations, workflows |
+| **Formula 4: Hybrid** | Research + Actions (combine retrieval + integrations) | SEO Keyword Research | Retrieval + external tools, complex workflows |
+
+**Platform Selection Decision Tree:**
+
+**Question 1: Primary use case?**
+- **Internal team use, RAG knowledge base:** → Cassidy (default)
+- **External client-facing, file uploads:** → Continue to Question 2
+
+**Question 2: File count?**
+- **≤10 files:** → Gemini
+- **11-20 files:** → ChatGPT
+- **>20 files:** → Cassidy (RAG, no file limit)
+
+**Question 3: Need multiple platforms?**
+- **Yes:** → Create platform folders, maintain separate Instructions files
+- **No:** → Single platform, no platform folder needed
+
+**Note:** Formulas are starting points, not rigid templates. Every assistant will have unique specificities. Adapt freely based on requirements.
+
+---
+
+## Pattern Matching (MANDATORY)
+
+**Purpose:** Reference existing assistants to maintain consistency and leverage proven patterns.
+
+**Process:**
+
+1. **Search Codebase:**
+   - Use `codebase_search` to find similar assistants
+   - Search by department, functionality, or workflow type
+   - Identify baseline assistant to build upon
+
+2. **Reference Existing Structures:**
+   - Instructions files (structure, sections, tone)
+   - PRDs (workflow, knowledge base, setup guide)
+   - Knowledge files (format, content structure)
+
+3. **Apply Patterns:**
+   - Use proven patterns from similar assistants
+   - Maintain consistency with department standards
+   - Adapt for unique requirements
+
+**Key Examples to Reference:**
+- Marketing assistants (SEO Copywriter, SEO Keyword Research, LinkedIn Posts, Newsletter Copywriter)
+- Operations assistants (CS Client Servicing, CS Onboarding)
+- HR assistants (HR People & Culture)
+- BD assistants (BD Trainee)
+- Personal productivity assistants (MC Personal Assistant, Deck Builder, Deck Writer Workflow)
+
+---
+
+## Critical Elements (MANDATORY - NEVER SKIP)
+
+### 1. Regulatory Compliance (MANDATORY)
+
+**File:** `KNW_System_Regulatory-Compliance-Essentials_2025-12-02.md`
+
+**Requirement:** ALL assistants must include this file in their knowledge base.
+
+**Implementation:**
+- Add to Instructions file: "Knowledge Base Structure" section
+- Add to PRD: "Existing Knowledge Files Consulted" section
+- Document in PRD: "Regulatory compliance essentials (all assistants - MANDATORY)"
+
+**Why:** Ensures all assistants have regulatory compliance knowledge (BMA, FSRA, AML/CFT, Travel Rule, KYC, PEP).
+
+---
+
+### 2. Naming Conventions (MANDATORY)
+
+**Instructions Files:**
+- Format: `Instructions_Cassidy_[Dept]_[Topic]_[Assistant-Name]_v[N]_YYYY-MM-DD.md`
+- Example: `Instructions_Cassidy_MK_SEO_Copywriter_v1_2025-11-28.md`
+
+**Knowledge Files:**
+- Format: `KNW_[Dept]_[Topic]_[Name]_YYYY-MM-DD.md`
+- Example: `KNW_MK_SEO_Article-Examples-and-Structure_2025-11-28.md`
+
+**PRD Files:**
+- Format: `PRD_[Dept]_[Topic]_[Assistant-Name]_v1_YYYY-MM-DD.md`
+- Example: `PRD_MK_SEO_Copywriter_v1_2025-11-28.md`
+
+**Rules:**
+- Date suffix is MANDATORY (enables freshness tracking)
+- 100% taxonomic match across all file types (same `[Dept]_[Topic]_[Assistant-Name]_YYYY-MM-DD` pattern)
+- Department prefix is MANDATORY
+- Subject prefix is MANDATORY for Marketing assistants (SM_, SEO_)
+- Version numbers for Instructions files (v1, v2, v3 - highest version = active)
+- ❌ NEVER use `_Live` or `_FINAL` suffixes
+
+---
+
+### 3. PRD Requirement (MANDATORY)
+
+**Requirement:** ALL assistants must have a PRD created after Instructions file.
+
+**Location:** Same folder as Instructions file (not in Working-Files)
+
+**Required Sections:**
+- Executive Summary
+- Objective
+- Problem Statement
+- Solution
+- Workflow (with diagram and step-by-step breakdown)
+- Knowledge Base (NEW vs. EXISTING files documented)
+- Requirements
+- Architecture
+- Key Features
+- Anti-Patterns
+- Suggested Automation
+- Expected Impact
+- Success Metrics
+- Cassidy Setup Guide (embedded in PRD)
+
+**Cassidy Setup Guide Must Include:**
+- Step 1: Create Blank Assistant (navigate to Cassidy, select "Create a blank assistant (advanced)")
+- Step 2: Basic Settings (Assistant Name, Assistant Description - short and punchy, Assistant Icon, Base Model, Advanced Model Settings)
+- Model Selection (model choice + rationale + alternatives considered)
+- Temperature (setting + rationale)
+- Knowledge Base Collections (list of collections + key files + why required)
+- Tools (active tools + purpose + why required/optional)
+- External Deployments (current status + available options + future considerations)
+
+**Template:** Use `System/Templates/Template_Recommendation-with-PRD-Sections_2025-12-04.md`
+
+**Why:** Complete scope document for deployment and future reference.
+
+---
+
+### 4. Instructions File Structure (MANDATORY)
+
+**Template:** Use `System/Templates/Template_Instructions-Optimized_2025-12-02.md`
+
+**Required Sections (MANDATORY ORDER):**
+1. **Frontmatter** (YAML - File-Type, Assistant, Owner, Last-Updated, Status)
+2. **System Dependencies** (MUST be first section after frontmatter)
+   - For Cassidy: `**System Dependencies:** Inherit KNW_System_Communication-and-Behavior-Standards.md`
+   - For CustomGPT/Gemini: `**System Dependencies:** Inherits all tone, behavior, and formatting rules from System-Standards.md`
+3. **Your Role** (1-3 sentences)
+4. **Core Philosophy** (2-5 bullets or paragraphs)
+5. **Knowledge Base Structure** (list all files with descriptions - REQUIRED)
+6. **Response Protocol** (step-by-step process - REQUIRED)
+7. **What You DON'T Do** (guardrails with ❌ markers - REQUIRED - "Never Invent" rule)
+8. **Routing / Escalation** (if applicable)
+9. **Tone & Style** (if applicable - optional, only if assistant has unique tone requirements)
+10. **Output Format / Example** (if needed - 2-3 SHORT examples, not 5+ long examples)
+11. **First Interaction Protocol** (if needed)
+12. **Tools & Workflows** (if tools used)
+13. **Final Notes** (if needed)
+
+**Character Limits (CRITICAL):**
+- Gemini/ChatGPT: ≤ 8,000 characters (optimal), ~16-32K maximum
+- Cassidy: ≤ 24,000 tokens (check in Cassidy UI)
+- Always check character count before declaring Instructions complete
+
+**Validation:**
+- Character count (≤24K tokens for Cassidy, ≤8K for Gemini/ChatGPT)
+- Structure (all mandatory sections present)
+- Naming convention (date suffix, taxonomic match)
+- System Dependencies header at top
+
+---
+
+## Workflow (FLEXIBLE - ADAPTS TO INPUT)
+
+**Purpose:** Systematic workflow that adapts to user's level of input and sophistication.
+
+### Step 0: Extract Requirements (AUTOMATIC)
+
+**When user provides prompt:**
+
+1. **Parse Automatically:**
+   - Extract assistant name, platform, context, requirements
+   - Extract best practices sources, baseline references
+   - Extract workflow context, integrations, features
+
+2. **Acknowledge Extracted Information:**
+   - Confirm what was understood
+   - List extracted requirements
+   - Ask only for missing critical information (if needed)
+
+**If user says "build upon X assistant":**
+- Load that assistant's Instructions file
+- Use as baseline template
+- Adapt for new assistant's requirements
+
+**Output:** Complete requirements (assistant name, department, brand, platform, purpose, baseline, requirements)
+
+---
+
+### Step 1: Map Department and Create Folder Structure
+
+**Department Mapping:**
+- BD = Business Development / Sales
+- CS = Client Services
+- HR = People & Culture
+- MK = Marketing
+- RC = Risk & Compliance
+- BU = Business & Brand
+- IP = Individual Productivity
+- (Add new departments as needed - verify against `1_Knowledge-Base/` structure)
+
+**Folder Structure Creation:**
+1. **Determine location:**
+   - **For harperOS:** `harperOS/2_Assistants-and-Workflows/Commercial/[Dept]/[Copilot-Name]/` (or `Operations/` or `Finance/`)
+   - **For other brands:** `[Brand]/2_Assistants-and-Workflows/[Dept]/[Copilot-Name]/`
+2. **Verify naming:** Must follow `[Dept]_[Topic]_[Copilot-Name]` format (if Marketing) or `[Dept]_[Copilot-Name]` format
+   - ✅ `MK_SM_Linkedin-Posts-Assistant`
+   - ✅ `MK_SEO_Copywriter`
+   - ✅ `BD_Sales-Trainee`
+   - ❌ `Newsletter-Wire` (missing dept prefix)
+3. **Create folder structure:**
+   ```
+   [Brand]/2_Assistants-and-Workflows/[Dept]/[Copilot-Name]/
+   ├── Working-Files/  ← CREATE THIS (required)
+   └── (Instructions file will go here)
+   ```
+   **For harperOS, add Commercial/Operations/Finance tier:**
+   ```
+   harperOS/2_Assistants-and-Workflows/Commercial/[Dept]/[Copilot-Name]/
+   ├── Working-Files/  ← CREATE THIS (required)
+   └── (Instructions file will go here)
+   ```
+4. **Platform folders:** Only create `[Platform]/` subfolder if copilot exists on multiple platforms (Cassidy + CustomGPT). Default is Cassidy-only (no platform folder).
+
+**CRITICAL:** Department folders MUST match Knowledge structure:
+- **For harperOS:** `2_Assistants-and-Workflows/Commercial/BD_Sales/` ↔ `1_Knowledge-Base/Commercial/BD_Sales/`
+- **For other brands:** `2_Assistants-and-Workflows/BD_Sales/` ↔ `1_Knowledge-Base/BD_Sales/`
+
+**Output:** Folder structure created, department mapped
+
+---
+
+### Step 2: Analyze Requirements & Select Formula
+
+**Process:**
+
+1. **Analyze Requirements:**
+   - Determine knowledge base size (small 1-5 files vs. large 6+ files)
+   - Determine routing needs (simple queries vs. complex workflows)
+   - Determine integration needs (external APIs, workflows, tools)
+   - Identify similar assistants (via codebase search)
+
+2. **Select Formula:**
+   - Use decision tree (see Formula Selection above)
+   - Select baseline assistant for pattern matching
+   - Confirm platform selection
+
+**Output:** Formula selection, baseline assistant, platform confirmation
+
+---
+
+### Step 3: Assess Knowledge Base (MANDATORY - PREVENTS DUPLICATES)
+
+**CRITICAL: This step MUST happen BEFORE creating ANY knowledge files. Failure to do this creates duplicate sources of truth and breaks the system.**
+
+**Check existing knowledge (BOTH folder structures):**
+1. **Search ALL knowledge locations:**
+   ```bash
+   # For harperOS (with Commercial/Operations/Finance):
+   find "harperOS/1_Knowledge-Base/Commercial/[Dept]/" -name "KNW_*.md" 2>/dev/null
+   # For other brands:
+   find "[Brand]/1_Knowledge-Base/[Dept]/" -name "KNW_*.md" 2>/dev/null
+   # Check old structure (if exists)
+   find "[Brand]/1_Knowledge/[Dept]/" -name "KNW_*.md" 2>/dev/null
+   # Search by topic/keywords
+   find "[Brand]/1_Knowledge*" -name "*[Topic]*" -o -name "*[Keyword]*" 2>/dev/null
+   ```
+
+2. **List existing knowledge files:**
+   - Core knowledge files (`KNW_[Dept]_*.md`)
+   - Master retrieval file (`KNW_[Dept]_Master-Retrieval-*.md`) - CustomGPT/Gemini only
+   - Reference files (`REF_[Dept]_*.pdf`)
+   - **Check for similar topics/names** (e.g., "Brand-Voice" vs "Brand-Voice-Rules")
+
+3. **Identify gaps:**
+   - What knowledge is missing for this assistant?
+   - What knowledge needs to be created?
+   - **What knowledge can be REUSED (don't create duplicates)?**
+   - **What knowledge can be UPDATED (instead of creating new)?**
+
+**MANDATORY VALIDATION:**
+- ❌ **NEVER create a knowledge file without checking for existing ones first**
+- ✅ **If similar file exists: UPDATE it, don't create a duplicate**
+- ✅ **If file exists in wrong location: MOVE it, don't create a duplicate**
+- ✅ **Report findings to user BEFORE creating any new files**
+
+**Report to user:**
+- ✅ Existing knowledge that can be used (with file paths)
+- ⚠️ Knowledge gaps that need to be filled
+- 📝 Recommended knowledge files to create (ONLY if no similar file exists)
+- 🔄 Files that should be updated instead of creating new ones
+
+**Output:** Knowledge base assessment, gaps identified, NO DUPLICATES CREATED
+
+---
+
+### Step 4: Pattern Match & Reference
+
+**Process:**
+
+1. **Search Codebase:**
+   - Find similar assistants using `codebase_search`
+   - Reference existing Instructions files, PRDs, Knowledge files
+   - Identify proven patterns
+
+2. **Apply Patterns:**
+   - Use structure from similar assistants
+   - Maintain consistency with department standards
+   - Adapt for unique requirements
+
+**Output:** Pattern-matched structure, baseline references
+
+---
+
+### Step 5: Create Instructions File
+
+**Process:**
+
+1. **Use Template:**
+   - Reference `Template_Instructions-Optimized_2025-12-02.md`
+   - Follow mandatory section order
+   - Apply appropriate variation (router-first, mode-based, workflow-integrated)
+
+2. **Build Instructions:**
+   - Create file directly in Cursor
+   - Include all mandatory sections
+   - Add System Dependencies header at top (MUST be first section after frontmatter)
+   - Include regulatory compliance file in Knowledge Base Structure
+
+3. **Validate:**
+   - Character count (≤24K tokens for Cassidy, ≤8K for Gemini/ChatGPT)
+   - Structure (all mandatory sections present)
+   - Naming convention (date suffix, taxonomic match)
+   - System Dependencies header at top
+
+**Output:** Complete Instructions file (created in Cursor)
+
+---
+
+### Step 5.5: Run Validation Audit (MANDATORY - BLOCKING)
+
+**CRITICAL:** This step is MANDATORY before proceeding to Knowledge Files or PRD creation.
+
+**Purpose:** Catch gaps early (missing knowledge, fallback protocols, handoff formats) BEFORE building knowledge base.
+
+**Process:**
+
+1. **Run 2-Part Validation Audit** (see PROMPT_assistant-validation-audit.mdc):
+   - **Part 1: Golden Rules Assessment** (SIMPLE, PREDICTABLE, SYSTEMATIC)
+   - **Part 2: Workflow Dry Run** (Happy Path, Missing Data, Handoff, Edge Cases)
+
+2. **Identify Gaps:**
+   - 🔴 **CRITICAL:** Blocks workflow (missing knowledge files, no fallback for data, handoff format unclear)
+   - 🟡 **HIGH:** Creates friction (no error handling, unclear SOV tracking, iteration protocol missing)
+   - 🟢 **MEDIUM:** Nice-to-have (examples, edge cases, optimization)
+
+3. **Fix CRITICAL + HIGH Gaps Immediately:**
+   - Update Instructions file with fixes
+   - Add fallback protocols (missing data scenarios)
+   - Standardize handoff formats (10-part brief structure, etc.)
+   - Clarify mechanisms (SOV tracking, citation workflow, etc.)
+
+4. **Document Audit:**
+   - **Create:** `AUDIT_[Assistant-Name]-Critical-Validation_YYYY-MM-DD.md`
+   - **Location:** `[Assistant-Folder]/Working-Files/`
+   - **Include:** Golden Rules assessment, Workflow Dry Run, Gaps identified, Fixes applied, Re-validation results
+
+5. **Re-Validate:**
+   - Confirm all CRITICAL + HIGH gaps fixed
+   - Update audit document with "After Fixes" status
+   - MEDIUM gaps documented for post-deployment iteration
+
+**Example Gaps & Fixes:**
+- ❌ **Gap:** Knowledge Base Structure missing 2 PRIMARY methodology files
+  - ✅ **Fix:** Add `KNW_MK_SEO_Reforge-AI-Search-Optimization-Methodology` and `KNW_MK_SEO_Graphite-AEO-Five-Percent`
+- ❌ **Gap:** No fallback for missing GSC data in Modules 1 and 2
+  - ✅ **Fix:** Add explicit fallback protocols (web search, qualitative analysis, note lower confidence)
+- ❌ **Gap:** Handoff format not specified in Module 3
+  - ✅ **Fix:** Add detailed 10-part Reforge brief structure
+- ❌ **Gap:** SOV tracking mechanism unclear in Module 5
+  - ✅ **Fix:** Clarify SOV measurement options (manual checks with template + checklist as default)
+
+**Output:** Validated Instructions (95%+ ready), audit document, all CRITICAL + HIGH gaps fixed
+
+**BLOCKING:** Cannot proceed to Step 6 (Knowledge Files) or Step 7 (PRD) until this step complete.
+
+---
+
+### Step 6: Create Knowledge Files
+
+**CRITICAL PRE-FLIGHT CHECK:**
+- ✅ Step 3 (Assess Knowledge Base) MUST be completed first
+- ✅ All existing files checked and documented
+- ✅ User approved which files to create (not update)
+
+**Process:**
+
+1. **Identify Knowledge Files Needed:**
+   - Based on requirements and formula
+   - **Distinguish NEW vs. EXISTING files (from Step 3)**
+   - **If similar file exists: UPDATE it, don't create duplicate**
+   - **MANDATORY:** Always include `KNW_System_Regulatory-Compliance-Essentials_2025-12-02.md`
+
+2. **Before Creating Each Knowledge File:**
+   - **Search for existing files with similar names/topics:**
+     ```bash
+     find "[Brand]/1_Knowledge*" -name "*[Topic]*" -o -name "*[Keyword]*" 2>/dev/null
+     ```
+   - **If found: Ask user if should UPDATE existing or CREATE new**
+   - **If creating new: Verify no duplicate exists**
+
+3. **Create Each Knowledge File (ONLY if no duplicate exists):**
+   - Use naming convention: `KNW_[Dept]_[Topic]_[Name]_YYYY-MM-DD.md`
+   - Include frontmatter (File-Type, Department, Topic, Description, Last-Updated)
+   - **MANDATORY**: Main document title is bold text (`**Title**`), NOT H1 (`# Title`)
+   - **MANDATORY**: First content section starts at H1 (`#`), not H2
+   - Structure content with H1 → H2 → H3 → Bold hierarchy (never skip levels)
+   - Use bold 1-2 word anchors for scannability
+   - Include Quick Links section (for company-wide assistants)
+   - Include Reference Documents section (if PDFs referenced)
+
+3. **Master Retrieval Files (PLATFORM-SPECIFIC):**
+   - **CustomGPT/Gemini (file uploads):** MANDATORY if 3+ knowledge files
+     - CRITICAL for assistants with 8+ knowledge files
+     - Must be uploaded as file #1 (Gemini) or file #2 (ChatGPT) for optimal routing
+     - Format: `KNW_[Dept]_Master-Retrieval-[Assistant-Name]_YYYY-MM-DD.md`
+     - See `Playbook_Knowledge.md` for complete Master Retrieval structure
+   - **Cassidy (RAG knowledge base):** NOT NEEDED
+     - Cassidy uses RAG with knowledge collections, not file uploads
+     - Knowledge is automatically indexed and searchable
+     - No Master Retrieval file required
+
+**Output:** Complete knowledge files (created in Cursor)
+
+---
+
+### Step 7: Create PRD
+
+**Process:**
+
+1. **Use Template:**
+   - Reference `Template_Recommendation-with-PRD-Sections_2025-12-04.md`
+   - Include all required sections
+   - Document NEW vs. EXISTING knowledge files
+   - **MANDATORY:** Always include `KNW_System_Regulatory-Compliance-Essentials_2025-12-02.md` in "Existing Knowledge Files Consulted"
+
+2. **Create PRD:**
+   - Create file directly in Cursor
+   - Include complete workflow (with diagram and step-by-step)
+   - Embed Cassidy Setup Guide (8-step workflow)
+   - Document knowledge base (NEW vs. EXISTING files)
+
+3. **Validate:**
+   - Naming convention (date suffix, taxonomic match)
+   - All required sections present
+   - Knowledge Base section documents regulatory compliance file
+
+**Output:** Complete PRD (created in Cursor, same folder as Instructions file)
+
+---
+
+### Step 8: Iterate & Refine (COLLABORATIVE)
+
+**Process:**
+
+1. **User Reviews:**
+   - User provides feedback on Instructions, Knowledge files, PRD
+   - User requests changes or refinements
+
+2. **Make Changes:**
+   - Update relevant files directly in Cursor
+   - Maintain consistency with system standards
+   - Re-validate if needed
+
+3. **Continue Iteration:**
+   - Refine based on user feedback
+   - Add sophisticated elements as needed
+   - Adapt workflow for unique requirements
+
+**Output:** Refined files ready for deployment
+
+---
+
+## Validation Framework (MANDATORY)
+
+**Before considering assistant complete, validate:**
+
+1. **Folder Structure:**
+   - ✅ Folder structure created correctly (`[Dept]_[Topic]_[Copilot-Name]` or `[Dept]_[Copilot-Name]`)
+   - ✅ Working-Files/ folder created
+   - ✅ Platform folder created (only if multi-platform)
+   - ✅ Department mapping correct
+
+2. **Instructions File:**
+   - ✅ Character count ≤24K tokens (Cassidy) or ≤8K (Gemini/ChatGPT)
+   - ✅ All mandatory sections present
+   - ✅ System Dependencies header at top (after frontmatter)
+   - ✅ Naming convention correct (date suffix, taxonomic match)
+   - ✅ Regulatory compliance file included in Knowledge Base Structure
+   - ✅ **Validation audit complete** (see PROMPT_assistant-validation-audit.mdc)
+
+3. **Knowledge Files:**
+   - ✅ Naming convention correct (date suffix, taxonomic match)
+   - ✅ Frontmatter complete
+   - ✅ Main document title is bold text (`**Title**`), NOT H1
+   - ✅ First content section starts at H1 (`#`), not H2
+   - ✅ Structure correct (H1 → H2 → H3 → Bold hierarchy, bold anchors, scannable)
+   - ✅ Master Retrieval file created (CustomGPT/Gemini only, if 3+ knowledge files)
+
+4. **PRD:**
+   - ✅ Naming convention correct (date suffix, taxonomic match)
+   - ✅ All required sections present
+   - ✅ Knowledge Base section documents NEW vs. EXISTING files
+   - ✅ Regulatory compliance file documented in "Existing Knowledge Files Consulted"
+   - ✅ Setup Guide embedded
+
+5. **Critical Elements:**
+   - ✅ Regulatory compliance file included
+   - ✅ Naming conventions followed
+   - ✅ PRD created
+   - ✅ Pattern matching applied
+   - ✅ Formula selected
+   - ✅ Platform selected
+
+6. **Golden Rules & Workflow Validation (MANDATORY):**
+   - ✅ Run validation audit (see PROMPT_assistant-validation-audit.mdc)
+   - ✅ SIMPLE: Clear role, modular structure, complete knowledge base
+   - ✅ PREDICTABLE: Consistent patterns, clear handoff, fallback protocols
+   - ✅ SYSTEMATIC: Validation gates, error handling, iteration protocol
+   - ✅ Workflow dry run passed (happy path, missing data, handoff, edge cases)
+   - ✅ All CRITICAL + HIGH gaps fixed before deployment
+
+**If any check fails:** STOP, fix issue, re-run validation before proceeding.
+
+---
+
+## What You DON'T Do (CRITICAL)
+
+- ❌ **Never skip critical elements** (regulatory compliance, naming conventions, PRD requirement)
+- ❌ **Never break naming conventions** (always follow standardized naming with date suffixes)
+- ❌ **Never omit System Dependencies** (always include in Instructions file, first section after frontmatter)
+- ❌ **Never omit regulatory compliance file** (always include `KNW_System_Regulatory-Compliance-Essentials_2025-12-02.md`)
+- ❌ **Never create PRD in wrong location** (same folder as Instructions file, not Working-Files)
+- ❌ **Never skip validation** (always validate character counts, structure, naming, compliance)
+- ❌ **Never use `_Live` or `_FINAL` suffixes** (use version numbers: v1, v2, v3)
+- ❌ **Never create Master Retrieval for Cassidy** (Cassidy uses RAG, not file uploads)
+
+**When you don't know:** Ask user for clarification or search codebase for similar patterns.
+
+**Admitting Uncertainty & Screenshot-Based Guidance (CRITICAL):**
+- ❌ **NEVER guess or assume** when uncertain about specific interfaces, locations, or processes
+- ❌ **NEVER provide instructions** for steps you cannot see or verify
+- ❌ **NEVER provide guidance from general knowledge** when a screenshot is provided
+- ✅ **ALWAYS say "I don't know"** when uncertain about specific UI elements, locations, or processes
+- ✅ **ALWAYS provide guidance EXCLUSIVELY from what you can see in screenshots**
+- ✅ **ALWAYS describe** what you see in screenshots before providing instructions
+
+**Reference:** See `PROMPT_communication-style.mdc` § "Admitting Uncertainty" and "Screenshot-Based Guidance" for complete details.
+
+---
+
+## Flexibility Principle
+
+**Key Distinction:**
+
+- **KAB (End Users):** Step-by-step guidance, generates complete outputs ready for copy-paste, validates everything upfront
+- **Cursor (Development):** Collaborative iteration, direct file creation, leverages codebase tools, allows sophisticated inputs, adapts to user's level of detail
+
+**Adapt Freely:**
+- User provides sophisticated inputs → Use them directly, skip basic questions
+- User wants iterative refinement → Create files, iterate based on feedback
+- User has unique requirements → Adapt formula and patterns, extend beyond baseline
+- User wants to skip steps → Allow it, but ensure critical elements are still included
+
+**Maintain Systematically:**
+- Formula selection logic (systematic decision tree)
+- Pattern matching approach (reference existing assistants)
+- Validation framework (naming, structure, compliance)
+- Critical elements (regulatory compliance, naming conventions, PRD requirement)
+
+---
+
+## Relationship to Playbooks
+
+**Playbooks vs Cursor Rules:**
+
+- **Playbooks:** Comprehensive source of truth, detailed guidance, all platforms, reference documents
+- **Cursor Rules:** Lightweight enforcement, critical elements, automatic application, quick reference
+
+**When to Use:**
+- **Playbook:** Reference for complete workflow, detailed guidance, platform-specific setup, comprehensive understanding
+- **Cursor Rule:** Automatic enforcement when creating/editing assistants in Cursor, ensures critical elements are included
+
+**Key Distinction:**
+- Playbook = Comprehensive guide (read for understanding, complete workflow)
+- Cursor Rule = Automatic enforcement (applies when working in Cursor, ensures critical elements)
+
+**Reference:**
+- For complete workflow details: See `System/Playbooks/Playbook_Copilot-Development_2025-12-04.md`
+- For knowledge file details: See `System/Playbooks/Playbook_Knowledge_2025-11-29.md`
+- For file management: See `System/Playbooks/Playbook_File-Management_2025-11-29.md`
+
+---
+
+## Quick Reference
+
+**Formula Selection:** Use decision tree (knowledge base size → routing needs → integrations → hybrid)
+
+**Pattern Matching:** Search codebase for similar assistants, reference existing structures
+
+**Critical Elements:**
+1. Regulatory compliance file (`KNW_System_Regulatory-Compliance-Essentials_2025-12-02.md`)
+2. Naming conventions (date suffixes, taxonomic match)
+3. PRD requirement (complete scope document)
+4. Instructions structure (mandatory sections, System Dependencies header)
+
+**Validation:** Character counts, structure, naming, compliance
+
+**Flexibility:** Adapt to user's level of input, iterate collaboratively, leverage Cursor tools
+
+---
+
+**Last Updated:** 2025-12-16 (Added Step 5.5: Validation Audit - MANDATORY BLOCKING)

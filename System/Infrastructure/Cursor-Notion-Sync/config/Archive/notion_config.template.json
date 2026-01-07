@@ -1,0 +1,75 @@
+{
+  "_comment": "TEMPLATE FILE: Copy this to 'notion_config.json' and add your actual Notion API token. The notion_config.json file is gitignored and will never be committed.",
+  "notion_api_token": "YOUR_NOTION_INTEGRATION_TOKEN_HERE",
+  "xbto_ai_root_page_id": "YOUR_XBTO_AI_ROOT_PAGE_ID_HERE",
+  "sync_mode": "nested_pages",
+  "root_folder_pages": {
+    "1_Knowledge-Base": "YOUR_KNOWLEDGE_BASE_PAGE_ID_HERE",
+    "2_Assistants-and-Workflows": "YOUR_ASSISTANTS_PAGE_ID_HERE",
+    "3_Strategy": "YOUR_STRATEGY_PAGE_ID_HERE",
+    "System": "YOUR_SYSTEM_PAGE_ID_HERE"
+  },
+  "brand_root_pages": {
+    "harper": "YOUR_HARPER_ROOT_PAGE_ID_HERE",
+    "Sanofi": "YOUR_SANOFI_ROOT_PAGE_ID_HERE",
+    "Uniswap": "YOUR_UNISWAP_ROOT_PAGE_ID_HERE"
+  },
+  "sync_settings": {
+    "_comment": "CRITICAL: sync_scope MUST contain all required root folders. This is a system-level invariant. Do not remove folders for targeted syncs - restore immediately after temporary changes.",
+    "auto_sync_on_save": false,
+    "sync_scope": [
+      "XBTO AI/1_Knowledge-Base/",
+      "XBTO AI/2_Assistants-and-Workflows/",
+      "XBTO AI/3_Strategy/",
+      "harperOS/",
+      "Sanofi/",
+      "Uniswap/",
+      "System/Playbooks/",
+      "System/Standards/",
+      "System/References/",
+      "System/Strategy/",
+      "System/Templates/",
+      "System/Assets/",
+      "System/Working-Files/"
+    ],
+    "exclude_patterns": [
+      "**/5_Archive/**",
+      "**/Archive/**",
+      "**/Z_Archive/**",
+      "**/4_Logs/**",
+      "**/.DS_Store",
+      "**/node_modules/**",
+      "**/__pycache__/**"
+    ],
+    "_note_department_mapping": {
+      "_comment": "Reference only - not currently used in nested pages mode. Kept for potential future use.",
+      "All_System": "All",
+      "BD_Sales": "BD",
+      "BU_Business": "BU",
+      "CS_Client Services": "CS",
+      "HR_People": "HR",
+      "IP_Individual Productivity": "IP",
+      "MK_Marketing": "MK",
+      "RC_Risk-Compliance": "RC"
+    }
+  },
+  "team_members": {
+    "MC": {
+      "name": "Michael Chauliac",
+      "role": "AI Lead",
+      "email": "michael.chauliac@xbto.com"
+
+    }
+  },
+  "notes": [
+    "This is a TEMPLATE file. Copy to 'notion_config.json' and add your actual token.",
+    "The notion_config.json file is gitignored and will never be committed.",
+    "Each team member should have their own notion_config.json with their own token.",
+    "Updated 2025-12-08: Nested pages mode - mirrors Cursor folder structure",
+    "root_folder_pages maps Cursor root folders to Notion parent pages",
+    "brand_root_pages maps brand folders (harper, Sanofi, Uniswap) to their Notion root pages",
+    "Sub-folders created automatically as child pages",
+    "Z_Inputs folders ARE synced (as placeholders with [Input] prefix)",
+    "Z_Archive folders are excluded from sync"
+  ]
+}

@@ -1,0 +1,117 @@
+---
+description: Naming conventions for copilot Instructions files
+globs: "**/Instructions_*.md"
+alwaysApply: false
+---
+
+# [AUTO] Instructions File Naming (RUTHLESSLY ENFORCED)
+
+**Enforcement Type:** [AUTO] - Can be automatically enforced (naming patterns can be validated)
+
+**What this means:**
+- ✅ Cursor can validate naming patterns via linters/validators
+- ✅ File naming can be checked automatically
+- ⚠️ Still requires AI compliance for workflow (checking before creating)
+
+# Instructions File Naming (RUTHLESSLY ENFORCED)
+
+## Golden Rule: SIMPLE · PREDICTABLE · SYSTEMATIC (Product-Grade)
+
+**Every instructions file name must follow:**
+- **SIMPLE** - Clear template, no ambiguity
+- **PREDICTABLE** - Same format every time, mandatory components
+- **SYSTEMATIC** - Automated validation, self-enforcing
+
+**This rule enforces the golden rule through:**
+- Mandatory template (same format everywhere)
+- Predictable components (Platform, Copilot-Name, Version)
+- Systematic validation (pre-creation checklist)
+
+## Standardized Naming Convention (MANDATORY)
+
+**All assistant files share common elements (100% taxonomy match):**
+- `[Dept]_` - Department prefix (MK_, BD_, CS_, HR_, etc.)
+- `[Topic]_` - Subject prefix (SM_, SEO_, etc.) - MANDATORY for Marketing assistants
+- `[Assistant-Name]` - Copilot name (Copywriter, Keyword-Research-Assistant, etc.)
+- `_YYYY-MM-DD` - Date (enables at-a-glance freshness tracking)
+
+**Instructions file-specific elements:**
+- `Instructions_` - File type prefix
+- `[Platform]_` - Platform name (Cassidy, CustomGPT, Gemini)
+- `_v[N]` - Version number (v1, v2, v3...)
+
+## Mandatory Template
+```
+Instructions_[Platform]_[Dept]_[Topic]_[Assistant-Name]_v[N]_YYYY-MM-DD.md
+```
+
+**Component Breakdown:**
+- `Instructions_` - File type prefix
+- `[Platform]_` - Platform name (Cassidy, CustomGPT, Gemini, CustomGPT-Gemini)
+- `[Dept]_` - Department prefix (MK_, BD_, CS_, HR_, etc.)
+- `[Topic]_` - Subject prefix (SM_, SEO_, etc.) - MANDATORY for Marketing
+- `[Assistant-Name]` - Copilot name (use hyphens: Copywriter, Keyword-Research-Assistant)
+- `_v[N]` - Version number (v1, v2, v3...) - highest version = active
+- `_YYYY-MM-DD` - Date (creation or last major update date) - enables freshness tracking
+
+## Platform Values (MUST be one of these)
+- `Cassidy` - Cassidy AI platform (DEFAULT - most common)
+- `CustomGPT` - ChatGPT custom GPTs (LEGACY - only if copilot exists on both platforms)
+- `Gemini` - Google Gemini Gems
+- `CustomGPT-Gemini` - CustomGPT and Google Gemini platform
+
+**Important Notes:**
+- **Cassidy is the default platform** - most copilots are Cassidy-only
+- **Platform folder is NOT required** - if copilot is Cassidy-only, files go directly in copilot folder (no `Cassidy/` subfolder)
+- **CustomGPT is legacy** - only use if copilot has both Cassidy and CustomGPT versions
+- **Avoid unnecessary nesting** - don't create `Cassidy/` folder if it's the only platform
+
+## Rules (NON-NEGOTIABLE)
+1. ✅ Platform prefix FIRST (immediately after "Instructions_")
+2. ✅ Department prefix SECOND (MK_, BD_, CS_, HR_, etc.)
+3. ✅ Subject prefix THIRD (SM_, SEO_, etc.) - MANDATORY for Marketing
+4. ✅ Assistant name FOURTH (use hyphens, not underscores)
+5. ✅ Version number MANDATORY (v1, v2, v3...) - highest version = active
+6. ❌ NEVER use `_Live` or `_FINAL` suffixes
+7. ❌ NEVER repeat platform name
+8. ❌ NEVER omit Department or Subject prefix (for Marketing assistants)
+9. ✅ Old versions ALWAYS go in `[Platform]/Working-Files/`
+
+## Valid Examples
+```
+✅ Instructions_Cassidy_MK_SEO_Copywriter_v1_2025-12-02.md
+✅ Instructions_Cassidy_MK_SM_Newsletter-Copywriter_v1_2025-11-28.md
+✅ Instructions_Cassidy_MK_SEO_Keyword-Research-Assistant_v1_2025-12-02.md
+✅ Instructions_Cassidy_MK_SM_LinkedIn-Posts-Assistant_v5_2025-11-27.md
+✅ Instructions_Cassidy_BD_Sales_Trainee_v1_2025-11-15.md
+✅ Instructions_CustomGPT_MK_SM_LinkedIn-Posts-Assistant_v5_2025-11-27.md (legacy)
+```
+
+**Reference Examples from Codebase:**
+- See @Instructions_Cassidy_MK_SM_Newsletter-Copywriter_v1.md for proper naming (Cassidy, single platform, no platform folder)
+- See @Instructions_Cassidy_MK_SM-LinkedIn_v5.md for multi-platform structure (has both Cassidy and CustomGPT)
+- See @PRD_MK_SEO_Copywriter_v1_2025-12-02.md for PRD naming (same Dept_Topic_Assistant-Name pattern)
+
+## Invalid Examples (FIX IMMEDIATELY)
+```
+❌ Instructions_MK_SEO-Copywriter_Cassidy_Live.md (wrong order, has _Live, missing platform prefix, missing date)
+❌ Instructions_Cassidy_BD-Trainee_Cassidy_v1.md (redundant platform, missing Dept prefix, missing date)
+❌ Instructions_Social-Media-LinkedIn-Post-Copilot_v5.md (missing platform, missing Dept_Topic, missing date)
+❌ Instructions_CS_Onboarding_Cassidy_Live.md (wrong order, using "_Live", missing platform prefix, missing date)
+❌ Instructions_Cassidy_SEO-Copywriter_v1.md (missing Dept_Topic prefixes, missing date)
+❌ Instructions_Cassidy_MK_SEO_Copywriter_v1.md (missing date - cannot track freshness)
+```
+
+## Pre-Creation Checklist (MANDATORY)
+Before creating/renaming ANY Instructions file, verify:
+- [ ] Platform prefix present? (immediately after "Instructions_")
+- [ ] Department prefix present? (MK_, BD_, CS_, HR_, etc.)
+- [ ] Subject prefix present? (SM_, SEO_, etc.) - MANDATORY for Marketing
+- [ ] Assistant name present? (use hyphens, not underscores)
+- [ ] Version number present? (v1, v2, v3...)
+- [ ] Date present? (YYYY-MM-DD format) - enables freshness tracking
+- [ ] Platform name appears only ONCE?
+- [ ] NO `_Live` or `_FINAL` suffix?
+- [ ] Filename follows template exactly: `Instructions_[Platform]_[Dept]_[Topic]_[Assistant-Name]_v[N]_YYYY-MM-DD.md`?
+
+**If ANY check fails, STOP and fix before proceeding.**

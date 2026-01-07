@@ -1,0 +1,399 @@
+---
+description: System-level archiving protocol - preserve-first approach with mandatory content review (requires AI compliance)
+globs:
+  - "**/*"
+alwaysApply: true
+---
+
+# [PROMPT] Archiving Protocol: Preserve-First, Archive-Second
+
+**Enforcement Type:** [PROMPT] - Requires AI compliance (content review and judgment cannot be automatically enforced by Cursor)
+
+**What this means:**
+- ❌ Cursor cannot automatically determine if files are valuable or obsolete
+- ❌ Cursor cannot automatically review content before archiving
+- ✅ AI must follow this protocol when archiving folders or multiple files
+- ⚠️ User may need to prompt: "Follow archiving-protocol rules" if AI doesn't follow them
+
+## When to Use This Rule
+
+**This rule applies when:**
+- ✅ Archiving folders (multiple files)
+- ✅ Archiving multiple files at once
+- ✅ Reorganizing folder structures (preserve valuable content first)
+
+**This rule does NOT apply when:**
+- ❌ Archiving individual files (see PROMPT_file-management.mdc)
+- ❌ Creating new files (see PROMPT_file-management.mdc)
+- ❌ Folder structure changes (see PROMPT_folder-structure-changes.mdc)
+
+**Related Rules:**
+- **PROMPT_file-management.mdc** - For individual file archiving (rename with ARCHIVE_ prefix)
+- **PROMPT_folder-structure-changes.mdc** - For folder structure changes
+- **PROMPT_never-assume-always-verify.mdc** - For physical verification (referenced in this rule)
+
+**Precedence when multiple rules apply:**
+- Archiving folder → This rule (preserve-first, content review)
+- Archiving individual file → PROMPT_file-management.mdc (rename with ARCHIVE_ prefix)
+- Folder structure change → PROMPT_folder-structure-changes.mdc (complete update protocol)
+
+## Boundaries
+
+**What this rule covers:**
+- ✅ Folder archiving protocol (preserve-first approach)
+- ✅ Content review before archiving (mandatory)
+- ✅ Physical verification after archiving
+- ✅ Archive location rules (harperOS/7_Archive/ vs other brands/5_Archive/)
+
+**What this rule does NOT cover:**
+- ❌ Individual file archiving (see PROMPT_file-management.mdc)
+- ❌ File creation workflow (see PROMPT_file-management.mdc)
+- ❌ Folder structure definitions (see AUTO_file-management.mdc)
+
+## Golden Rule: SIMPLE · PREDICTABLE · SYSTEMATIC (Product-Grade)
+
+**Every archiving operation must follow:**
+- **SIMPLE** - Clear steps, no ambiguity
+- **PREDICTABLE** - Same process every time, same outcome
+- **SYSTEMATIC** - Mandatory checkpoints, validation gates
+
+**This rule enforces the golden rule through:**
+- Preserve-first approach (move valuable content BEFORE archiving)
+- Mandatory content review (check every file before archiving)
+- Validation checkpoints (cannot proceed without passing)
+- Zero-tolerance for unique files in archive (archive = obsolete only)
+
+## CRITICAL PRINCIPLE: NEVER ASSUME, ALWAYS VERIFY
+
+**See PROMPT_never-assume-always-verify.mdc for the core principle and general enforcement rules.**
+
+**This rule applies the principle to archiving operations:**
+
+**Context-Specific Enforcement (Archiving Operations):**
+- ❌ **NEVER assume** files were moved - **ALWAYS verify** files exist in new location
+- ❌ **NEVER assume** old folder is empty - **ALWAYS verify** folder is actually empty
+- ❌ **NEVER assume** archive contains only duplicates - **ALWAYS verify** no unique files
+- ❌ **NEVER assume** valuable files preserved - **ALWAYS verify** files exist in active location
+- ✅ **ALWAYS verify** files exist in new location after move
+- ✅ **ALWAYS verify** old location is empty (if files were moved)
+- ✅ **ALWAYS verify** archive contains only duplicates/obsolete (no unique files)
+- ✅ **ALWAYS verify** valuable files exist in active location (not lost)
+
+**Physical Verification Checklist (MANDATORY after archiving):**
+- [ ] Verify files exist in new location (after move)
+- [ ] Verify old location is empty (if files were moved)
+- [ ] Verify archive contains only duplicates/obsolete (no unique files)
+- [ ] Verify valuable files exist in active location (not lost)
+- [ ] Count files: Compare before/after counts to ensure nothing lost
+
+**BLOCKING:** Cannot consider archiving complete until physical verification passes.
+
+---
+
+## CRITICAL: The Archive Failure Pattern
+
+**What Went Wrong (2025-12-19):**
+- `ARCHIVE_1_Knowledge-Base-SPACE_2025-12-19` contained **102 unique files** that should have been in active folder
+- `ARCHIVE_Harper-Legacy_2025-12-19` contained **Harper AI overview** (critical strategy document) that should have been in `harperOS/3_Commercial/`
+- **Root cause:** Archive-first approach - archived folders without reviewing content first
+
+**The Rule:**
+> **An archive should NEVER contain unique files that belong in the active location.**
+> 
+> **If an archive contains unique files, the archiving process FAILED.**
+
+**Why This Matters:**
+- Archives are for obsolete/legacy content only
+- Unique files in archive = valuable content was lost/obscured
+- Requires cleanup later (waste of time, loss of confidence)
+
+---
+
+## MANDATORY ARCHIVING PROTOCOL (BLOCKING)
+
+**BEFORE archiving ANY folder or multiple files, you MUST complete this protocol:**
+
+### Step 1: Content Review (MANDATORY - BLOCKING)
+
+**Purpose:** Identify valuable content that should be preserved in active location, not archived.
+
+**Process:**
+
+1. **List all files in folder to be archived:**
+   ```bash
+   find [folder-to-archive] -type f | wc -l
+   find [folder-to-archive] -type f -name "*.md" | head -20
+   ```
+
+2. **Compare with active location:**
+   - If archiving `Harper/` → Compare with `harperOS/`
+   - If archiving `1_Knowledge Base/` → Compare with `1_Knowledge-Base/`
+   - If archiving folder with similar name → Compare with canonical location
+
+3. **Identify file categories:**
+   - **Valuable/Current:** Files that should be in active location (move, don't archive)
+   - **Obsolete/Legacy:** Files that are truly outdated (archive)
+   - **Duplicates:** Files that exist in both locations (keep newer, archive older)
+
+4. **Document findings:**
+   - Count of valuable files (need to move)
+   - Count of obsolete files (can archive)
+   - Count of duplicates (need timestamp comparison)
+
+**BLOCKING:** Cannot proceed to Step 2 until content review is complete and documented.
+
+---
+
+### Step 2: Preserve Valuable Content (MANDATORY - BLOCKING)
+
+**Purpose:** Move valuable files to active location BEFORE archiving.
+
+**Process:**
+
+1. **For each valuable file identified in Step 1:**
+   - Determine correct active location (where it should live)
+   - Create parent directories if needed
+   - Move file to active location (preserving directory structure)
+   - Document what was moved and where
+
+2. **For duplicates:**
+   - Compare timestamps (archive vs. active)
+   - Keep newer version in active location
+   - Archive older version (if archive version is newer, move it to active first)
+
+3. **Validation (PHYSICAL VERIFICATION - MANDATORY):**
+   - **Verify all valuable files are now in active location** (check files physically exist)
+   - **Verify no unique files remain in folder to be archived** (list files, check each one)
+   - **Count files remaining in folder** (should only be obsolete/duplicates)
+   - **NEVER assume** files moved - **ALWAYS verify** they exist in new location
+
+**BLOCKING:** Cannot proceed to Step 3 until all valuable files are moved to active location AND physical verification passes.
+
+---
+
+### Step 3: Archive Location (MANDATORY)
+
+**Purpose:** Archive goes to correct location (brand-specific archive folder).
+
+**Location Rule:**
+- **harperOS:** `harperOS/7_Archive/ARCHIVE_[Description]_YYYY-MM-DD/` (CRITICAL: 7_Archive, NOT 5_Archive)
+  - Example: `harperOS/7_Archive/ARCHIVE_Harper-Legacy_2025-12-19/`
+- **Other brands (XBTO AI, Bluevine, etc.):** `[Brand]/5_Archive/ARCHIVE_[Description]_YYYY-MM-DD/`
+  - Example: `XBTO AI/5_Archive/ARCHIVE_1_Knowledge-Base-SPACE_2025-12-19/`
+- **System folders:** `System/[Subfolder]/Archive/ARCHIVE_[Description]_YYYY-MM-DD/` (if System at root)
+- **NEVER at workspace root** (archives must be under brand or System folder)
+
+**Naming Convention:**
+- Format: `ARCHIVE_[Description]_YYYY-MM-DD`
+- Description: Clear, specific (e.g., `Harper-Legacy`, `1_Knowledge-Base-SPACE`)
+- Date: Today's date (YYYY-MM-DD)
+
+---
+
+### Step 4: Archive Operation (MANDATORY)
+
+**Purpose:** Archive only obsolete/legacy content.
+
+**Process:**
+
+1. **Verify folder contents:**
+   - Only obsolete/duplicate files remain
+   - No unique files that should be in active location
+   - Count files: `find [folder] -type f | wc -l`
+
+2. **Create archive location:**
+   - Create `[Brand]/7_Archive/` for harperOS or `[Brand]/5_Archive/` for other brands if it doesn't exist
+   - Create `ARCHIVE_[Description]_YYYY-MM-DD/` folder
+
+3. **Move folder to archive:**
+   - Move entire folder to archive location
+   - Preserve folder structure
+   - Verify move completed successfully
+
+4. **Document archive:**
+   - Count of files archived
+   - Count of files moved to active (from Step 2)
+   - Purpose of archive (why it was archived)
+
+**BLOCKING:** Cannot complete archive until Step 1-3 are complete.
+
+---
+
+### Step 5: Post-Archive Validation (MANDATORY - BLOCKING)
+
+**Purpose:** Verify archive contains ONLY obsolete content, no unique files.
+
+**Process:**
+
+1. **List all files in archive:**
+   ```bash
+   find [archive-folder] -type f | wc -l
+   ```
+
+2. **Compare with active location:**
+   - Check if any files in archive are unique (don't exist in active)
+   - If unique files found → **ARCHIVING FAILED** - must fix immediately
+
+3. **Validation Criteria:**
+   - ✅ Archive contains only duplicates (older versions) OR obsolete files
+   - ❌ Archive contains unique files → **FAILURE** - must move unique files to active
+
+**BLOCKING:** If validation fails, STOP, move unique files to active, then re-validate.
+
+---
+
+## Archive Failure Detection
+
+**If archive contains unique files, archiving process FAILED.**
+
+**Detection:**
+```bash
+# Compare archive files with active location
+# If archive has files that don't exist in active → FAILURE
+```
+
+**Fix Protocol:**
+1. **STOP immediately** - Archive process failed
+2. **Identify unique files** in archive
+3. **Move unique files** to active location
+4. **Re-validate** archive (should only contain duplicates/obsolete)
+5. **Document failure** and fix in audit document
+
+---
+
+## Examples
+
+### ✅ CORRECT: Preserve-First Archive
+
+**Scenario:** Archiving `Harper/` folder (legacy, wrong structure)
+
+**Step 1: Content Review**
+- Found 36 files in `Harper/`
+- Identified: 2 files in `3_Strategy/` (Harper AI overview - CRITICAL, should be in `harperOS/3_Commercial/`)
+- Identified: 7 knowledge files (may be duplicates or unique - need comparison)
+- Identified: 23 assistant files (may be outdated versions - need comparison)
+
+**Step 2: Preserve Valuable Content**
+- Moved `Harper/3_Strategy/Harper AI_AI-Operator-for-Fintech_Overview.md` → `harperOS/3_Commercial/`
+- Moved `Harper/3_Strategy/Harper AI_AI-Operator-for-Fintech_Overview.pdf` → `harperOS/3_Commercial/`
+- Compared knowledge files with `harperOS/1_Knowledge-Base/` (moved unique, kept duplicates in archive)
+- Compared assistant files with `harperOS/2_Assistants-and-Workflows/` (moved unique, kept duplicates in archive)
+
+**Step 3: Archive Location**
+- Created `harperOS/7_Archive/`
+- Created `harperOS/7_Archive/ARCHIVE_Harper-Legacy_2025-12-19/`
+
+**Step 4: Archive Operation**
+- Moved remaining `Harper/` folder (only obsolete/duplicates) to archive
+- Verified: 0 unique files in archive
+
+**Step 5: Post-Archive Validation**
+- Verified archive contains only duplicates/obsolete files
+- Verified no unique files in archive
+- ✅ **SUCCESS** - Archive contains only obsolete content
+
+---
+
+### ❌ WRONG: Archive-First (What Went Wrong)
+
+**Scenario:** Archiving `1_Knowledge Base/` folder (space version, should be hyphen)
+
+**What Happened (WRONG):**
+1. ❌ Archived entire folder without content review
+2. ❌ Moved files to archive without checking if they were unique
+3. ❌ Result: 102 unique files in archive (should have been in active)
+
+**What Should Have Happened (CORRECT):**
+1. ✅ Content review: Compare `1_Knowledge Base/` with `1_Knowledge-Base/`
+2. ✅ Identify 102 unique files (don't exist in hyphen folder)
+3. ✅ Move 102 unique files to `1_Knowledge-Base/` FIRST
+4. ✅ Then archive remaining folder (only duplicates/obsolete)
+5. ✅ Validate: Archive contains only duplicates, no unique files
+
+---
+
+## Validation Checklist (MANDATORY)
+
+**Before considering archive complete, verify:**
+
+- [ ] **Step 1 Complete:** Content review performed and documented
+- [ ] **Step 2 Complete:** All valuable files moved to active location
+- [ ] **Step 3 Complete:** Archive location is correct (`harperOS/7_Archive/` or `[Brand]/5_Archive/` for other brands)
+- [ ] **Step 4 Complete:** Archive operation completed
+- [ ] **Step 5 Complete:** Post-archive validation passed
+- [ ] **Zero Unique Files:** Archive contains only duplicates/obsolete files
+- [ ] **Documentation:** Archive contents documented (what's in archive and why)
+
+**If ANY check fails:** STOP, fix issue, re-validate before proceeding.
+
+---
+
+## Integration with File Management Rules
+
+**This rule complements:**
+- `PROMPT_file-management.mdc` - Individual file archiving (rename with ARCHIVE_ prefix)
+- `AUTO_file-management.mdc` - Folder structure and naming
+
+**Key Distinction:**
+- **Individual file archiving:** Use `PROMPT_file-management.mdc` (rename, move to Working-Files)
+- **Folder/multiple file archiving:** Use this rule (preserve-first, content review)
+
+---
+
+## Enforcement
+
+**MANDATORY ENFORCEMENT PROTOCOL:**
+
+1. **Before archiving ANY folder:**
+   - Complete Steps 1-5 (BLOCKING)
+   - Document content review findings
+   - Verify no unique files will be archived
+
+2. **If archive contains unique files:**
+   - **STOP immediately** - Archiving failed
+   - Move unique files to active location
+   - Re-validate archive
+   - Document failure and fix
+
+3. **Post-archive validation:**
+   - Always verify archive contains only duplicates/obsolete
+   - If validation fails, fix immediately
+
+**Violation Protocol:**
+- If you archive a folder without content review → **VIOLATION**
+- If archive contains unique files → **VIOLATION** - must fix immediately
+- If you skip any step → **VIOLATION** - cannot proceed
+
+---
+
+## Key Principles
+
+1. **Preserve First, Archive Second** - Move valuable content BEFORE archiving
+2. **Content Review is MANDATORY** - Cannot skip this step
+3. **Zero Unique Files in Archive** - Archive = obsolete only
+4. **Validation is BLOCKING** - Cannot complete archive without validation
+5. **Document Everything** - Content review, moves, archive contents
+
+---
+
+## Quick Reference: Archive Checklist
+
+**Before archiving ANY folder:**
+
+1. [ ] Content review complete (list files, compare with active)
+2. [ ] Valuable files identified (need to move to active)
+3. [ ] Valuable files moved to active location
+4. [ ] Duplicates compared (timestamps, keep newer in active)
+5. [ ] Archive location determined (`[Brand]/5_Archive/`)
+6. [ ] Archive folder created with correct naming
+7. [ ] Folder moved to archive (only obsolete/duplicates remain)
+8. [ ] Post-archive validation passed (no unique files in archive)
+9. [ ] Documentation complete (what's archived and why)
+
+**If ANY step fails:** STOP, fix, re-validate.
+
+---
+
+**This protocol ensures archives contain ONLY obsolete content, never unique files that belong in active locations.**
+
+**Last Updated:** 2025-12-19 (Created in response to archive failure: 102 unique files found in archive)

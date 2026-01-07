@@ -1,0 +1,65 @@
+XCOF Checklist,,,,,
+XCOF Checklist,,,,,
+s,Category,To-do list,Timeline,Responsible Party,File Location
+1,SubRed Docs,Check activity tracker for the subreds list,on or before BD-3,Ops,https://docs.google.com/spreadsheets/d/1YL-XId4GEboh8tqu-Qti5SxIoMulPlcZD4TSE25XG3A/edit?gid=0#gid=0
+2,SubRed Docs,"Search subscription transaction hash from Fireblocks and write note description (""Fund name"" subscription+ ""investor's name"") ",on or before BD-3,Ops,Fireblocks
+3,SubRed Docs,Input the subscription confirmed amount and date received in activity tracker,on or before BD-3,Ops,https://docs.google.com/spreadsheets/d/1YL-XId4GEboh8tqu-Qti5SxIoMulPlcZD4TSE25XG3A/edit?gid=0#gid=0
+4,SubRed Docs,Download all subred signed from docusign inbox of BD team,on or before BD-3,BD Team - Chloe,https://account.docusign.com
+5,SubRed Docs,Save the subred signed docs ,on or before BD-3,BD Team - Chloe,https://drive.google.com/drive/folders/1F4VmkVcQFf8uvL9bPh5VcAik9jVP5ReM
+6,SubRed Docs,Inquire BD Team for incomplete/unsigned subred docs and/or refer to discussion/notifications in slack channel #team_xcof-investor-activity ,on or before BD-3,Ops ,https://xbto-workspace.slack.com/archives/C07UC6WKD6V
+7,Email NAV,For subscription: BD team to provide transaction hash to NAV team and prepare AML letter,on or before BD-3,BD Team - Chloe,https://drive.google.com/drive/folders/1GU6LdR5KPL8cpzN2Ha66mm4owF1mooXY
+8,Email NAV,Respond to fund admin on the nature of unrecognized transactions,on or before BD-3,Ops,Email
+9,Email NAV,Reach out to fund admin confirm no  surprises with upcoming month end ,BD-3,Ops ,Email
+10,Funds Timeline,Prepare Funds Timeline ,BD-3,Ops,G:\Shared drives\Financial Ops Documents\7. Fund Admin
+11,Funds Timeline,Share Funds Timeline to slack channel - #bd_xcof-monthly,BD-3,Ops,https://xbto-workspace.slack.com/archives/C05UGT8HE3H
+12,Sweep,Sweep subred to respective vaults,BD1,Ops,Fireblocks
+13,Sweep,Input subred info in the mobo portal,BD1,Ops,https://portal.mobo.trading.prod.xbaws.com/#/middle-office/xcof-trend-input
+14,Sweep,"Update ""Activity Tracker"" Tab: ""Finance"" for the completed monthly sweep and subscriptions. 
+Important details: Actual amount and transaction hash.",BD1,Ops,https://docs.google.com/spreadsheets/d/1YL-XId4GEboh8tqu-Qti5SxIoMulPlcZD4TSE25XG3A/edit?gid=850269692#gid=850269692
+15,Fund Report Review,Download all nav packages from NAV portal (1/2),"BD2 
+or as soon as available",Ops ,https://portal.navconsulting.net/navportalcore/login
+16,Fund Report Review,Save the nav packages in XCOF folder (2/2) ,BD2 to BD4,Ops ,https://drive.google.com/drive/folders/1Bb-i3Mo5KtbGTe6F9dufY8-veUOiyx7w
+17,Fund Report Review,"Download the month-end balance 20:00UTC from mobo portal 
+(Portal: middle office->audit extracts-> end of day balances sheet line items) - no save - see row 20 ",BD2 to BD4,Ops ,https://portal.mobo.trading.prod.xbaws.com/#/middle-office/audit-extracts?tab=eod-balance-sheet-line-items
+18,Fund Report Review,"Prepare and complete all tabs in the ""Funds Review Workbook""",BD2 to BD4,Ops ,https://drive.google.com/drive/folders/18XZSHcOvfdYQc176eDxe7Ce9eTQBJJsZ?q=parent:18XZSHcOvfdYQc176eDxe7Ce9eTQBJJsZ%20sharedwith:dan.peterson%40xbto.com
+19,Fund Report Review,"Review the accounting package in Financials excel (IS, BS, schedules) - Completed with row 20 ",BD2 to BD4,Ops ,https://drive.google.com/drive/folders/1Bb-i3Mo5KtbGTe6F9dufY8-veUOiyx7w
+20,Fund Report Review,Review the account statements - Completed with row 20 ,BD2 to BD4,Ops ,https://drive.google.com/drive/folders/1Bb-i3Mo5KtbGTe6F9dufY8-veUOiyx7w
+21,Fund Report Review,Review the crypto notebook - Completed with row 20 ,BD2 to BD4,Ops ,https://drive.google.com/drive/folders/1Bb-i3Mo5KtbGTe6F9dufY8-veUOiyx7w
+22,Fund Report Review,Review the investor statement reports pdf file,BD2 to BD4,Ops ,https://drive.google.com/drive/folders/1Bb-i3Mo5KtbGTe6F9dufY8-veUOiyx7w
+23,Fund Report Review,"Review the subscription, redemptions and transfers/swaps. Check completeness and accuracy.",BD2 to BD4,Ops ,https://docs.google.com/spreadsheets/d/1YL-XId4GEboh8tqu-Qti5SxIoMulPlcZD4TSE25XG3A/edit?gid=0#gid=0
+24,Management and Performance Fees Review,"Review the management and performance fees and save the reviewed workbooks in ""XCOF Review"" folder",BD2 to BD4,Ops ,https://drive.google.com/drive/folders/1zjl44L3VxYMJIKWEVNAKvxTFXAvkEfsL
+25,Management and Performance Fees Review,"Prepare the summary of monthly management fees and quarterly performance fees in ""XCOF Fees"" folder",BD2 to BD4,Ops ,https://drive.google.com/drive/folders/1-Qx6s1scTorJBzZXsW7_LVDX9vp4APgp
+26,Funds Approval,"To approve all xcof funds accounting package in NAV portal. Write notes as to when to be released before submission of approval. 
+Sample note: ""Please release the investors statements on December 10, 2025.""
+","as soon as review is complete or 
+BD5",Ops ,https://portal.navconsulting.net/navportalcore/login
+27,Distribute Reports to BD,Unzip nav packages and save the investor capital roll excel file in XCOF folder,BD5,Ops ,https://drive.google.com/drive/folders/1vkdYfe3LsVN2mZ6_ZhrB3Tfac_GQIDdr
+28,Distribute Reports to BD,Unzip nav packages and save the account statement pdf in XCOF folder,BD5,Ops ,https://drive.google.com/drive/folders/1rUeXEHU5U9Jw4o6JcodcfeOjpRSNijRs
+29,Distribute Reports to BD,Unzip nav packages and save the crypto notebook in XCOF folder,BD5,Ops ,https://drive.google.com/drive/folders/1qjjp759IIl6-ygD2JAOr_B_jpyXGpQzE
+30,Distribute Reports to BD,"Post the final AUM, MTD% in XCOF Track Record",BD5,Ops ,https://docs.google.com/spreadsheets/d/18G1c2ShvPVqiEL9yi0e_kNffcsDa7woX/edit?gid=559199134#gid=559199134
+31,Distribute Reports to BD,Notify in slack channel once the numbers are finalized ,BD5,Ops ,https://xbto-workspace.slack.com/archives/C05UGT8HE3H
+32,Mobo Portal Update,"To update in mobo portal the following:
+a. AUM, MTD%, MF expense, PF expense 
+b. Balance sheet items (Cash, Due to/from XBTOI, Management Fee Payable and Performance Fee Payable) 
+c. As of timestamp date of subscriptions/redemptions (to follow accounting date)
+
+",BD5,Ops ,mobo portal
+33,Mobo Portal Update,To update actual amount of swaps/full redemption (to adjust for any true-ups),BD5,Ops ,mobo portal
+34,Redemption Pay-out,Transfer the redemption amount to Investor's wallet address/bank account,10th day of the month,Ops,Fireblocks
+35,Redemption Pay-out,Request BD to confirm receipt of redemption,10th day of the month,Ops,Fireblocks
+36,Redemption Pay-out,"Update ""Activity Tracker"" Tab: ""Finance"" for the completed redemption. 
+Important details: Actual amount and transaction hash.",10th day of the month,Ops,
+37,Redemption Pay-out,"For redemption: 
+a. Finance to provide transaction hash to NAV team (cc BD team). See example from Annie in Oct 2025
+b. BD to provide NAV team the AML letter with transaction hash details",10th day of the month,Ops,Email
+38,Management and Performance Fees Payment,To pay management fees,10th day of the month,Ops,Fireblocks
+39,Management and Performance Fees Payment,"To update the amount of management fees payable and performance fees in the  mobo portal to zero once paid.
+
+(Portal: Management -> Balance entry)",10th day of the month,Ops,https://portal.mobo.trading.prod.xbaws.com/#/management/chart-of-account/balances
+40,Management and Performance Fees Payment,"Extract MP Fees Fireblocks transactions list from XCOF workspace and post it in ""Fund Review Workbook"" Tab: XCOF FB",10th day of the month,Ops,https://drive.google.com/drive/folders/18XZSHcOvfdYQc176eDxe7Ce9eTQBJJsZ?q=parent:18XZSHcOvfdYQc176eDxe7Ce9eTQBJJsZ%20sharedwith:dan.peterson%40xbto.com
+41,Management and Performance Fees Payment,"Update xbtoi fireblocks note description for each transaction received from xcof 
+
+(to copy xcof fb workspace management fees/performance fees notes to xbtoi fb workspace)",10th day of the month,Ops,Fireblocks
+42,Management and Performance Fees Payment,"Extract MP Fees Fireblocks transactions list from XCOF workspace and post it in ""Fund Review Workbook"" Tab: XBTOI FB",10th day of the month,Ops,https://drive.google.com/drive/folders/18XZSHcOvfdYQc176eDxe7Ce9eTQBJJsZ?q=parent:18XZSHcOvfdYQc176eDxe7Ce9eTQBJJsZ%20sharedwith:dan.peterson%40xbto.com
+43,Management and Performance Fees Payment,To monetize the collected MP fees in xbtoi fb workspace - From XCOF>XBTOI FB Main Vault>XBTOI Circle>BCB ,10th day of the month,Ops,Fireblocks
+44,Funds release,Check for Email NAV to release the investors statements. An email notification for each fund is expected to receive on the release date.,10th day of the month,NAV - ,Email

@@ -1,0 +1,669 @@
+---
+description: Systematic protocol for updating all files when standard folder structure changes (requires AI compliance)
+globs:
+  - "**/*"
+alwaysApply: true
+---
+
+# [PROMPT] Folder Structure Changes: Complete Update Protocol
+
+**Enforcement Type:** [PROMPT] - Requires AI compliance (workflow and systematic updates cannot be automatically enforced by Cursor)
+
+**What this means:**
+- ❌ Cursor cannot automatically detect all files that need updates
+- ✅ AI must follow this protocol when folder structure changes
+- ⚠️ User may need to prompt: "Follow folder-structure-changes rules" if AI doesn't follow them
+
+## When to Use This Rule
+
+**This rule applies when:**
+- ✅ Standard folder structure changes (e.g., adding `Archive/` folder)
+- ✅ Folder naming conventions change (e.g., `1_Knowledge Base` → `1_Knowledge-Base`)
+- ✅ System folder location changes (e.g., `harperOS/System/` → `System/`)
+- ✅ Archive exclusion patterns change (e.g., adding `**/Archive/**` to `exclude_patterns`)
+- ✅ Any change that affects folder paths, naming, or structure
+
+**This rule does NOT apply when:**
+- ❌ Individual file moves (use PROMPT_file-management.mdc)
+- ❌ Content-only changes (no structural impact)
+- ❌ Temporary folder creation (not part of standard structure)
+
+**Related Rules:**
+- **PROMPT_master-sync-update.mdc** - For complete sync update protocol (includes this rule's steps)
+- **PROMPT_file-management.mdc** - For individual file operations
+- **PROMPT_archiving-protocol.mdc** - For archiving folders
+- **AUTO_file-management.mdc** - For folder structure definitions
+- **PROMPT_never-assume-always-verify.mdc** - For physical verification (referenced in this rule)
+
+**Precedence when multiple rules apply:**
+- Folder structure change → This rule (complete update protocol) OR PROMPT_master-sync-update.mdc (includes sync)
+- Individual file move → PROMPT_file-management.mdc
+- Archiving folder → PROMPT_archiving-protocol.mdc
+
+## Boundaries
+
+**What this rule covers:**
+- ✅ Complete file inventory (all files that need updates)
+- ✅ Systematic update protocol (checklist for each file category)
+- ✅ Physical verification (validate actual folder structure)
+- ✅ External CTO Audit (final validation gate)
+
+**What this rule does NOT cover:**
+- ❌ Individual file operations (see PROMPT_file-management.mdc)
+- ❌ Notion sync operations (see PROMPT_notion-sync.mdc)
+- ❌ Folder structure definitions (see AUTO_file-management.mdc)
+
+## Golden Rule: SIMPLE · PREDICTABLE · SYSTEMATIC (Product-Grade)
+
+**Every folder structure change must follow:**
+- **SIMPLE** - Clear checklist, no ambiguity
+- **PREDICTABLE** - Same process every time, same files updated
+- **SYSTEMATIC** - Complete inventory, validation gates
+
+**This rule enforces the golden rule through:**
+- Complete file inventory (all files that need updates documented)
+- Systematic update protocol (checklist for each file category)
+- Validation checkpoints (cannot proceed without updating all files)
+- Zero-tolerance for missed files (complete updates required)
+
+## CRITICAL PRINCIPLE: NEVER ASSUME, ALWAYS VERIFY
+
+**See PROMPT_never-assume-always-verify.mdc for the core principle and general enforcement rules.**
+
+**This rule applies the principle to folder structure changes:**
+
+**Context-Specific Enforcement (Folder Structure Changes):**
+- ❌ **NEVER assume** folder rename was executed - **ALWAYS verify** old folder removed
+- ❌ **NEVER assume** files were moved - **ALWAYS verify** files exist in new location
+- ❌ **NEVER assume** sync completed - **ALWAYS verify** physical folder structure matches logical
+- ✅ **ALWAYS verify** physical folder structure after ANY folder operation
+- ✅ **ALWAYS verify** old folders removed (if rename occurred)
+- ✅ **ALWAYS verify** new folders exist (if rename occurred)
+- ✅ **ALWAYS verify** no duplicate folders exist
+
+**Physical Verification Checklist (MANDATORY after folder structure changes):**
+- [ ] List all folders in workspace (verify actual structure)
+- [ ] Check for duplicate folders (old name + new name both exist = FAILURE)
+- [ ] Check for old folders that should be removed (old folder exists after rename = FAILURE)
+- [ ] Check for missing new folders (new folder doesn't exist after rename = FAILURE)
+- [ ] Verify folder contents (no unique files in old folders)
+
+**BLOCKING:** Cannot consider any folder structure change complete until physical verification passes.
+
+---
+
+## When This Rule Applies
+
+**This rule applies when:**
+- ✅ Standard folder structure changes (e.g., adding `Archive/` folder)
+- ✅ Folder naming conventions change (e.g., `1_Knowledge Base` → `1_Knowledge-Base`)
+- ✅ System folder location changes (e.g., `harperOS/System/` → `System/`)
+- ✅ Archive exclusion patterns change (e.g., adding `**/Archive/**` to `exclude_patterns`)
+- ✅ Any change that affects folder paths, naming, or structure
+
+**This rule does NOT apply when:**
+- ❌ Individual file moves (use `PROMPT_file-management.mdc`)
+- ❌ Content-only changes (no structural impact)
+- ❌ Temporary folder creation (not part of standard structure)
+
+---
+
+## Complete File Inventory
+
+**Total Files Requiring Updates: 50+** (as of 2025-12-20)
+
+**By Category:**
+- **Config Files:** 7 files (CRITICAL - sync will break if not updated)
+- **Python Scripts:** 6 files (CRITICAL - scripts will fail if not updated)
+- **Cursor Rules:** 15 files (CRITICAL - rules will be incorrect if not updated)
+- **Manifest File:** 1 file (CRITICAL - files will re-sync and duplicates created if not updated)
+- **Documentation:** 21+ files (CRITICAL - documentation will be outdated, can cause confusion)
+- **Shell Scripts:** 11 files (MEDIUM - scripts may fail if paths wrong)
+
+**CTO Audit Learnings (2025-12-20):**
+- **Manifest File:** Found 156 paths with old references - requires automated migration script
+- **Documentation:** Found 8 files with old references - must be CRITICAL, not MEDIUM priority
+- **Python Script Comments:** Found 1 comment with old reference - must check comments explicitly
+
+**Reference:** See `System/Infrastructure/Cursor-Notion-Sync/src/Working-Files/INVENTORY_Files-Requiring-Folder-Structure-Updates_2025-12-19.md` for complete inventory with specific file paths and changes required.
+
+---
+
+## MANDATORY UPDATE PROTOCOL (BLOCKING)
+
+**BEFORE implementing any folder structure change, you MUST complete this protocol.**
+
+### Step 1: Review Complete Inventory (MANDATORY - BLOCKING)
+
+**Purpose:** Ensure you know ALL files that need updates.
+
+**Process:**
+1. **Read inventory document:**
+   - `System/Infrastructure/Cursor-Notion-Sync/src/Working-Files/INVENTORY_Files-Requiring-Folder-Structure-Updates_2025-12-19.md` (task-specific inventory, stays in Working-Files)
+2. **Verify inventory is current:**
+   - Check if any new files were added since inventory was created
+   - Update inventory if new files found
+3. **Understand changes required:**
+   - What folder structure change is being made?
+   - Which file categories are affected?
+   - What specific updates are needed in each file?
+
+**Validation Checkpoint:**
+- [ ] Inventory document read and understood
+- [ ] All file categories identified
+- [ ] Specific changes required documented
+
+**BLOCKING:** Cannot proceed to Step 2 until inventory is reviewed.
+
+---
+
+### Step 2: Update Config Files (MANDATORY - BLOCKING)
+
+**Purpose:** Config files control sync behavior. If not updated, sync will break.
+
+**Files to Update (7 files):**
+1. `System/Infrastructure/Cursor-Notion-Sync/config/xbto_notion_config.json`
+2. `System/Infrastructure/Cursor-Notion-Sync/config/harper_notion_config.json`
+3. `System/Infrastructure/Cursor-Notion-Sync/config/notion_config.json`
+4. `System/Infrastructure/Cursor-Notion-Sync/config/notion_config.template.json`
+5. `System/Infrastructure/Cursor-Notion-Sync/config/Archive/notion_config.json` (archived, if exists)
+6. `System/Infrastructure/Cursor-Notion-Sync/config/Archive/notion_config.template.json` (archived, if exists)
+7. `System/Infrastructure/Cursor-Notion-Sync/config/copilot_config.json` (if applicable)
+
+**Common Changes:**
+- Add `"**/Archive/**"` to `exclude_patterns` (if adding Archive folder)
+- Update `sync_scope` paths (if System folder moves)
+- Update `root_folder_pages` mappings (if folder names change)
+- Update `brand_root_pages` (if brand names change)
+
+**Validation Checkpoint:**
+- [ ] All 7 config files updated
+- [ ] `exclude_patterns` includes `"**/Archive/**"` (if Archive folder added)
+- [ ] `sync_scope` paths are correct
+- [ ] JSON syntax is valid (no errors)
+
+**BLOCKING:** Cannot proceed to Step 3 until all config files are updated and validated.
+
+---
+
+### Step 3: Update Python Scripts (MANDATORY - BLOCKING)
+
+**Purpose:** Python scripts will fail if `BASE_PATH` or path references are wrong.
+
+**Files to Update (6 files - core scripts only):**
+1. `System/Infrastructure/Cursor-Notion-Sync/src/cursor_to_notion_sync.py` - **CORE SCRIPT**
+2. `System/Infrastructure/Cursor-Notion-Sync/src/pull_cassidy_imports.py`
+3. `System/Infrastructure/Cursor-Notion-Sync/src/organize_cassidy_imports.py`
+4. `System/Infrastructure/Cursor-Notion-Sync/src/manage_next_actions.py`
+5. `System/Infrastructure/Cursor-Notion-Sync/src/validate_config.py`
+6. `System/Infrastructure/Cursor-Notion-Sync/src/audit_all_workspaces.py` (review)
+
+**Common Changes:**
+- Update `BASE_PATH` calculation (if System folder moves - one less `parent` call)
+- Update hardcoded `harperOS/System/` or `XBTO AI/System/` paths to `System/` (System is at workspace root)
+- Update Archive references: `ARCHIVE` → `Archive`
+- Update Knowledge-Base references: `1_Knowledge Base` → `1_Knowledge-Base`
+
+**Validation Checkpoint:**
+- [ ] All 6 core scripts updated
+- [ ] `BASE_PATH` resolves to workspace root correctly
+- [ ] No hardcoded `harperOS/System/` paths (if System moves)
+- [ ] Archive references use `Archive` (not `ARCHIVE`)
+- [ ] Knowledge-Base references use hyphen (not space)
+- [ ] **Comments checked:** No old path references in comments (e.g., `System/1_Governance/` → `System/`)
+- [ ] Scripts run without errors (test if possible)
+
+**BLOCKING:** Cannot proceed to Step 4 until all Python scripts are updated and validated.
+
+---
+
+### Step 4: Update Cursor Rules (MANDATORY - BLOCKING)
+
+**Purpose:** Cursor rules define folder structure. If not updated, AI will create files in wrong locations.
+
+**Files to Update (15 files):**
+1. `.cursor/rules/AUTO_file-management.mdc` - **CRITICAL: Defines folder structure**
+2. `.cursor/rules/PROMPT_notion-sync.mdc` - **CRITICAL: Defines sync scope**
+3. `.cursor/rules/PROMPT_archiving-protocol.mdc` - **CRITICAL: Defines Archive location**
+4. `.cursor/rules/PROMPT_file-management.mdc`
+5. `.cursor/rules/PROMPT_assistant-development.mdc`
+6. `.cursor/rules/PROMPT_debugging-and-root-cause-analysis.mdc`
+7. `.cursor/rules/PROMPT_assistant-activation-system.mdc`
+8. `.cursor/rules/PROMPT_communication-style.mdc`
+9. `.cursor/rules/AUTO_brand-naming.mdc`
+10. `.cursor/rules/AUTO_knowledge-files.mdc`
+11. `.cursor/rules/MASTER-PROMPT_Activate-Cursor-Rules.mdc`
+12. `.cursor/rules/AUTO_instructions-naming.mdc`
+13. `.cursor/rules/PROMPT_output-optimization.mdc`
+14. `.cursor/rules/PROMPT_rule-codification-detection.mdc`
+15. `.cursor/rules/PROMPT_assistant-validation-audit.mdc`
+
+**Common Changes:**
+- **For harperOS:** Update `3_Strategy/` → `3_Commercial/`, `5_Archive/` → `7_Archive/`
+- **For harperOS:** Add Commercial/Operations/Finance structure across all tiers
+- **For other brands:** Update "5 folders" → "6 folders" (Archive folder is now standard)
+- Update folder names: `0_Downloads` → `0_Inputs`, `2_Assistants-and-Agents` → `2_Assistants-and-Workflows`, `Cassidy Files Imports [move to correct folder]` → `4_Files-to-Import` (or `6_Files-to-Import` for harperOS), `Archive` → `5_Archive` (or `7_Archive` for harperOS)
+- Update System location: `harperOS/System/` → `System/` (if System moves)
+- Update Archive references: `ARCHIVE` → `Archive`
+- Update Knowledge-Base references: `1_Knowledge Base` → `1_Knowledge-Base`
+- Update `exclude_patterns` examples to include `"**/Archive/**"` or `"**/7_Archive/**"` for harperOS
+
+**Validation Checkpoint:**
+- [ ] All 15 Cursor rules updated
+- [ ] Folder structure shows correct number of folders (6 if Archive added)
+- [ ] `Archive/` is documented as standard folder (if added)
+- [ ] System location is correct (if System moves)
+- [ ] Archive references use `Archive` (not `ARCHIVE`)
+- [ ] Knowledge-Base references use hyphen (not space)
+- [ ] **CRITICAL: Verify zero old folder name references** - Use `grep -r "2_Assistants-and-Agents\|0_Downloads\|Cassidy Files Imports \[move" .cursor/rules/*.mdc` to find any remaining old references (excluding migration/historical context)
+- [ ] **CRITICAL: All active path references use new folder names** - Only historical/migration references should mention old names
+
+**BLOCKING:** Cannot proceed to Step 5 until all Cursor rules are updated and validated.
+
+---
+
+### Step 5: Update Documentation (MANDATORY - BLOCKING)
+
+**Purpose:** Documentation should reflect current folder structure. **CRITICAL:** Outdated documentation causes confusion and errors.
+
+**Files to Update (21+ files):**
+- All `.md` files in `System/Playbooks/`
+- All `.md` files in `System/References/`
+- All `.md` files in `System/Templates/`
+- All `.md` files in `System/Infrastructure/Cursor-Notion-Sync/docs/` (if exists)
+- All `.md` files in `System/Infrastructure/Cursor-Notion-Sync/config/` (if exists)
+- All `.md` files in `System/Infrastructure/Google-Workspace-Integration/config/` (if exists)
+- Playbooks that reference folder structure
+
+**Common Changes:**
+- Update System path references: `harperOS/System/` → `System/` (if System moves)
+- Update Archive references: `ARCHIVE` → `Archive`
+- Update Knowledge-Base references: `1_Knowledge Base` → `1_Knowledge-Base`
+- Update folder structure examples
+- Update shell script examples with old paths (e.g., `SYSTEM_DIR="/path/to/System/1_Governance"` → `SYSTEM_DIR="/path/to/System"`)
+
+**How to Update:**
+1. **Use automated script:** Run Python script to find and replace all old path references
+2. **Verify:** Use `grep` to check for remaining old references
+3. **Manual review:** Check high-traffic playbooks manually
+
+**Validation Checkpoint:**
+- [ ] All documentation files updated (use automated script)
+- [ ] System path references are correct (verify with grep)
+- [ ] Archive references use `Archive`
+- [ ] Knowledge-Base references use hyphen
+- [ ] Examples are accurate
+- [ ] Shell script examples updated (if present)
+- [ ] **Zero old references:** `grep -r "harperOS/System\|XBTO AI/System\|System/1_Governance\|System/2_Assets" System/Playbooks System/References System/Templates` returns no results
+
+**BLOCKING:** Cannot proceed to Step 6 until all documentation files are updated and validated.
+
+---
+
+### Step 6: Update Shell Scripts (MEDIUM Priority)
+
+**Purpose:** Shell scripts may fail if paths are wrong.
+
+**Files to Update (11 files):**
+- All `.sh` files in `harperOS/System/Infrastructure/Cursor-Notion-Sync/src/`
+- All `.sh` files in `harperOS/System/Infrastructure/Working-Files/Scripts/`
+- All `.sh` files in `XBTO AI/System/Assets/Tools/`
+
+**Common Changes:**
+- Update `cd` commands: `harperOS/System/...` → `System/...` (if System moves)
+- Update path references in comments
+- Update Archive references: `ARCHIVE` → `Archive`
+- Update Knowledge-Base references: `1_Knowledge Base` → `1_Knowledge-Base`
+
+**Validation Checkpoint:**
+- [ ] Shell scripts updated
+- [ ] `cd` commands use correct paths
+- [ ] Path references in comments are correct
+- [ ] Archive references use `Archive`
+- [ ] Knowledge-Base references use hyphen
+
+**Note:** Shell script updates are MEDIUM priority (can be done after critical files).
+
+---
+
+### Step 7: Update Manifest File (MANDATORY - BLOCKING)
+
+**Purpose:** Manifest tracks file paths. If not updated, files will re-sync and duplicates will be created.
+
+**File to Update:**
+- `System/Infrastructure/Cursor-Notion-Sync/src/sync_manifest.json`
+
+**Common Changes:**
+- Migrate all `harperOS/System/...` paths to `System/...` (if System moves)
+- Migrate all `XBTO AI/System/...` paths to `System/...` (if System moves)
+- Migrate all `System/1_Governance/...` paths to `System/Playbooks/` or `System/References/` (if System consolidates)
+- Migrate all `System/2_Assets/...` paths to `System/Templates/` or `System/Archive/` (if System consolidates)
+- Migrate all `1_Knowledge Base` paths to `1_Knowledge-Base` (if not already done)
+- Migrate all `ARCHIVE` paths to `Archive` (if present)
+- Migrate all `0_Downloads/` paths to `0_Inputs/` (if folder renamed)
+- Migrate all `2_Assistants-and-Agents/` paths to `2_Assistants-and-Workflows/` (if folder renamed)
+
+**How to Update:**
+1. **Use automated migration script:** Create/run Python script to migrate all paths systematically
+2. **Handle nested structure:** Manifest may have `{"files": {...}}` structure - check both top-level and nested keys
+3. **Verify zero old references:** After migration, verify no old paths remain
+4. **Validate JSON syntax:** Ensure manifest is valid JSON after migration
+
+**Migration Script Pattern:**
+```python
+# Load manifest
+with open(manifest_path, 'r') as f:
+    manifest = json.load(f)
+
+# Define migrations (order matters - most specific first)
+migrations = [
+    ('System/1_Governance/Playbooks/', 'System/Playbooks/'),
+    ('System/1_Governance/References/', 'System/References/'),
+    ('harperOS/System/Infrastructure/', 'System/Infrastructure/'),
+    ('XBTO AI/System/', 'System/'),
+    # ... more patterns
+]
+
+# Migrate paths (handle nested "files" structure)
+if "files" in manifest:
+    new_files = {}
+    for old_path, file_data in manifest["files"].items():
+        new_path = old_path
+        for old_pattern, new_pattern in migrations:
+            if old_pattern in new_path:
+                new_path = new_path.replace(old_pattern, new_pattern, 1)
+                break
+        new_files[new_path] = file_data
+    manifest["files"] = new_files
+```
+
+**Validation Checkpoint:**
+- [ ] Manifest file updated using automated script
+- [ ] All System paths migrated (if System moves)
+- [ ] All Knowledge-Base paths use hyphen
+- [ ] All Archive paths use `Archive`
+- [ ] All folder renames reflected (0_Inputs, 2_Assistants-and-Workflows, etc.)
+- [ ] **Zero old references:** Verify with grep - no old path patterns found
+- [ ] Manifest validates correctly (JSON syntax)
+- [ ] Total paths count verified (should match or exceed original)
+- [ ] **PHYSICAL VERIFICATION:** Verify physical folder structure matches manifest paths (old folders removed, new folders exist, no duplicates)
+
+**BLOCKING:** Cannot proceed to Step 8 until manifest is updated, verified, validated, AND physical structure verified.
+
+---
+
+### Step 8: Physical Folder Structure Validation (MANDATORY - BLOCKING)
+
+**Purpose:** Verify physical folder structure matches logical structure (config, manifest, code).
+
+**CRITICAL:** This step validates the ACTUAL folder structure on disk, not just config/manifest/code.
+
+**Process:**
+
+1. **List all folders in workspace:**
+   ```bash
+   find "[Brand]/" -type d -maxdepth 1 | grep -E "2_Assistants|0_Inputs|1_Knowledge|3_Strategy|4_Cassidy|5_Archive"
+   ```
+
+2. **Check for duplicate folders:**
+   - Old name + new name both exist → **FAILURE**
+   - Example: `2_Assistants-and-Agents` AND `2_Assistants-and-Workflows` both exist → **FAILURE**
+
+3. **Check for old folders that should be removed:**
+   - Old folder name exists after rename → **FAILURE**
+   - Example: `2_Assistants-and-Agents` exists after rename to `2_Assistants-and-Workflows` → **FAILURE**
+
+4. **Check for missing new folders:**
+   - New folder name doesn't exist after rename → **FAILURE**
+   - Example: `2_Assistants-and-Workflows` doesn't exist after rename → **FAILURE**
+
+5. **Verify folder contents:**
+   - If old folder has files → Check if they're duplicates or unique
+   - If unique files in old folder → Must move to new folder before removing old
+
+**Validation Checkpoint:**
+- [ ] No duplicate folders (old name + new name)
+- [ ] Old folders removed (if rename occurred)
+- [ ] New folders exist (if rename occurred)
+- [ ] Folder contents verified (no unique files in old folders)
+
+**BLOCKING:** Cannot proceed to Step 9 until physical folder structure validation passes.
+
+**If validation fails:**
+1. **STOP immediately** - Physical structure doesn't match logical structure
+2. **Identify issue** - Duplicate folders, old folders not removed, new folders missing
+3. **Fix physical structure** - Remove duplicates, remove old folders, create new folders
+4. **Re-validate** - Run validation again until it passes
+
+---
+
+### Step 9: Post-Update Validation (MANDATORY - BLOCKING)
+
+**Purpose:** Verify all changes are correct and system works.
+
+**Validation Checklist:**
+- [ ] All config files have correct `exclude_patterns` (if Archive added)
+- [ ] All config files have correct `sync_scope` paths
+- [ ] All Python scripts have correct `BASE_PATH` (if System moves)
+- [ ] All Cursor rules reference correct folder structure
+- [ ] Manifest file paths are correct (zero old references)
+- [ ] Documentation files updated (zero old references)
+- [ ] **PHYSICAL VERIFICATION:** Verify physical folder structure (no duplicate folders, old folders removed, new folders exist)
+- [ ] Run Notion sync dry-run (verify no errors)
+- [ ] Test Python scripts (verify they work)
+- [ ] Verify no duplicate folders in Notion
+- [ ] Verify Archive folders are excluded from sync (if Archive added)
+
+**Validation Checkpoint:**
+- [ ] All validation checks passed
+- [ ] **PHYSICAL VERIFICATION PASSED** (critical - no duplicates, structure correct)
+- [ ] System works correctly after changes
+- [ ] No errors in sync or scripts
+
+**BLOCKING:** Cannot proceed to Step 10 until all validation checks pass, INCLUDING physical verification.
+
+---
+
+### Step 10: External CTO Audit (MANDATORY - BLOCKING)
+
+**Purpose:** External validation to ensure ZERO errors/issues/fixes remain. This is the final gate before considering changes complete.
+
+**Why This Step Exists:**
+- Despite systematic protocol, CTO audit (2025-12-20) found 3 categories of missed issues:
+  1. Manifest file: 156 paths with old references (not caught in Step 7)
+  2. Documentation: 8 files with old references (Step 5 was MEDIUM priority, not done thoroughly)
+  3. Python script comments: 1 comment with old reference (not explicitly checked in Step 3)
+- External audit provides independent validation and catches systematic blind spots
+
+**Process:**
+1. **Create CTO Audit Document:**
+   - Location: `System/Infrastructure/Working-Files/AUDIT_CTO-Folder-Structure-Validation_YYYY-MM-DD.md`
+   - Template: Use `Playbook_Standard-Folder-Structure_2025-12-19.md` § "CTO Audit Protocol" as reference
+
+2. **Run Systematic Audit:**
+   - **Static Analysis (Existing):**
+     - **Config Files (7 files):** Check for old references using grep
+     - **Python Scripts (6 files):** Check BASE_PATH, hardcoded paths, AND comments
+     - **Cursor Rules (15 files):** Check for old path references
+     - **Manifest File (1 file):** Verify zero old references (use grep on manifest JSON)
+     - **Documentation Files (21+ files):** Verify zero old references (use grep on all .md files)
+     - **Sync Scope:** Verify all required folders present
+     - **BASE_PATH Calculations:** Verify correct level count
+     - **PHYSICAL FOLDER STRUCTURE (CRITICAL):** Verify actual folders on disk match logical structure
+   - **Dynamic Behavior Testing (NEW - CRITICAL):**
+     - **Normalization Function Testing:** Test `normalize_title_for_matching()` and `_normalize_path_for_manifest()` with folder rename examples (word-level renames like "Agents" → "Workflows")
+     - **Pull Operation Testing:** Verify pull operation (line 860: `file_path.parent.mkdir()`) does not recreate old folders
+     - **Notion Structure Verification:** Query Notion API to check if old folders exist (should not exist)
+     - **Integration Testing:** Simulate full sync cycle (push + pull) with old folders in Notion scenario
+
+3. **Document Findings:**
+   - List all issues found (if any)
+   - Categorize by severity (CRITICAL, HIGH, MEDIUM)
+   - Document fixes applied
+
+4. **Fix All Issues:**
+   - If issues found, fix immediately
+   - Re-run audit to verify zero issues
+   - Update audit document with "After Fixes" status
+
+**Validation Criteria:**
+- ✅ **Config Files:** Zero old references (`grep -E "harperOS/System|XBTO AI/System|System/1_Governance|System/2_Assets|0_Downloads|2_Assistants-and-Agents" config/*.json` returns no results)
+- ✅ **Python Scripts:** Zero old references in code AND comments
+- ✅ **Cursor Rules:** Zero old references
+- ✅ **Manifest File:** Zero old path references (verify with grep on JSON)
+- ✅ **Documentation:** Zero old references (`grep -r "harperOS/System|XBTO AI/System|System/1_Governance|System/2_Assets" System/Playbooks System/References System/Templates` returns no results)
+- ✅ **Sync Scope:** All required folders present
+- ✅ **BASE_PATH:** Correct level count (5 for System at root)
+- ✅ **PHYSICAL FOLDER STRUCTURE:** No duplicate folders, old folders removed, new folders exist (CRITICAL - verify actual folders on disk)
+- ✅ **Normalization Functions (NEW):** Test `normalize_title_for_matching()` and `_normalize_path_for_manifest()` with folder rename examples - verify they handle word-level renames (e.g., "Agents" → "Workflows") via explicit mapping, not just character-level variations
+- ✅ **Pull Operation (NEW):** Verify pull operation does not recreate old folders - test with old folder paths in manifest
+- ✅ **Notion Structure (NEW):** Query Notion API to verify no old folders exist (should not exist after folder rename)
+- ✅ **Integration Testing (NEW):** Simulate full sync cycle (push + pull) with old folders in Notion scenario - verify sync handles folder renames correctly
+
+**Validation Checkpoint:**
+- [ ] CTO audit document created
+- [ ] All categories audited
+- [ ] Zero issues found OR all issues fixed
+- [ ] Audit document shows "ALL VALIDATIONS PASSED"
+- [ ] Audit document saved to Working-Files
+
+**BLOCKING:** Cannot consider changes complete until CTO audit passes with ZERO errors/issues/fixes.
+
+**If CTO Audit Finds Issues:**
+1. **STOP immediately** - Protocol failed
+2. **Fix all issues** - Apply fixes systematically
+3. **Re-run audit** - Verify zero issues remain (both static and dynamic)
+4. **Update protocol** - Document what was missed and why
+5. **Learn and improve** - Update this rule with new learnings
+6. **Root cause analysis** - If dynamic behavior issue missed, analyze why and strengthen testing
+
+**Key Learning from 2025-12-20:**
+- **Static analysis alone is insufficient** - Must also test dynamic behavior
+- **Normalization functions need explicit testing** - Edge cases (word-level renames) require explicit mapping, not just character-level normalization
+- **Pull operation behavior must be verified** - Line 860 creates folders from manifest paths, must ensure old folders not recreated
+- **Notion structure must be verified** - Old folders in Notion can cause pull operations to recreate old folders in Cursor
+
+---
+
+## Quick Reference: File Categories
+
+### CRITICAL (Must Update First)
+1. **Config Files (7)** - Sync will break if not updated
+2. **Python Scripts (6)** - Scripts will fail if not updated
+3. **Cursor Rules (15)** - AI will create files in wrong locations if not updated
+4. **Manifest File (1)** - Files will re-sync and duplicates created if not updated
+5. **Documentation (21+)** - Documentation will be outdated, causes confusion (upgraded from MEDIUM)
+6. **External CTO Audit (1)** - Final validation gate, catches systematic blind spots
+
+### MEDIUM (Can Update After Critical)
+7. **Shell Scripts (11)** - Scripts may fail if paths wrong
+
+---
+
+## Common Changes Reference
+
+### Adding Archive Folder
+**Files to Update:**
+- All 7 config files: Add `"**/Archive/**"` to `exclude_patterns`
+- All 15 Cursor rules: Update "5 folders" → "6 folders", add `Archive/` as folder #6
+- Documentation: Update folder structure examples
+
+### Moving System Folder
+**Files to Update:**
+- All 6 Python scripts: Update `BASE_PATH` calculation (one less `parent` call)
+- All 7 config files: Update `sync_scope` paths
+- All 15 Cursor rules: Update System location references
+- All 21 documentation files: Update System path references
+- All 11 shell scripts: Update `cd` commands
+- Manifest file: Migrate all System paths
+
+### Renaming Knowledge-Base Folder
+**Files to Update:**
+- All 7 config files: Update `sync_scope` and `root_folder_pages`
+- All 6 Python scripts: Update Knowledge-Base references
+- All 15 Cursor rules: Update Knowledge-Base references
+- Manifest file: Migrate all Knowledge-Base paths
+
+---
+
+## Integration with Other Rules
+
+**This rule complements:**
+- `PROMPT_file-management.mdc` - Individual file management
+- `PROMPT_archiving-protocol.mdc` - Archive folder usage
+- `AUTO_file-management.mdc` - Folder structure definitions
+
+**Key Distinction:**
+- **Individual file moves:** Use `PROMPT_file-management.mdc`
+- **Folder structure changes:** Use this rule (complete update protocol)
+
+---
+
+## Enforcement
+
+**MANDATORY ENFORCEMENT PROTOCOL:**
+
+1. **Before making ANY folder structure change:**
+   - Complete Steps 1-8 (BLOCKING)
+   - Update all files in inventory
+   - Validate all changes
+
+2. **If any file is missed:**
+   - **STOP immediately** - Update protocol failed
+   - Identify which files were missed
+   - Update missed files
+   - Re-validate all changes
+
+3. **Post-change validation:**
+   - Always verify system works after changes
+   - If validation fails, fix immediately
+
+**Violation Protocol:**
+- If you make folder structure changes without updating all files → **VIOLATION**
+- If you skip any step → **VIOLATION** - cannot proceed
+- If validation fails → **VIOLATION** - must fix before completing
+
+---
+
+## Key Principles
+
+1. **Complete Updates Required** - All files in inventory must be updated
+2. **Systematic Process** - Follow checklist, don't skip steps
+3. **Validation Gates** - Cannot proceed without passing validation
+4. **Zero Tolerance** - Missing files = failed protocol
+5. **Reference Inventory** - Always check inventory document for current file list
+
+---
+
+## Quick Reference: Update Checklist
+
+**Before making folder structure changes:**
+
+1. [ ] Review complete inventory document
+2. [ ] Update all 7 config files
+3. [ ] Update all 6 Python scripts (including comments)
+4. [ ] Update all 15 Cursor rules
+5. [ ] Update manifest file (use automated migration script)
+6. [ ] Update documentation (21+ files - CRITICAL, use automated script)
+7. [ ] Update shell scripts (11 files - medium priority)
+8. [ ] Run post-update validation
+9. [ ] **Run External CTO Audit (MANDATORY)**
+10. [ ] Fix any issues found in CTO audit
+11. [ ] Verify system works correctly
+
+**If ANY step fails:** STOP, fix issue, re-validate before proceeding.
+
+**CRITICAL:** Step 9 (External CTO Audit) is MANDATORY and BLOCKING. Changes are NOT complete until CTO audit passes with ZERO errors/issues/fixes.
+
+---
+
+**This protocol ensures ZERO files are missed when folder structure changes, preventing sync failures, script errors, and AI confusion.**
+
+**Last Updated:** 2025-12-20
+**Status:** ✅ Active and Mandatory
+
+**CTO Audit Learnings Integrated (2025-12-20):**
+- **Manifest Migration:** Now requires automated script and zero-old-reference verification
+- **Documentation Priority:** Upgraded from MEDIUM to CRITICAL (found 8 files with old references)
+- **Python Script Comments:** Now explicitly checked (found 1 comment with old reference)
+- **External CTO Audit:** Added as Step 9 (MANDATORY - BLOCKING) to catch systematic blind spots

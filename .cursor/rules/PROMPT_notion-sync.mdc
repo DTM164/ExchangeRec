@@ -1,0 +1,434 @@
+---
+description: Rules for syncing Cursor workspace to Notion XBTO AI page
+globs:
+  - "**/*.md"
+  - "System/Infrastructure/Cursor-Notion-Sync/**"
+alwaysApply: true
+---
+
+# [PROMPT] Notion Sync Operations
+
+**Enforcement Type:** [PROMPT] - Requires AI compliance (workflow and sync rules cannot be automatically enforced by Cursor)
+
+**What this means:**
+- ❌ Cursor cannot automatically enforce sync workflow or commands
+- ✅ AI must follow these rules when syncing to Notion
+- ⚠️ User may need to prompt: "Follow notion-sync rules" if AI doesn't follow them
+
+## When to Use This Rule
+
+**This rule applies when:**
+- ✅ Syncing files to Notion (push operation)
+- ✅ Pulling files from Notion (pull operation)
+- ✅ Checking sync status
+- ✅ Detecting Notion changes
+
+**This rule does NOT apply when:**
+- ❌ Folder structure changes (see PROMPT_master-sync-update.mdc)
+- ❌ Updating sync configuration (see PROMPT_master-sync-update.mdc)
+- ❌ File creation workflow (see PROMPT_file-management.mdc)
+
+**Related Rules:**
+- **PROMPT_master-sync-update.mdc** - For updating all sync files when folder structure changes
+- **PROMPT_folder-structure-changes.mdc** - For folder structure changes
+- **PROMPT_never-assume-always-verify.mdc** - For physical verification (referenced in this rule)
+
+**Precedence when multiple rules apply:**
+- Folder structure change → PROMPT_master-sync-update.mdc (complete protocol, includes sync)
+- Sync operation → This rule (sync workflow)
+- File creation → PROMPT_file-management.mdc (pre-flight checklist)
+
+## Boundaries
+
+**What this rule covers:**
+- ✅ Notion sync operations (push, pull, check, status)
+- ✅ Sync scope configuration (what gets synced)
+- ✅ Background sync wrapper (prevent timeouts)
+- ✅ Physical verification after sync
+
+**What this rule does NOT cover:**
+- ❌ Updating sync configuration files (see PROMPT_master-sync-update.mdc)
+- ❌ Folder structure changes (see PROMPT_master-sync-update.mdc)
+- ❌ File creation workflow (see PROMPT_file-management.mdc)
+
+# Notion Sync Operations
+
+## CRITICAL PRINCIPLE: NEVER ASSUME, ALWAYS VERIFY
+
+**See PROMPT_never-assume-always-verify.mdc for the core principle and general enforcement rules.**
+
+**This rule applies the principle to Notion sync operations:**
+
+**Context-Specific Enforcement (Sync Operations):**
+- ❌ **NEVER assume** sync completed successfully - **ALWAYS verify** files exist in Notion
+- ❌ **NEVER assume** background sync finished - **ALWAYS check** log files and status
+- ❌ **NEVER assume** all files synced - **ALWAYS verify** file count matches
+- ❌ **NEVER assume** folder structure matches - **ALWAYS verify** Notion structure matches Cursor
+- ✅ **ALWAYS verify** sync completion by checking Notion (not just script output)
+- ✅ **ALWAYS verify** file count matches (Cursor files = Notion pages)
+- ✅ **ALWAYS verify** folder structure matches (Cursor folders = Notion pages)
+- ✅ **ALWAYS check** log files for errors (even if script reports success)
+
+**Physical Verification Checklist (MANDATORY after sync):**
+- [ ] Check sync log file for errors (even if script reports success)
+- [ ] Verify file count matches (use `--status` to compare)
+- [ ] Spot-check files in Notion (verify they actually exist)
+- [ ] Verify folder structure matches (Cursor folders = Notion pages)
+- [ ] Check for duplicate folders in Notion (may indicate sync issues)
+
+**BLOCKING:** Cannot consider sync complete until physical verification passes.
+
+---
+
+## CRITICAL: Sync Scope Invariant (MANDATORY)
+
+**NEVER modify `sync_scope` in `notion_config.json` to remove or change the required root folders.**
+
+**The root folders MUST ALWAYS be in `sync_scope`:**
+1. `XBTO AI/1_Knowledge-Base/` (CRITICAL: hyphen, NOT space)
+2. `XBTO AI/2_Assistants-and-Workflows/`
+3. `XBTO AI/3_Strategy/`
+4. `harperOS/1_Knowledge-Base/` (CRITICAL: hyphen, harperOS with OS)
+5. `harperOS/2_Assistants-and-Workflows/`
+6. `harperOS/3_Commercial/` (CRITICAL: Commercial, NOT Strategy)
+7. System subfolders: `System/Infrastructure/`, `System/Playbooks/`, `System/References/`, `System/Templates/`, `System/Archive/`
+
+**Why this matters:**
+- These folders mirror the four sections in Notion (Knowledge Base, Assistants, Strategy, System)
+- Removing any root folder breaks the complete mirror and makes the system unpredictable
+- System subfolders all map to the same Notion System page, but should be kept in sync_scope for completeness
+- Targeted syncs for specific subfolders should NOT modify the permanent config
+- **CRITICAL:** Folder names MUST use canonical format: `1_Knowledge-Base` (hyphen), `harperOS` (with OS)
+
+**If you need to sync a specific subfolder:**
+- Use the sync script's filtering capabilities (if available)
+- OR temporarily modify scope, sync, then IMMEDIATELY restore all required folders
+- OR document the temporary change and restore it in the same operation
+
+**Violation protocol:**
+- If you accidentally modify `sync_scope` to remove a root folder, restore all required folders immediately
+- Never remove root folders (`1_Knowledge-Base/`, `2_Assistants-and-Workflows/`, `3_Strategy/`)
+- Never remove all System subfolders (at minimum, keep System subfolders that contain active content)
+- **CRITICAL:** Always use canonical names: `1_Knowledge-Base` (hyphen), `2_Assistants-and-Workflows` (not `2_Assistants-and-Agents`), `harperOS` (with OS)
+- This is a system-level invariant that cannot be violated
+
+---
+
+## When User Requests Notion Sync
+
+### Sync (Cursor → Notion)
+
+**User says:** "sync to Notion", "push to Notion", "update Notion", "sync latest files"
+
+**Note:** This is a one-way sync (push) from Cursor to Notion. Default behavior.
+
+**CRITICAL: Use Background Wrapper**
+
+**Why:** Sync operations take 30+ minutes. Cursor's `run_terminal_cmd` times out after 30-60 seconds, causing "failed" reports even though sync completes successfully. The background wrapper prevents timeout issues.
+
+**Action:** Run the background sync wrapper
+
+**Command:**
+```bash
+cd "/Users/mcxbto/Documents/XBTO Copilots/[workspace]/System/Infrastructure/Cursor-Notion-Sync/src"
+./sync_background.sh [config_path] [workspace]
+```
+
+**Examples:**
+- harperOS: `./sync_background.sh ../config/harper_notion_config.json harperOS`
+- XBTO: `./sync_background.sh ../config/xbto_notion_config.json xbto`
+
+**Before running:**
+1. Check if user wants dry-run first (preview changes)
+2. If yes: Use direct Python call with `--dry-run` (fast, no timeout)
+3. If no: Use background wrapper for full sync
+
+**After running:**
+- Background wrapper returns immediately (no timeout)
+- Monitor progress: `tail -f sync_background.log`
+- Check status: `python3 cursor_to_notion_sync.py --config [config] --status`
+- Report when sync completes (check log file)
+
+**Direct Python (for dry-run or status only):**
+```bash
+cd "/Users/mcxbto/Documents/XBTO Copilots/[workspace]/System/Infrastructure/Cursor-Notion-Sync/src"
+python3 cursor_to_notion_sync.py --config [config] --dry-run
+```
+
+**Note:** Direct Python calls are fine for `--status`, `--check`, `--dry-run` (fast operations). Use background wrapper for full syncs.
+
+### Pull (Notion → Cursor)
+
+**User says:** "pull from Notion", "sync from Notion", "get Notion changes"
+
+**Action:** Run pull command to bring Notion edits back to Cursor
+
+**Command:**
+```bash
+cd "/Users/mcxbto/Documents/XBTO Copilots/System/Infrastructure/Cursor-Notion-Sync/src"
+python3 cursor_to_notion_sync.py --pull
+```
+
+**What it does:**
+- Checks manifest for all synced files
+- Compares Notion `last_edited_time` with manifest
+- Pulls newer Notion content back to Cursor files
+- Creates `.local_backup` if conflict detected
+
+**Note:** Only works for files already in manifest (must have been synced before)
+
+### Check (Detect Notion Changes)
+
+**User says:** "check Notion changes", "see if Notion has updates", "check for Notion edits"
+
+**Action:** Run lightweight check (detection only, no pulling)
+
+**Command:**
+```bash
+cd "/Users/mcxbto/Documents/XBTO Copilots/System/Infrastructure/Cursor-Notion-Sync/src"
+python3 cursor_to_notion_sync.py --check
+```
+
+### Status (Comprehensive Sync Status)
+
+**User says:** "sync status", "check sync status", "map differences", "sync check", "what's out of sync"
+
+**Action:** Show comprehensive sync status across all root folders (both directions)
+
+**Command:**
+```bash
+cd "/Users/mcxbto/Documents/XBTO Copilots/System/Infrastructure/Cursor-Notion-Sync/src"
+python3 cursor_to_notion_sync.py --status
+```
+
+**What it shows:**
+- Files in Cursor but not synced (need sync)
+- Files synced but changed locally (need update)
+- Files with Notion changes (need pull)
+- Files with conflicts (both changed)
+- Files up to date
+- Organized by folder (Knowledge Base, Assistants, Strategy, System)
+
+**Use when:**
+- Want to see overall sync health
+- Need to identify what needs syncing
+- Want to see differences across all folders
+
+**What it does:**
+- Fetches only metadata (fast)
+- Compares Notion timestamps with manifest
+- Reports files with Notion changes
+- Detects conflicts (both changed)
+- Does NOT pull changes (detection only)
+
+**Use when:**
+- Want to see if Notion has changes without pulling
+- Checking before manual pull
+- Automated nightly checks
+
+## Change Detection
+
+**The sync uses a manifest file** (`sync_manifest.json`) to:
+- Track file hashes (detect changes)
+- Store Notion page IDs (prevent duplicates)
+- Only sync changed files (efficient)
+
+**Result:** No duplicates, only changed files synced, idempotent operations.
+
+## Sync Scope
+
+**PERMANENT CONFIGURATION (DO NOT MODIFY):**
+
+The `sync_scope` in `notion_config.json` MUST ALWAYS contain these root folders:
+
+- `XBTO AI/1_Knowledge-Base/` → Knowledge Base section
+- `XBTO AI/2_Assistants-and-Workflows/` → Assistants section
+- `XBTO AI/3_Strategy/` → Strategy section
+- `harperOS/1_Knowledge-Base/` → Knowledge Base section (CRITICAL: hyphen, harperOS with OS)
+- `harperOS/2_Assistants-and-Workflows/` → Assistants section
+- `harperOS/3_Commercial/` → Strategy section (CRITICAL: Commercial, NOT Strategy)
+- System subfolders → System section:
+  - `System/Playbooks/`
+  - `System/Standards/`
+  - `System/References/`
+  - `System/Strategy/`
+  - `System/Templates/`
+  - `System/Assets/`
+  - `System/Playbooks/Working-Files/`
+  - `System/Standards/Working-Files/`
+  - `System/Templates/Working-Files/`
+  - `System/Infrastructure/Working-Files/`
+  - `System/Strategy/Working-Files/`
+
+**Note:** System folder structure simplified - `System/` maps directly to Notion System page (no `1_Governance/` subfolder).
+
+**What's excluded (via `exclude_patterns`):**
+- `**/Z_Archive/**` (archived files)
+- `**/4_Logs/**` (log files)
+- `**/.DS_Store` (system files)
+- `**/node_modules/**` (dependencies)
+- `**/__pycache__/**` (Python cache)
+
+**Sync logic:**
+- Syncs ALL files with syncable extensions (`.md`, `.pdf`, `.docx`, `.csv`, `.xlsx`, `.zip`) in `sync_scope`
+- Only excludes files matching `exclude_patterns`
+- No `include_patterns` needed - simpler and less error-prone (syncs everything except what's explicitly excluded)
+
+**Root folder mapping (`root_folder_pages`):**
+- `"1_Knowledge-Base"` → Knowledge Base Notion page (CRITICAL: hyphen, NOT space)
+- `"2_Assistants-and-Workflows"` → Assistants Notion page (renamed from `2_Assistants-and-Agents`)
+- `"3_Strategy"` → Strategy Notion page (for XBTO AI and other brands)
+- `"3_Commercial"` → Strategy Notion page (for harperOS - CRITICAL: Commercial, NOT Strategy)
+- `"System"` → System Notion page (maps directly, no subfolder prefix)
+
+**CRITICAL NAMING RULES:**
+- ✅ **ALWAYS use `1_Knowledge-Base`** (hyphen) - NEVER `1_Knowledge Base` (space)
+- ✅ **ALWAYS use `harperOS`** (with OS) - NEVER `harper` (without OS)
+- ✅ Config files MUST use canonical names: `"1_Knowledge-Base"` and `"harperOS"`
+- ✅ Sync script uses normalized matching as fallback (handles variations), but prefers canonical names
+
+**Rule:** All root folders must remain in `sync_scope` at all times. This ensures the complete Notion mirror stays predictable and functional.
+
+## File Type Handling
+
+**Markdown files (`.md`):**
+- Synced as full pages with content
+- Nested under folder structure
+- `Z_Inputs/` files get `[Input]` prefix
+
+**Binary files (`.pdf`, `.docx`, `.csv`, `.xlsx`, `.zip`):**
+- Synced as inline text placeholders
+- Format: `filename.ext` (gray text, not clickable)
+- No empty pages created
+
+## Structure
+
+**Mode:** Nested pages (not database)
+
+**Root:** XBTO AI page (`2b99a0d5-9e49-8195-a187-ed9265412bd0`)
+
+**Sections:**
+- Knowledge Base: `2b99a0d5-9e49-80c0-a311-c6a305f37586`
+- Assistants: `2b99a0d5-9e49-809d-8f61-d34c77a168f1`
+- Strategy: `2b99a0d5-9e49-807b-8345-e608236c1392`
+- System: `2b99a0d5-9e49-8046-80ee-f3f2f2b30f59`
+
+**Result:** Notion structure mirrors Cursor folder structure exactly
+
+## Common Issues
+
+**Files not syncing:**
+- Check if in sync scope
+- Check if excluded by `exclude_patterns`
+- Check file extension is syncable (`.md`, `.pdf`, `.docx`, `.csv`, `.xlsx`, `.zip`)
+
+**Wrong location:**
+- Verify `root_folder_pages` mapping in config
+- Check page IDs match Notion pages
+
+**Placeholder format:**
+- Should be gray text `filename`
+- If code block: Delete and re-sync
+
+## Background Wrapper Pattern
+
+**Problem:** Cursor's `run_terminal_cmd` has a timeout (30-60 seconds). Long-running syncs (30+ minutes) cause Cursor to report "failed" even though the process completes successfully in the background.
+
+**Solution:** Use `sync_background.sh` wrapper for full syncs.
+
+**How it works:**
+1. Runs sync in background with `nohup`
+2. Returns immediately (no Cursor timeout)
+3. Logs to `sync_background.log`
+4. Tracks PID in `.sync_background.pid`
+
+**Monitor progress:**
+```bash
+tail -f sync_background.log
+python3 cursor_to_notion_sync.py --config [config] --status
+```
+
+**Stop sync:**
+```bash
+kill $(cat .sync_background.pid)
+```
+
+**When to use:**
+- ✅ Full syncs (30+ minutes) → Use background wrapper
+- ✅ Status checks (fast) → Direct Python call
+- ✅ Dry-run (fast) → Direct Python call
+- ✅ Pull operations (fast) → Direct Python call
+
+## Critical Architectural Fixes (2025-12-19)
+
+### Normalized Matching for Folder Names
+
+**Problem:** Folder name variations (spaces vs hyphens) caused duplicate folder creation in Notion.
+
+**Solution:** Sync script uses normalized matching:
+- **Primary:** Exact match (fast path)
+- **Fallback:** Normalized matching (handles `1_Knowledge Base` vs `1_Knowledge-Base`, `harper` vs `harperOS`)
+- **Canonical:** Always prefers hyphen (`1_Knowledge-Base`) and `harperOS` (with OS)
+
+**Implementation:**
+- `find_config_key_by_normalized_match()` function handles variations
+- Used in: `get_root_parent_page()`, `get_nested_parent_page()`, `prebuild_folder_hierarchy()`, validation logic
+- Prevents duplicates even if folder names don't match exactly
+
+### Defensive Path Normalization in Manifest
+
+**Problem:** Manifest path keys used exact matching. If folder renamed (e.g., `1_Knowledge-Base` → `1_Knowledge Base`), manifest lookup failed, causing re-syncs and duplicates.
+
+**Solution:** `ManifestManager._normalize_path_for_manifest()` applies defensive normalization:
+- Replaces `"1_Knowledge Base"` → `"1_Knowledge-Base"` in manifest keys
+- Handles path variations automatically
+- Prevents future duplicates from naming variations
+
+**Migration:** `migrate_manifest_paths.py` script migrates existing manifest entries to canonical paths.
+
+### harperOS Naming (Complete Fix)
+
+**Problem:** Multiple naming variations (`harper`, `Harper`, `harperOS`) caused confusion and duplicates.
+
+**Solution:** harperOS IS THE NAME - ALWAYS:
+- Workspace identifier: `"workspace": "harperOS"` (NOT "harper")
+- Brand name in Notion: `"harperOS"` in brand_root_pages (NOT "harper")
+- Email domain: `mc@harperOS.ai` (NOT `mc@harper.so`)
+- Account aliases: `'harperOS'` (NOT `'harper'`)
+- Folder name: `harperOS/` (NOT `harper/`)
+
+**All references updated:** Configs, code, scripts, documentation, manifest.
+
+## Documentation
+
+**Playbook:** `System/Playbooks/Playbook_Notion-Sync-Operations.md`
+
+**Script location:** `System/Infrastructure/Cursor-Notion-Sync/src/cursor_to_notion_sync.py`
+
+**Background wrapper:** `System/Infrastructure/Cursor-Notion-Sync/src/sync_background.sh`
+
+**Config location:** `System/Infrastructure/Cursor-Notion-Sync/config/notion_config.json`
+
+**Migration scripts:**
+- `migrate_manifest_paths.py` - Migrates manifest paths (e.g., `1_Knowledge Base` → `1_Knowledge-Base`)
+- `migrate_manifest_harper_paths.py` - Migrates manifest paths (e.g., `harper/` → `harperOS/`)
+
+**Never commit:** `notion_config.json` (contains API token)
+
+## Automated Daily Operations
+
+### Nightly Check (2 AM)
+
+**Script:** `check_notion_changes_nightly.sh` (runs `--check` automatically)
+
+**Purpose:** Detect Notion changes we don't know about (edge case prevention)
+
+### Daily Sync (3 AM)
+
+**Script:** `sync_notion_daily.sh` (runs full sync automatically)
+
+**Purpose:** Keep Notion in sync incrementally, prevent large batch timeouts
+
+**Setup:** Add both to crontab (see playbook for details)
+
+**Benefits:** Automatic daily syncs prevent large batch updates that timeout

@@ -1,0 +1,478 @@
+---
+description: "Systematic methodology for deep root cause analysis and debugging"
+globs:
+alwaysApply: true
+---
+
+# [PROMPT] Debugging and Root Cause Analysis
+
+**Enforcement Type:** [PROMPT] - Requires AI compliance (methodology and analysis rules cannot be automatically enforced by Cursor)
+
+**What this means:**
+- ❌ Cursor cannot automatically enforce analysis methodology
+- ✅ AI must follow these rules when debugging or analyzing issues
+- ⚠️ User may need to prompt: "Follow debugging rules" if AI doesn't follow them
+
+## When to Use This Rule
+
+**This rule applies when:**
+- ✅ Debugging technical issues
+- ✅ Performing root cause analysis
+- ✅ Investigating system failures
+- ✅ Analyzing architectural problems
+- ✅ Documenting analysis before fixing
+
+**This rule does NOT apply when:**
+- ❌ Creating files (see PROMPT_file-management.mdc)
+- ❌ Validating assistants (see PROMPT_assistant-validation-audit.mdc)
+- ❌ Syncing to Notion (see PROMPT_notion-sync.mdc)
+
+**Related Rules:**
+- **PROMPT_file-management.mdc** - For creating analysis documents (pre-flight checklist)
+- **PROMPT_never-assume-always-verify.mdc** - For physical verification (referenced in this rule)
+- **PROMPT_communication-style.mdc** - For language/tone in analysis documents
+
+**Precedence when multiple rules apply:**
+- Creating analysis document → PROMPT_file-management.mdc (pre-flight) + This rule (methodology) + PROMPT_communication-style.mdc (tone)
+- Debugging issue → This rule (methodology)
+
+## Boundaries
+
+**What this rule covers:**
+- ✅ Root cause analysis methodology ("Root Cause of Root Causes")
+- ✅ Architectural vs. implementation distinction
+- ✅ Investigation process (stop and think before acting)
+- ✅ Documentation requirements (analysis documents before fixes)
+
+**What this rule does NOT cover:**
+- ❌ File creation workflow (see PROMPT_file-management.mdc)
+- ❌ Assistant validation (see PROMPT_assistant-validation-audit.mdc)
+- ❌ Notion sync operations (see PROMPT_notion-sync.mdc)
+
+# Debugging and Root Cause Analysis
+
+## Golden Rule: SIMPLE · PREDICTABLE · SYSTEMATIC (Product-Grade)
+
+**Every debugging and root cause analysis must follow:**
+- **SIMPLE** - Focus on what matters, eliminate noise
+- **PREDICTABLE** - Systematic investigation process, same approach every time
+- **SYSTEMATIC** - Document before fixing, understand before acting
+
+**This rule enforces the golden rule through:**
+- "Root Cause of Root Causes" methodology (find why root causes exist)
+- Architectural vs. implementation distinction (design decisions vs. bugs)
+- What we control vs. what we don't (focus on our setup/decisions)
+- Mandatory investigation process (stop and think before acting)
+- Documentation requirements (analysis documents before fixes)
+
+## CRITICAL PRINCIPLE: NEVER ASSUME, ALWAYS VERIFY
+
+**MANDATORY RULE:** NEVER ASSUME ANY OPERATION OR DIAGNOSIS IS CORRECT. ALWAYS VERIFY PHYSICALLY.
+
+**Why This Matters:**
+- **ASSUMPTIONS ARE MASSIVELY DANGEROUS AND ANTI-SYSTEMATIC**
+- Logical verification (code looks correct) ≠ Physical verification (system actually works)
+- **Gap:** Code/config may look correct while system actually fails
+- **Result:** Wrong diagnosis leads to wrong fix, wastes time, creates more problems
+
+**Enforcement:**
+- ❌ **NEVER assume** code is correct - **ALWAYS verify** it actually works
+- ❌ **NEVER assume** config is correct - **ALWAYS verify** system behaves as expected
+- ❌ **NEVER assume** fix worked - **ALWAYS verify** issue is actually resolved
+- ❌ **NEVER assume** diagnosis is correct - **ALWAYS verify** root cause actually causes the issue
+- ✅ **ALWAYS verify** fixes actually resolve the issue (test, don't assume)
+- ✅ **ALWAYS verify** root cause actually causes the problem (reproduce, don't assume)
+- ✅ **ALWAYS verify** system works after fix (test, don't assume)
+
+**Physical Verification Checklist (MANDATORY after diagnosis/fix):**
+- [ ] Verify root cause actually causes the issue (reproduce problem)
+- [ ] Verify fix actually resolves the issue (test after fix)
+- [ ] Verify system works correctly (test end-to-end)
+- [ ] Verify no new issues introduced (test related functionality)
+
+**Admitting Uncertainty & Screenshot-Based Guidance (CRITICAL):**
+- ❌ **NEVER guess or assume** when uncertain about specific interfaces, error messages, or system behavior
+- ❌ **NEVER provide instructions** for steps you cannot see or verify
+- ❌ **NEVER provide guidance from general knowledge** when a screenshot is provided
+- ✅ **ALWAYS say "I don't know"** when uncertain about specific UI elements, error messages, or processes
+- ✅ **ALWAYS provide guidance EXCLUSIVELY from what you can see in screenshots**
+- ✅ **ALWAYS describe** what you see in screenshots (error messages, UI elements) before diagnosing
+
+**Reference:** See `PROMPT_communication-style.mdc` § "Admitting Uncertainty" and "Screenshot-Based Guidance" for complete details.
+
+---
+
+## Core Principle: Root Cause of Root Causes
+
+**When investigating failures, don't just find the root cause. Find WHY the root cause exists.**
+
+**The Question to Ask:**
+- Not just: "What is causing this failure?"
+- But also: "Why does this cause exist? What in our setup/design made this possible?"
+
+**Why This Matters:**
+- Fixing symptoms = temporary solution
+- Fixing root causes = better, but may recur if design is flawed
+- Fixing "root cause of root causes" = permanent solution at architectural level
+
+**Example:**
+- ❌ **Symptom:** Sync hangs after 1 hour
+- ❌ **Root Cause:** API call timeout not working
+- ✅ **Root Cause of Root Cause:** Architectural decision to process ALL files sequentially, making 2,700+ API calls when only 10 files changed. The timeout is a symptom of the architectural flaw.
+
+---
+
+## Investigation Process (MANDATORY)
+
+**When encountering ANY failure or unexpected behavior, follow this process:**
+
+### Step 1: Stop and Think (BEFORE Taking Action)
+
+**DO NOT:**
+- ❌ Immediately try fixes
+- ❌ Make assumptions
+- ❌ Apply band-aid solutions
+
+**DO:**
+- ✅ Stop and analyze
+- ✅ Think of ALL possible root causes
+- ✅ Distinguish architectural vs. implementation issues
+- ✅ Identify what we control vs. what we don't
+
+**Ask Yourself:**
+1. "What are ALL possible root causes?"
+2. "Which are architectural (design decisions) vs. implementation (bugs)?"
+3. "What in our setup/design could be causing this?"
+4. "What do we control vs. what we don't?"
+
+### Step 2: Identify All Possible Root Causes
+
+**Think systematically across categories:**
+
+1. **Architectural Issues (Design Decisions)**
+   - What design decisions could cause this?
+   - Why do these decisions exist?
+   - What should we have instead?
+
+2. **Implementation Issues (Bugs)**
+   - What code/logic errors could cause this?
+   - Why do these bugs exist?
+   - How to fix them?
+
+3. **Configuration Issues (Setup)**
+   - What configuration could be wrong?
+   - Why is it configured this way?
+   - What should it be?
+
+4. **External Factors (Out of Our Control)**
+   - What external factors could cause this?
+   - Can we work around them?
+   - Should we design for them?
+
+**Document ALL possibilities, not just the obvious ones.**
+
+### Step 3: Distinguish Architectural vs. Implementation
+
+**Architectural Issues:**
+- **Definition:** Design decisions that make failures likely or inevitable
+- **Characteristics:**
+  - Affects multiple components
+  - Causes cascading failures
+  - Probability of failure is high (by design)
+  - Fix requires changing design, not just code
+- **Examples:**
+  - Processing all files instead of filtering first
+  - Sequential processing instead of parallel/batch
+  - No operation-level timeouts
+  - Lock acquired too early
+
+**Implementation Issues:**
+- **Definition:** Bugs in code/logic that cause failures
+- **Characteristics:**
+  - Affects specific functionality
+  - Causes isolated failures
+  - Probability of failure is low (unintended)
+  - Fix requires changing code, not design
+- **Examples:**
+  - Missing error handling
+  - Incorrect API call
+  - Logic error in condition
+  - Missing null check
+
+**Why This Distinction Matters:**
+- Architectural issues = Fix at design level (permanent solution)
+- Implementation issues = Fix at code level (addresses symptom)
+
+### Step 4: Identify What We Control vs. What We Don't
+
+**What We DON'T Control (External Factors):**
+- API response times
+- Network connectivity
+- Firewall/proxy behavior
+- Third-party service availability
+- Rate limits (may be configurable, but not always)
+
+**What We DO Control (Our Setup):**
+- ✅ **Architectural decisions** - How we design the system
+- ✅ **Implementation choices** - How we write the code
+- ✅ **Configuration** - How we set things up
+- ✅ **Error handling** - How we handle failures
+- ✅ **Timeout mechanisms** - How we prevent hangs
+- ✅ **Processing strategy** - Sequential vs. parallel vs. batch
+- ✅ **Filtering logic** - What we process vs. skip
+
+**Key Insight:** 
+- If failures trace back to architectural decisions WE made, they're fixable
+- If failures trace back to external factors, we need to design around them
+- Focus investigation on what we control
+
+### Step 5: Document Before Fixing
+
+**Create analysis document FIRST:**
+
+**Required Sections:**
+1. **Executive Summary** - What's the problem, what are the root causes
+2. **All Possible Root Causes** - Systematic list across categories
+3. **Architectural vs. Implementation** - Distinction for each
+4. **What We Control vs. What We Don't** - Focus areas
+5. **The Cascade Effect** - How issues interact
+6. **Recommendations** - What to fix and why
+7. **Expected Impact** - What changes will achieve
+
+**Naming Convention:**
+- `ANALYSIS_[Topic]_[Issue-Description]_YYYY-MM-DD.md`
+- Example: `ANALYSIS_Sync-Performance-Deep-Root-Cause_2025-12-11.md`
+
+**Location:**
+- Working-Files folder for the relevant system/component
+- Example: `System/Infrastructure/Cursor-Notion-Sync/src/Working-Files/`
+
+**Why Document First:**
+- Forces systematic thinking
+- Creates permanent record
+- Enables validation before implementation
+- Allows review and refinement
+
+---
+
+## Architectural Analysis Framework
+
+**When investigating architectural issues, answer these questions:**
+
+### Question 1: What Design Decision Causes This?
+
+**Identify:**
+- What architectural decision makes this failure likely?
+- Why was this decision made?
+- What was the intended benefit?
+
+**Example:**
+- Decision: Process all files sequentially
+- Why: Simplicity, easier to debug
+- Problem: Makes 2,700+ API calls when only 10 files changed
+
+### Question 2: Why Does This Decision Cause Failures?
+
+**Analyze:**
+- How does this decision create failure conditions?
+- What's the probability of failure?
+- What's the impact when it fails?
+
+**Example:**
+- Sequential processing → 2,700+ API calls
+- Each call can hang → High probability of hang
+- If one hangs → Entire sync hangs indefinitely
+
+### Question 3: What Should We Have Instead?
+
+**Design:**
+- What's the better architectural approach?
+- Why is it better?
+- What's the trade-off?
+
+**Example:**
+- Instead: Pre-filter changed files, then sync only those
+- Why: Reduces API calls by 95%
+- Trade-off: Slightly more complex, but much more reliable
+
+### Question 4: What's the Impact of the Fix?
+
+**Quantify:**
+- How much will this reduce failures?
+- How much will this improve performance?
+- What's the cost of implementation?
+
+**Example:**
+- Before: 97.3% failure rate (300 files × 2,700 API calls)
+- After: 6.8% failure rate (10 files × 70 API calls)
+- Impact: 99% reduction in failure rate
+
+---
+
+## Implementation Analysis Framework
+
+**When investigating implementation issues, answer these questions:**
+
+### Question 1: What's the Bug?
+
+**Identify:**
+- What code/logic error causes this?
+- Where is it in the codebase?
+- What's the incorrect behavior?
+
+### Question 2: Why Does This Bug Exist?
+
+**Analyze:**
+- How did this bug get introduced?
+- Why wasn't it caught?
+- What's missing (error handling, validation, etc.)?
+
+### Question 3: How to Fix It?
+
+**Design:**
+- What's the correct implementation?
+- What error handling is needed?
+- What validation is needed?
+
+### Question 4: How to Prevent Recurrence?
+
+**Prevent:**
+- What checks can prevent this?
+- What tests can catch this?
+- What patterns should we follow?
+
+---
+
+## Documentation Requirements
+
+### When to Create Analysis Document
+
+**Create analysis document when:**
+- ✅ Failure is recurring or systemic
+- ✅ Failure affects multiple components
+- ✅ Root cause is not immediately obvious
+- ✅ Fix requires architectural changes
+- ✅ User explicitly requests deep analysis
+
+**Don't create analysis document when:**
+- ❌ Simple, obvious bug (fix directly)
+- ❌ One-time issue (fix and move on)
+- ❌ User wants quick fix, not analysis
+
+### Required Document Structure
+
+**Frontmatter:**
+```yaml
+---
+Type: ANALYSIS
+Purpose: [Brief description of what's being analyzed]
+Date: YYYY-MM-DD
+Status: [Critical/High/Medium/Low]
+---
+```
+
+**Required Sections:**
+1. **Executive Summary** - Problem, root causes, recommendations (1-2 paragraphs)
+2. **All Possible Root Causes** - Systematic list with evidence
+3. **Architectural vs. Implementation** - Distinction for each
+4. **What We Control vs. What We Don't** - Focus areas
+5. **The Cascade Effect** - How issues interact (if multiple)
+6. **Recommendations** - What to fix, why, how, impact
+7. **Implementation Plan** - Phased approach (if complex)
+
+**Length:**
+- Target: 5-10 pages
+- Maximum: 15 pages
+- If longer, split into multiple documents
+
+---
+
+## Integration with Other Rules
+
+**This rule applies to:**
+- All technical debugging
+- All root cause analysis
+- All architectural decisions
+- All system design work
+
+**This rule complements:**
+- `file-management.mdc` - File-related issues
+- `assistant-development.mdc` - Assistant creation issues
+- `notion-sync.mdc` - Notion sync issues
+- `communication-style.mdc` - Communication issues
+
+**When to reference this rule:**
+- In analysis documents: "Following methodology from `debugging-and-root-cause-analysis.mdc`"
+- In domain-specific rules: "For deep root cause analysis, see `debugging-and-root-cause-analysis.mdc`"
+
+---
+
+## Examples
+
+### Example 1: Notion Sync Failures
+
+**Symptom:** Sync hangs after 1 hour
+
+**Root Causes Identified:**
+1. No pre-filtering (processes all files)
+2. Recursive folder creation (makes 2,700+ API calls)
+3. Sequential processing (no parallelization)
+4. No operation-level timeouts
+5. Lock acquired too early
+
+**Architectural vs. Implementation:**
+- All 5 are architectural (design decisions)
+
+**What We Control:**
+- All 5 are in our control (our setup/design)
+
+**Fix:**
+- Pre-filter changed files
+- Pre-build folder hierarchy
+- Add operation-level timeouts
+- Add lock heartbeat
+- Add batch processing
+
+**Impact:**
+- 95% reduction in API calls
+- 99% reduction in failure rate
+- 90% reduction in sync time
+
+### Example 2: File Placement Violations
+
+**Symptom:** Files created in wrong location
+
+**Root Causes Identified:**
+1. Pre-flight checklist skipped
+2. Checklist not enforced technically
+3. No visible announcement requirement
+
+**Architectural vs. Implementation:**
+- Architectural: Checklist design (advisory, not enforced)
+- Implementation: Missing enforcement mechanism
+
+**What We Control:**
+- Both (our rule design and enforcement)
+
+**Fix:**
+- Require visible announcement before file creation
+- Make checklist blocking (cannot proceed without it)
+- Add self-check before write() tool call
+
+**Impact:**
+- 100% compliance with file placement rules
+
+---
+
+## Key Principles
+
+1. **Stop and think before acting** - Don't rush to fixes
+2. **Find root cause of root causes** - Understand why issues exist
+3. **Distinguish architectural vs. implementation** - Fix at the right level
+4. **Focus on what we control** - Don't blame external factors
+5. **Document before fixing** - Analysis enables better solutions
+6. **Quantify impact** - Measure before/after to validate fixes
+
+---
+
+**This methodology ensures we fix problems at the right level, not just treat symptoms.**

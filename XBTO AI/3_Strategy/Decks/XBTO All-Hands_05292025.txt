@@ -1,0 +1,370 @@
+June 2,  2025
+XBTO All-Hands
+CONFIDENTIAL. For internal use only
+1
+
+Ⓒ 2024 Private and Confidential
+Welcome to new joiners & key highlights
+Phil (10)
+Business & operations update
+Javi / Mimo (20)
+Deepdive: AI Adoption 
+Mimo / MC (15)
+Q&A
+All (15)
+2
+Agenda
+
+1. Key highlights —Phil
+3
+
+First welcome!
+New joiners since last all-hands
+Ⓒ 2025 Private and Confidential
+4
+Rami Delassan
+
+Senior Compliance Officer [Shared]
+
+🇫🇷 
+Starting May ‘25
+Chiara Schneider
+
+Business Development Intern [AM]
+🇦🇪
+Started May ‘25
+
+Dan Peterson
+
+Head of Financial Ops [Shared]
+🇺🇸
+Started May ‘25
+
+
+Joined the Operations teams
+Alexis Okonta 
+
+Risk Officer [Shared]
+
+Based in🇬🇧
+Started Mar ‘25
+
+Joined the Business teams
+Steve Stoyka
+
+Execution Trader [Platform]
+🇧🇲
+Started Feb ‘25
+
+
+First welcome!
+New joiners since last all-hands
+Ⓒ 2025 Private and Confidential
+5
+Joined the Technology team
+Laurent Rivognac
+
+Information Security Officer [Shared]
+🇫🇷 
+Started Mar ‘25
+
+
+Francois Hersent
+
+DevOps Consultant [Shared]
+🇫🇷 
+Started May ‘25
+
+Pierre Merzeau
+
+Head of Market Data & MOBO [AM & CM]
+🇫🇷 
+Started Mar ‘25
+
+Amine Benabdeljalil
+
+Senior Back-End Engineer
+🇦🇪
+Started April ‘25
+
+
+Vincent Genty
+
+Eng. Algorithmic Trading [CM]
+🇫🇷 
+Started Mar ‘25
+
+Sarah Yassine
+
+IT Manager [Shared]
+Based in
+🇫🇷 
+Started Feb ‘25
+
+
+On the market
+Market environment: Q1 saw a mini-winter and choppy price action across digital assets; today we’re in a strong rally, with Bitcoin at fresh all-time highs.
+Red-hot sector: Major deals like HiddenRoad, Deribit, WonderFi, Tungsten, and ongoing talks around Circle underscore a red-hot consolidation wave. Traditional finance is eyeing strategic entry and this is good for us. 
+On XBTO
+Team evolution: We’ve streamlined roles, added key hires ensuring lean, high-performing core team to drive our next phase. We’re moving in the right direction.
+Asset Management momentum: Building institutional AUM is a long-term game, but strengthening pipeline gives us confidence we have a winning strategy and advantage. 
+FSRA license: Being granted FSRA is a big win for us, boosting our growth potential in the MENA region. Congratulations to all involved!   
+Ⓒ 2025 Private and Confidential
+6
+Key highlights
+Where we are
+This journey takes dedication. Thank you all for your hard work, resilience, and commitment.
+
+2. Business & Operations  update —Javi / Mimo
+7
+
+Ⓒ 2025 Private and Confidential
+8
+Business
+Scale
+Asset Management: This is our #1 priority. We have genuine competitive advantages and strong institutional traction, so we’re focusing most of our energy on growing AUM toward $200M through our funds and structured products. 
+EMM: This is a highly profitable engine. With RUST fully deployed, we will deepen our Coinbase partnership first (then Binance) to drive significant revenue.
+Calibrate
+We remain committed to DMM, Tokenization, Oracles and Platform, but these lines support AM and EMM with these two receiving the lion’s share of our resources and attention.
+DMM: We will only pursue Tier 1 projects on primary exchanges to ensure more profitable deals.
+Oracles: Improved standing and visibility with Pyth and we’ve streamlined our operations for new Oracle opportunities.
+Tokenization: Currently working on developing tokenization business. Looking to expand Tokenization capabilities. 
+Platform: With our new FSRA license, we’re fully regulated for custody, trading in 2 key jurisdictions. We continue to work on finding the right mix of features, value and cost to nail product–market fit.
+Business priorities —Javi
+Ok now I want to create an overarching slide that provides a big picture of where we are against our strategy:
+These are some of the points in my head. Polish them keeping them
+Point on winning in Asset Management. True USPs and traction. Should be our number #1 priority and where we put most energy behind.
+Point on clear path in EMM. Highly profiltable business we can win at, especially with the validation of RUST tech stack
+We are committed to the other business lines but AM and EMM are the priority.
+DMM needs a refocus on profitability over volume. Even if it means capturing fewer deals
+We can celebrate milestone to now be fully licensed by ADGM. That's big for AM and for the platform.
+A ton of work has gone in making the platform more efficient. We need to continue that push. Achieve optimal product <> market fit. 
+Red hot M&A
+We have an asset
+Potential exit for the platform. We can see that in the space
+There is a lot of interest from players to buy regulated platform
+
+Clear direction and startegy
+
+Ⓒ 2025 Private and Confidential
+9
+Asset Management
+Accomplishments
+Resilient returns: Trend sits in the top decile for risk-adjusted performance, and our Diamond Hands strategies have held near break-even through the sharpest market swings.
+AUM momentum: We grew to $71.5 M with full retention, adding $15 M of net new inflows in Q1.
+Institutional traction: Deep-dive conversations with Mubadala, ADIC, FAB, Grayscale, UAE and others are building a powerful pipeline.
+Challenges
+Tech modernization timing: Our move to a Rust-based trading engine is critical for new strategies but won’t fully land until early Q3.
+AUM gap to goal: To hit $200 M by year-end, we still need to convert ~$129 M from our active pipeline.
+Scaling institutional readiness: We must lock in DDQ processes and hire dedicated support to maintain our high-touch standard as deal sizes grow.
+What’s next
+Roll out new strategies: (e.g., Spot vs. Perp, Perp/Futures vs. Futures, on-chain signals) by the end of Q2.
+Complete Rust migration in early Q3 to enable faster execution and automated universe updates.
+Accelerate pipeline conversions: focus on closing marquee mandates to bridge our AUM gaps
+Fortify operations: Finalize institutional documentation and onboard support headcount to deliver seamless due diligence at scale.
+AM: Continue push to capture institutional clients
+Red hot M&A
+We have an asset
+Potential exit for the platform. We can see that in the space
+There is a lot of interest from players to buy regulated platform
+
+Clear direction and startegy
+
+Ⓒ 2025 Private and Confidential
+10
+Capital Markets
+Accomplishments
+RUST stack live & delivering: Deployed RUST 1.0 with 20 µs latency (500× improvement), now powering live trades on Binance Spot and Coinbase with positive P&L.
+XTS latency improvements: Slashed XTS latency from 90 ms to 7 ms, enabling a smooth relaunch of Coinbase BTC & DOGE pairs.
+Strategic exchange partnerships: Secured $100 M/week on Binance Spot and $25 M/week on Coinbase, earning recognition for our responsiveness.
+Challenges
+Full testing and deployment of EMM will take time. Initial results from the new tech stack are encouraging, but we remain in the early stages.
+New exchanges: Integrate new exchanges, a critical dependency for EMM rollout.
+Infrastructure cost: manage cost, especially as we deploy instances in new regions
+What’s next
+Fully execute and scale our Coinbase partnership: Leverage the RUST stack to deepen liquidity provision, expand product coverage (spot, derivatives) and drive incremental volume and revenue on Coinbase.
+Complete RUST migration: Fully roll out EMM on RUST by July
+Execute exchange roadmap: Begin on Coinbase Derivatives, cover five core venues by June, integrate Binance Perp and one additional Asian exchange by July.
+EMM: Scale Coinbase via full RUST deployment
+Hit revenue milestones: Reach $150 K MRR from stipends by June and $150 K MRR from volume by July, backed by $2–3 B in traded volume.
+
+
+Ⓒ 2025 Private and Confidential
+11
+Capital Markets
+Accomplishments
+High‐profile mandates & launches: Secured Algorand ($1.6 B FDV) and Axelar ($365 M FDV) at final contract stages.
+Focused deal-flow access: Onboarded to Forgd and CoinWatch, giving us direct visibility into RFPs and market-making opportunities.
+Advanced pricing & strategy: Shifted to industry-standard “order book depth” KPIs and expanded offerings to include OTC liquidity, validator support, and oracle services.
+Challenges
+Pricing complexity: DMM’s core challenge has been nailing Day 1 profitability—structuring quotes for ICOs/TGEs with no historical risk or volatility data. We need to build buffer even if token prices drop.
+Protocol size: Identifying and onboarding protocols with sufficient liquidity remains the primary constraint—most prospects fall below our $300 K–$500 K/day volume target.
+Technology limitations: Despite XTS improvements, we still lack a consolidated book for seamless options hedging and market-making.
+
+What’s next
+Selective pipeline focus: Prioritize Tier 1 deals i.e. deals we can price to profit on day one, even if it means narrowing our total pipeline.
+Fully Token launches: Target the launch of 2–3 new tokens within our $75 M–$300 M FDV GAMA profile to build volume and credibility.
+Technology transition: Stay the course on tech improvements to resolve latency and book- consolidation issues
+DMM: Focus on profitability at deal level
+
+12
+Platform
+Accomplishments
+FSRA license granted: XBTO received full 3A Financial Services Permission from ADGM’s FSRA, enabling us to offer custody, trading, investment advisory and deal-arrangement services directly under a top-tier regulatory framework
+BMA Travel Rule live: Launched Notabene-powered Travel Rule in March, ensuring compliance with key ADGM requirements and completing full tech segregation for UAE clients.
+Operations overhaul: Revamped settlement and financial-ops workflows
+Anchor client win: Onboarded Coinbase Multi-Strategy Fund Ltd with $10 M in custody.
+Challenges
+Finding the right product–cost balance: As a fully regulated platform in with now two regulators, we enjoy strong institutional trust—but we need to zero in on the optimal mix of features, value and cost to achieve true product–market fit.
+Operational efficiency: We must sharpen our processes and resource allocation to deliver core enhancements quickly and without unnecessary complexity.
+Settlement & compliance friction: Talos-powered processes and manual Travel Rule steps add cost and complexity; we need to automate and simplify these flows.
+What’s next
+Launch fund features: Roll out market-standard P&L reporting and a unified navigation for our four core products by end-May.
+Modernize settlement: Integrate platform directly with Crypto.com and Cumberland—targeting Talos replacement by mid-Q3.
+Localize institutional UX: Tailor onboarding, reporting and navigation for FSRA-regulated UAE clients to boost adoption and satisfaction.
+Platform: Capitalize on FSRA license and center on optimal fit
+
+Ⓒ 2025 Private and Confidential
+13
+Operations 
+Business health and enablers —Mimo
+Regulatory expansion
+Next focus: With our FSRA license secured, we’re now focusing on  onboarding U.S. fund clients and expanding into the U.K. institutional market.
+BMA & Governance: In parallel, we’re enhancing our risk, compliance, and governance frameworks to meet BMA requirements and global regulatory standards.
+Financial discipline & efficiency
+We continue to run the business lean, evaluating every expense across departments against the value it delivers. This is central to executing our plan.
+Operational efficiency: We’ve put significant effort in driving efficiency across all aspects of operations —from revamping settlement and financial ops workflow to streamlining collaboration tools.
+People & culture
+Joiners & Leavers: We continue to focus on upgrading skills and subject matter expertise across the organization.
+How we collaborate: How we work together matters as much as what we achieve. Collaboration, clear communication and supportive management are essential to win. It truly takes a village.  
+Ok now I want to create an overarching slide that provides a big picture of where we are against Joiners & Leavers: We’ve added 10 strong hires YTD. We have also had several departures which have been focused on underperformers. Getting the right skills in the right seats is critical to delivering our plan.our strategy:
+These are some of the points in my head. Polish them keeping them
+Point on winning in Asset Management. True USPs and traction. Should be our number #1 priority and where we put most energy behind.
+Point on clear path in EMM. Highly profiltable business we can win at, especially with the validation of RUST tech stack
+We are committed to the other business lines but AM and EMM are the priority.
+DMM needs a refocus on profitability over volume. Even if it means capturing fewer deals
+We can celebrate milestone to now be fully licensed by ADGM. That's big for AM and for the platform.
+A ton of work has gone in making the platform more efficient. We need to continue that push. Achieve optimal product <> market fit. 
+Red hot M&A
+We have an asset
+Potential exit for the platform. We can see that in the space
+There is a lot of interest from players to buy regulated platform
+
+Clear direction and startegy
+
+Top execution
+Alpha: Deliver systematic risk-adjusted returns across funds
+Best products & technology: From good foundations to great delivery
+Focused on performance: Execute for results —quality and speed
+Ⓒ 2025 Private and Confidential
+14
+Operations
+3 pillars for delivering in 2025 - a reminder 
+Continue to embed proportionate risk management and compliance in every aspect of our operations
+Client experience & satisfaction
+Experience: Seamless onboarding,  trading, settlement, reporting 
+Service: Client-first communication, responsiveness and service
+Brand: Consistent brand experience, optimal UI and distinctive identity
+Culture of excellence
+Win together as one team: Strong collaboration, communication, and personal accountability
+Empowered to deliver: Own your work, aligned on clear goals.
+Top talent: Add critical roles / functions to support teams. Right talent in the right roles
+
+3. Deepdive: AI adoption
+15
+
+Ⓒ 2025 Private and Confidential
+16
+AI Adoption
+Approach to integrate AI into the company
+Why Now
+Fast adoption: Market adoption of AI is insanely fast. If we don’t move quickly, we risk losing out. If we lean in, we can win. Time arbitrage is critical.
+Function leverage: We have clear opportunities to use AI in engineering, research, client services, operations (settlement), compliance (monitoring) business development, marketing.
+Efficiency need: We need to do more with fewer resources and move faster. AI can help us achieve that.
+Security risk: AI adoption is happening no matter what. Using it without clear guidelines or support adds risk.
+Current state
+Engineering & Quant Research adoption now enabled with Github-Copilot and Cursor deployed last month. Mindset should now shift from “AI corrects my work” to “I correct what AI outputs.”
+Content usage: Mktg & BD teams are using AI daily for content creation, and testing new formats —written, voice, video.
+General usage: Many team members are using AI tools for daily tasks without centralized guidance.
+High level approach
+Balanced adoption: Embrace AI quickly but securely—launch high-impact pilots with built-in safeguards.
+Training & education: Enable power users to train teams within existing workflows, supplemented by outside experts where needed.
+Coordinated due-diligence: Address security and compliance holistically rather than piecemeal at each tool or request.
+AI team: Assemble a cross-functional team across all departments to effectively drive this effort. 
+Take live anonymous survey
+A more complete survey will follow
+Ansar: Notebook LLM on our files. Air-gappedNotes:Diana Sung
+5:35 PM
+Phil you are muted..
+Daniel Delgado
+5:35 PM
+Is there an AI to automatically mute/unmute?
+You
+5:41 PM
+Phil you're connection is delayed
+Loic Bravetti
+5:41 PM
+your sound is not working Phil
+Bill Mayott
+5:41 PM
+we can hear you phil but i think you cant hear us
+You
+5:42 PM
+https://2lw8lo924k5.typeform.com/to/UAn839kw
+Douglas Comin
+5:54 PM
+gemini + gmeet = auto translation in the calls and everyone will speak french fluently :)
+Javier Rodriguez
+5:54 PM
+love it !
+Daniel Delgado
+5:57 PM
+can gemini be used for notetaking calls?
+Diana Sung
+5:59 PM
+Yes please ^^
+Jey Nandakumar
+6:00 PM
+Fireflies.ai can take meeting notes. I can see integrations of this tool in all video conf apps
+Daniela Di Noi
+6:02 PM
+training / library on prompts would be great
+
+
+4. Q&A
+17
+
+Thank you
+
+For reference 
+—Talking points by business line
+19
+
+For reference 
+—Talking points by business line
+20
+
+Ⓒ 2025 Private and Confidential
+21
+AI Adoption
+Broad AI phases & maturity level
+Phase 1: prompt (now)
+What: Use AI by asking direct questions or giving simple commands.
+Why: Focus on immediate gains in writing, coding hints, data lookups.
+Goal: Embed AI into daily routines for quick wins.
+
+Phase 2: analyze & listen (by end of year)
+What: AI ingests internal data (reports, dashboards, chat logs) and surfaces insights—recommendations, summaries, trend alerts.
+Why: Shift from one‐off prompts to contextual analysis—identify patterns, flag risks, suggest next steps.
+Goal: Build agentic prototypes that “listen” and advise teams in real time.
+
+Phase 3: act (next year)
+What: AI autonomously executes tasks (e.g., deploy code snippets, generate reports, trigger workflows) using integrated systems.
+Why: Move beyond advice—enable AI to perform repeatable actions safely under human oversight.
+Goal: Launch proof of concept for fully agentic AI agents that handle end‐to‐end processes (with guardrails).
+AI phases & maturity
+Usage categories individual productivity (help me work faster), team productivity (help teams coordinate & deliver), core domain output (boost engineering, research, etc.)
+Phase 1: prompt. AI supports via direct prompts and requests—focus on personal and core domain gains; timing: now
+Phase 2: Analyze & listen. AI analyzes data and suggests solutions in context—deeper, agentic integrations; timing: by end of year
+Phase 3: Act. AI acts autonomously using integrated tools—build proof of concept next year; planning begins this year
+

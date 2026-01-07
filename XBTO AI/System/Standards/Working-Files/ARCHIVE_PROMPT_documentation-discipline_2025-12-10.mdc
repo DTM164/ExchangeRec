@@ -1,0 +1,167 @@
+---
+description: Prevents documentation bloat by enforcing strict file creation rules
+globs:
+alwaysApply: true
+---
+
+# [PROMPT] Documentation Discipline (PREVENTS BLOAT)
+
+**Enforcement Type:** [PROMPT] - Requires AI compliance (content decisions and workflow rules cannot be automatically enforced by Cursor)
+
+**What this means:**
+- ❌ Cursor cannot automatically check if documentation should be created
+- ✅ AI must follow these rules when deciding to create documents
+- ⚠️ User may need to prompt: "Follow documentation-discipline rules" if AI doesn't follow them
+
+# Documentation Discipline (PREVENTS BLOAT)
+
+## Golden Rule: SIMPLE · PREDICTABLE · SYSTEMATIC (Product-Grade)
+
+**Every documentation decision must follow:**
+- **SIMPLE** - One document per task, no redundancy
+- **PREDICTABLE** - Same structure every time, clear decision rules
+- **SYSTEMATIC** - Mandatory checklists, self-validating process
+
+**This rule enforces the golden rule through:**
+- Pre-flight checklist (validate before creating)
+- Mandatory length limits (force clarity)
+- Single source of truth (eliminate duplication)
+- Systematic cleanup triggers (prevent bloat)
+
+## Pre-Flight Checklist (MANDATORY)
+Before creating ANY new document, validate:
+
+0. **Did the user explicitly request a document?** → If YES: proceed to checks below. If NO: assess if document would be appropriate, then ASK before creating.
+1. **Can this be a section in existing doc?** → If YES: add section, don't create file
+2. **Is this already documented elsewhere?** → If YES: link to it, don't duplicate
+3. **Will this be read more than once?** → If NO: don't create, provide answer in response
+4. **Is this outcome or process?** → Process = ephemeral, don't document (provide in response)
+5. **Am I serving multiple audiences?** → If YES: use sections in ONE file
+6. **Is this a Playbook or Standard?** → If YES: create as working file first, suggest promotion
+
+**If you fail any check, STOP. Do not create new file.**
+
+## Document Creation Decision Logic
+
+**When to ASK about creating a document:**
+- Analysis or recommendations that will be referenced later
+- Setup/configuration instructions that others will need
+- Decisions or recommendations that need to be tracked
+- Complex information that benefits from structured format
+
+**When to provide answer directly (NO document):**
+- Quick answers to questions
+- Simple recommendations or suggestions
+- One-time clarifications
+- Comparisons or evaluations that are conversational
+
+**Process:**
+1. **Assess:** Would a document be more useful than an in-response answer?
+2. **If YES:** Ask user: "This seems like it would benefit from a document. Should I create [Document Type] for [Purpose]?"
+3. **If NO:** Provide answer directly in response
+4. **Wait for approval:** Only create document after user confirms
+
+**Balance Rule:** Create documents when they add value (reference, tracking, sharing), not for every request. When in doubt, ask.
+
+## Playbook and Standard Creation Rules (CRITICAL)
+
+**MANDATORY: Cannot create Playbooks or Standards by default**
+
+**Rules:**
+- ❌ **NEVER create files with `Playbook_` or `System_` prefix directly in Tier 1/2 folders**
+- ✅ **MUST create as working file first** in `System/[Subfolder]/Working-Files/` (e.g., `System/Playbooks/Working-Files/DRAFT_Playbook_*.md`)
+- ✅ **CAN suggest adding to existing playbook/standard** - propose specific additions to user
+- ✅ **CAN suggest creating new playbook/standard** - propose creation, but user must explicitly approve
+- ✅ **User approval required** - Only create `Playbook_*` or `System_*` files after user explicitly approves
+
+**Workflow:**
+1. Create working file in `System/[Subfolder]/Working-Files/` (e.g., `System/Playbooks/Working-Files/DRAFT_Playbook_New-Topic.md`)
+2. Suggest to user: "This content should become a Playbook/Standard. Should I create `Playbook_New-Topic.md` in `System/1_Governance/Playbooks/`?"
+3. Wait for explicit user approval before creating in Tier 1/2
+4. Only after approval: Create the Playbook/Standard in permanent location
+
+**Exception:** Updating existing Playbooks/Standards (edit in place is allowed)
+
+## Maximum Documents Per Task
+**Default:** ONE comprehensive document per major task
+
+**Structure:**
+- § Executive Summary (1 page - TL;DR)
+- § Core Content (5-8 pages)
+- § Deployment Guide (1 page)
+- § Appendix (reference only)
+
+**Exception:** Separate team brief ONLY for non-technical stakeholders. Max 2 files total.
+
+## Mandatory Length Limits
+| Document Type | Max Words | Max Pages |
+|--------------|-----------|-----------|
+| Executive Summary | 500 | 1 |
+| Team Brief | 1,000 | 2 |
+| Analysis/Implementation | 5,000 | 10 |
+| Technical Spec | 2,500 | 5 |
+
+**Enforcement:** Validate word count before saving. If over limit, cut ruthlessly.
+
+## Working-Files/ Retention
+
+**What belongs:**
+- ✅ Raw data files (CSV, Excel)
+- ✅ Version backups (archived instructions with `_vN` suffix)
+- ✅ ONE active scratchpad (if ongoing task)
+
+**What does NOT belong:**
+- ❌ Multiple "final" documents
+- ❌ Anything with "Complete" status
+- ❌ Multiple summaries/briefs/reports for same task
+- ❌ Process validation files (VALIDATION_, INTEGRATION_, COMPRESSION_)
+
+## Forbidden Patterns
+**NEVER create:**
+- ❌ "How to use this document" sections
+- ❌ "Documentation index" files
+- ❌ "Reading guide by role"
+- ❌ "Navigation guide" (only if 50+ files exist)
+- ❌ Separate executive summary file
+- ❌ Separate before/after file
+- ❌ Separate completion report
+
+## Single Source of Truth
+If same information appears in 2+ places, you're violating this rule.
+
+**Fix:**
+1. Choose ONE canonical location
+2. Other docs link: "See [Doc] § [Section]"
+3. NEVER copy/paste information across files
+
+## PRD (Product Requirements Document) Rules
+
+**PRD as Final Scope Document:**
+- **PRD is the final, authoritative scope document** for each assistant
+- **Recommendation document** is the working document (iterative back-and-forth in chat)
+- **PRD captures everything** - requirements, workflow, knowledge base structure, setup guide
+- **Location:** PRD lives next to Instructions file (same folder), NOT in Working-Files
+- **Naming:** `PRD_[Dept]_[Topic]_[Assistant-Name]_v1_YYYY-MM-DD.md`
+- **When to Create:** After assistant Instructions file is created and validated (Step 9 in copilot development workflow)
+
+**PRD vs Recommendation:**
+- **Recommendation:** Working document (iterative conversation in chat, not saved separately)
+- **PRD:** Final output (saved document, authoritative reference)
+- **Workflow:** KAB works through recommendation conversationally, then outputs PRD directly
+
+**Setup Guide Location:**
+- **Setup Guide is embedded in PRD** (not separate document)
+- Single source of truth (PRD + Setup Guide together)
+- Easier to find and reference
+
+## Cleanup Triggers
+**When user says "audit docs" or "check bloat":**
+1. Count total files in Working-Files/
+2. Identify files with "Complete" status still there
+3. Identify duplicate content
+4. Recommend consolidation
+
+**When user says "clean working files":**
+1. Identify completed tasks
+2. Propose archiving intermediate docs
+3. Execute after approval
