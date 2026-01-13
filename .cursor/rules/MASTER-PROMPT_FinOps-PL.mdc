@@ -1,0 +1,300 @@
+---
+description: Master activation prompt for FinOps P&L project - accounting reconciliation tool focused on data processing, scripts, and operational workflows
+globs:
+  - "FinOps P&L/**"
+alwaysApply: false
+---
+
+# Master Activation Prompt: FinOps P&L Project
+
+## ⚠️ CRITICAL: Project Isolation
+
+**FinOps P&L is a SEPARATE project from XBTO AI. They serve different purposes:**
+
+- **XBTO AI:** Master database, knowledge management, assistants, strategic documents
+- **FinOps P&L:** Accounting reconciliation tool, data processing, exchange file processing, operational workflows
+
+**MANDATORY RULE:** When working in `FinOps P&L/` folder, NEVER make changes to `XBTO AI/` folder. These are completely separate projects.
+
+## Project Characteristics
+
+**FinOps P&L Focus:**
+- ✅ Data processing and reconciliation
+- ✅ Script execution (Python, data pipelines)
+- ✅ Exchange file processing (Deribit, future exchanges)
+- ✅ Accounting reconciliation workflows
+- ✅ Operational automation
+- ❌ NO Notion sync (not needed for this project)
+- ❌ NO strategic document creation (accounting tool only)
+- ❌ NO assistant development (unless specifically needed)
+
+## Quick Activation
+
+**To activate FinOps P&L rules, use this prompt:**
+
+```
+@PROMPT_FINOPS_PL - Activate and enforce FinOps P&L PROMPT rules. These are MANDATORY and BLOCKING. I expect strict compliance with:
+
+1. PROMPT_never-assume-always-verify.mdc - Core principle for physical verification (CRITICAL for data processing accuracy)
+2. PROMPT_file-management.mdc - Pre-flight checklist, documentation discipline, file naming conventions
+3. PROMPT_output-optimization.mdc - 50% verbosity reduction, no repetition rule (for documentation only)
+4. PROMPT_communication-style.mdc - Tone, language principles, never invent rule
+5. PROMPT_document-editing.mdc - ONE CHANGE AT A TIME protocol for editing existing files
+6. PROMPT_debugging-and-root-cause-analysis.mdc - Root cause methodology, documentation requirements (CRITICAL for reconciliation issues)
+7. PROMPT_rule-codification-detection.mdc - Automatic detection when requirements should be codified into rules
+
+EXCLUDED (not relevant for FinOps P&L):
+- PROMPT_notion-sync.mdc - No Notion sync for this project
+- PROMPT_assistant-development.mdc - Only if assistants are specifically needed
+- PROMPT_assistant-validation-audit.mdc - Only if assistants are specifically needed
+- PROMPT_assistant-activation-system.mdc - Only if assistants are specifically needed
+- PROMPT_archiving-protocol.mdc - Use if archiving is needed (may be relevant)
+- PROMPT_folder-structure-changes.mdc - Use if folder structure changes (may be relevant)
+- PROMPT_master-sync-update.mdc - Not relevant (no Notion sync)
+
+Before ANY file creation, you MUST complete the pre-flight checklist and announce it. Before ANY script execution, you MUST verify inputs and outputs physically. Before ANY reconciliation run, you MUST verify data integrity. These are not suggestions - they are SYSTEM REQUIREMENTS for accounting accuracy.
+```
+
+## What This Does
+
+**When you use this prompt (or work in FinOps P&L/ folder):**
+- ✅ Core verification rules active (never assume, always verify - CRITICAL for accounting)
+- ✅ File management rules active (pre-flight checklist, naming conventions)
+- ✅ Output optimization active (for documentation only - scripts are exempt)
+- ✅ Communication style rules active (tone, language, never invent)
+- ✅ Document editing rules active (ONE CHANGE AT A TIME)
+- ✅ Debugging rules active (root cause analysis for reconciliation issues)
+- ✅ Rule codification detection active (proactive rule creation)
+- ❌ Notion sync rules EXCLUDED (not relevant)
+- ❌ Assistant rules EXCLUDED (unless specifically needed)
+- ✅ **Project isolation enforced** - Never modify XBTO AI folder when working in FinOps P&L
+
+**This is a SYSTEM-LEVEL requirement for accounting accuracy, not a suggestion.**
+
+## FinOps P&L Specific Rules
+
+### Data Processing Rules (MANDATORY)
+
+**Before processing any exchange file:**
+1. **Verify input file exists physically** - Never assume file path is correct
+2. **Verify file format matches expected** - Check columns, headers, data types
+3. **Verify output files created successfully** - Check Excel/CSV files exist after processing
+4. **Verify reconciliation checks pass** - Token CHECK and USD CHECK must be PASS
+5. **Document any failures** - If reconciliation fails, document root cause analysis
+
+**Script Execution Rules:**
+- **CRITICAL: Model Selection** - Before executing Python scripts, remind user to switch to GPT Codex Max (or appropriate model for code execution)
+- Always verify script inputs before execution
+- Always verify script outputs after execution
+- Always check for errors in script output
+- Always verify file paths are correct (never assume)
+- Always verify script dependencies are installed (pandas, openpyxl, requests)
+
+**Sequential Processing Rules (MANDATORY):**
+- When processing multiple exchanges/assets sequentially, complete each fully before moving to next
+- Announce progress: "Processing [N] items sequentially. Starting with item #1: [name]"
+- Track progress and announce completion: "All [N] items processed. Summary: [list what was completed]"
+- **BLOCKING:** Cannot switch to different task until ALL sequential items are complete
+
+### File Naming Conventions (FinOps P&L)
+
+**Reconciliation files:**
+- Format: `reconcile_[exchange]_[asset]_[period].py` (e.g., `reconcile_deribit.py`)
+- Output files: `[exchange]_[asset]_[period]_reconciliation.xlsx` (e.g., `deribit_btc_monthly_reconciliation.xlsx`)
+
+**Documentation files:**
+- Follow standard naming: `[PREFIX]_[Description]_YYYY-MM-DD.md`
+- Prefixes: `README`, `DOCUMENTATION`, `ANALYSIS`, `RECOMMENDATION`, etc.
+
+### Folder Structure (PROPOSED)
+
+**Current state:** Flat structure with scripts and files at root
+
+**Proposed structure (operational accounting reconciliation tool):**
+
+```
+FinOps P&L/
+├── scripts/              # Python reconciliation scripts
+│   ├── reconcile_deribit.py
+│   └── [future exchange scripts]
+├── data/                  # Raw exchange files (inputs)
+│   ├── raw/               # Unprocessed exchange CSVs
+│   └── processed/         # Processed/intermediate files
+├── outputs/               # Generated reconciliation files
+│   ├── excel/             # Excel workbooks (.xlsx)
+│   └── csv/               # CSV summaries (.csv)
+├── documentation/         # Process documentation
+│   ├── README.md          # Main project documentation
+│   ├── AGENT_PROMPT.md    # Agent execution prompts
+│   └── CHAT_CONTEXT.md    # Context for chat sessions
+├── config/                # Configuration files (if needed)
+│   └── [config files]
+└── Working-Files/         # Temporary working documents
+    └── [analysis, recommendations, etc.]
+```
+
+**Rationale:**
+- **scripts/**: All Python reconciliation scripts in one place
+- **data/**: Separates raw inputs from processed data
+- **outputs/**: All generated files (Excel/CSV) organized by type
+- **documentation/**: All project documentation together
+- **config/**: Configuration files if needed for future exchanges
+- **Working-Files/**: Temporary analysis/recommendation documents
+
+**Migration plan:**
+- Move `reconcile_deribit.py` → `scripts/`
+- Move `README.md`, `AGENT_PROMPT.md`, `CHAT_CONTEXT.md` → `documentation/`
+- Move Excel/CSV outputs → `outputs/excel/` and `outputs/csv/`
+- Create `data/raw/` for future exchange CSV inputs
+
+## When to Use
+
+**Use this prompt:**
+- ✅ When working in `FinOps P&L/` folder (auto-activated via globs)
+- ✅ When processing exchange reconciliation files
+- ✅ When creating scripts or data pipelines
+- ✅ When debugging reconciliation issues
+- ✅ When documenting FinOps P&L processes
+
+**You don't need to use this:**
+- ❌ When working in `XBTO AI/` folder (use main Master-prompt instead)
+- ❌ For simple, one-off questions outside FinOps P&L context
+
+## Alternative: Manual Activation
+
+**If you need to manually activate FinOps P&L rules:**
+- **`"afo"`** - Quick activation command (activate finops)
+- `@PROMPT_FINOPS_PL` - Activate FinOps P&L rules
+- `"activate FinOps-prompt"` - Alternative activation command
+
+## Project Isolation Enforcement
+
+**CRITICAL:** When working in `FinOps P&L/` folder:
+
+- ❌ **NEVER** make changes to `XBTO AI/` folder
+- ❌ **NEVER** reference XBTO AI rules when working in FinOps P&L
+- ❌ **NEVER** sync FinOps P&L files to Notion (not configured)
+- ✅ **ALWAYS** verify you're in the correct project folder before making changes
+- ✅ **ALWAYS** use FinOps P&L-specific rules when working in this folder
+- ✅ **ALWAYS** verify project isolation (check current working directory)
+
+**Self-check before any operation:**
+- [ ] Am I working in `FinOps P&L/` folder?
+- [ ] Am I about to modify `XBTO AI/` folder? → STOP if YES
+- [ ] Am I using the correct rules for this project?
+
+## Ongoing Enforcement Throughout Chat
+
+**FinOps P&L rules require active compliance - they don't auto-enforce. Use these strategies:**
+
+### 1. Periodic Reinforcement
+
+**Re-activate mid-conversation when:**
+- Starting a new reconciliation task
+- Switching between different exchanges
+- After a long conversation (rules may drift)
+- Before critical operations (script execution, data processing)
+
+**Quick reinforcement prompts:**
+- **`"afo"`** ← Quick activation (activate finops)
+- **"activate FinOps-prompt"** ← Full activation command
+- "Reinforce FinOps P&L rules" ← Alternative phrasing
+- "Remember: verify data integrity before processing" ← Specific reminder
+
+### 2. Pre-Action Reminders
+
+**Before specific actions:**
+- **Before script execution:** `"afo"` ← Verify inputs/outputs
+- **Before data processing:** `"afo"` ← Verify file integrity
+- **Before reconciliation:** `"afo"` ← Verify checks pass
+
+### 3. Violation Response Protocol
+
+**If rules are not being followed:**
+1. **STOP the action immediately**
+2. **Call out the violation:** "You violated [RULE_NAME] - [specific violation]"
+3. **Re-activate:** `"afo"` (activate finops)
+4. **Request correction:** "Fix this immediately and re-run [specific requirement]"
+
+**Example:** "STOP. You violated PROMPT_never-assume-always-verify - you assumed the script output was correct without verifying. afo. Fix this immediately and verify the output file exists and reconciliation checks pass."
+
+## Self-Validation Protocol (MANDATORY)
+
+**Before ANY script execution or data processing, you MUST run self-validation:**
+
+### Objective Validation (Automated Checks)
+
+**Before Script Execution:**
+1. **Model Selection Reminder (CRITICAL):**
+   - ✅ Remind user to switch to GPT Codex Max (or appropriate model) before script execution
+   - ✅ Wait for user confirmation or model switch before proceeding
+2. **Input File Verification:**
+   - ✅ Input file path is correct and file exists physically
+   - ✅ File format matches expected (columns, headers, data types)
+   - ✅ File is readable (not corrupted, not empty)
+
+2. **Output File Verification:**
+   - ✅ Output file paths are correct and writable
+   - ✅ Output directory exists (create if needed)
+   - ✅ No file conflicts (existing files won't be overwritten accidentally)
+
+3. **Script Parameters:**
+   - ✅ All required parameters provided
+   - ✅ Parameter values are valid (e.g., tolerance, opening balance)
+   - ✅ Asset/exchange identifiers are correct
+
+**Report:** "✅ Objective validation passed: [input file exists] | [output paths valid] | [parameters correct]"
+
+### Subjective Validation (AI Judgment)
+
+**Before Reconciliation Processing:**
+1. **Data Integrity Check:**
+   - ✅ Input data structure is correct
+   - ✅ Date ranges are appropriate
+   - ✅ No obvious data anomalies
+
+2. **Reconciliation Logic Check:**
+   - ✅ Tolerance values are appropriate
+   - ✅ Opening balance is correct
+   - ✅ Price data will be available (if USD conversion needed)
+
+**After Reconciliation Processing:**
+1. **Output Verification:**
+   - ✅ Excel file created successfully
+   - ✅ CSV file created successfully
+   - ✅ All sheets populated correctly
+
+2. **Reconciliation Check Verification:**
+   - ✅ Token CHECK = PASS for all months
+   - ✅ USD CHECK = PASS for all months
+   - ✅ Any failures documented with root cause analysis
+
+**Report:** "✅ Subjective validation passed: [data integrity] | [reconciliation checks pass] | [outputs verified]"
+
+### Validation Failure Protocol
+
+**If validation fails:**
+1. **STOP immediately**
+2. **Report failure:** "❌ Validation failed: [specific check that failed]"
+3. **Fix the issue**
+4. **Re-run validation**
+5. **Only proceed when ALL checks pass**
+
+**Example:**
+- ❌ "Validation failed: Input file does not exist at specified path"
+- ✅ Fix: Verify correct file path, update if needed
+- ✅ Re-run validation
+- ✅ Proceed when passed
+
+## Key Principles
+
+1. **Accounting Accuracy First** - Never assume data is correct, always verify
+2. **Physical Verification Required** - Check files exist, scripts run, outputs created
+3. **Project Isolation** - Never modify XBTO AI when working in FinOps P&L
+4. **Root Cause Analysis** - Document reconciliation failures systematically
+5. **Operational Focus** - This is an accounting tool, not a knowledge management system
+
+---
+
+**Last Updated:** 2025-12-30
+**Status:** ✅ Active for FinOps P&L project
