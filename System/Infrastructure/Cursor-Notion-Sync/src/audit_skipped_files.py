@@ -4,7 +4,7 @@ Audit Skipped Files
 Analyzes all files in sync scope and identifies which ones are skipped and why.
 
 Usage:
-    python3 audit_skipped_files.py --config ../config/harper_notion_config.json
+    python3 audit_skipped_files.py --config ../config/xbto_notion_config.json
 """
 
 import sys

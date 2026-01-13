@@ -88,17 +88,14 @@ alwaysApply: true
 1. `XBTO AI/1_Knowledge-Base/` (CRITICAL: hyphen, NOT space)
 2. `XBTO AI/2_Assistants-and-Workflows/`
 3. `XBTO AI/3_Strategy/`
-4. `harperOS/1_Knowledge-Base/` (CRITICAL: hyphen, harperOS with OS)
-5. `harperOS/2_Assistants-and-Workflows/`
-6. `harperOS/3_Commercial/` (CRITICAL: Commercial, NOT Strategy)
-7. System subfolders: `System/Infrastructure/`, `System/Playbooks/`, `System/References/`, `System/Templates/`, `System/Archive/`
+4. System subfolders: `System/Infrastructure/`, `System/Playbooks/`, `System/References/`, `System/Templates/`, `System/Archive/`
 
 **Why this matters:**
 - These folders mirror the four sections in Notion (Knowledge Base, Assistants, Strategy, System)
 - Removing any root folder breaks the complete mirror and makes the system unpredictable
 - System subfolders all map to the same Notion System page, but should be kept in sync_scope for completeness
 - Targeted syncs for specific subfolders should NOT modify the permanent config
-- **CRITICAL:** Folder names MUST use canonical format: `1_Knowledge-Base` (hyphen), `harperOS` (with OS)
+- **CRITICAL:** Folder names MUST use canonical format: `1_Knowledge-Base` (hyphen)
 
 **If you need to sync a specific subfolder:**
 - Use the sync script's filtering capabilities (if available)
@@ -109,7 +106,7 @@ alwaysApply: true
 - If you accidentally modify `sync_scope` to remove a root folder, restore all required folders immediately
 - Never remove root folders (`1_Knowledge-Base/`, `2_Assistants-and-Workflows/`, `3_Strategy/`)
 - Never remove all System subfolders (at minimum, keep System subfolders that contain active content)
-- **CRITICAL:** Always use canonical names: `1_Knowledge-Base` (hyphen), `2_Assistants-and-Workflows` (not `2_Assistants-and-Agents`), `harperOS` (with OS)
+- **CRITICAL:** Always use canonical names: `1_Knowledge-Base` (hyphen), `2_Assistants-and-Workflows` (not `2_Assistants-and-Agents`)
 - This is a system-level invariant that cannot be violated
 
 ---
@@ -135,8 +132,7 @@ cd "/Users/mcxbto/Documents/XBTO Copilots/[workspace]/System/Infrastructure/Curs
 ```
 
 **Examples:**
-- harperOS: `./sync_background.sh ../config/harper_notion_config.json harperOS`
-- XBTO: `./sync_background.sh ../config/xbto_notion_config.json xbto`
+- XBTO AI: `./sync_background.sh ../config/xbto_notion_config.json xbto`
 
 **Before running:**
 1. Check if user wants dry-run first (preview changes)
@@ -244,9 +240,6 @@ The `sync_scope` in `notion_config.json` MUST ALWAYS contain these root folders:
 - `XBTO AI/1_Knowledge-Base/` → Knowledge Base section
 - `XBTO AI/2_Assistants-and-Workflows/` → Assistants section
 - `XBTO AI/3_Strategy/` → Strategy section
-- `harperOS/1_Knowledge-Base/` → Knowledge Base section (CRITICAL: hyphen, harperOS with OS)
-- `harperOS/2_Assistants-and-Workflows/` → Assistants section
-- `harperOS/3_Commercial/` → Strategy section (CRITICAL: Commercial, NOT Strategy)
 - System subfolders → System section:
   - `System/Playbooks/`
   - `System/Standards/`
@@ -277,14 +270,12 @@ The `sync_scope` in `notion_config.json` MUST ALWAYS contain these root folders:
 **Root folder mapping (`root_folder_pages`):**
 - `"1_Knowledge-Base"` → Knowledge Base Notion page (CRITICAL: hyphen, NOT space)
 - `"2_Assistants-and-Workflows"` → Assistants Notion page (renamed from `2_Assistants-and-Agents`)
-- `"3_Strategy"` → Strategy Notion page (for XBTO AI and other brands)
-- `"3_Commercial"` → Strategy Notion page (for harperOS - CRITICAL: Commercial, NOT Strategy)
+- `"3_Strategy"` → Strategy Notion page (for XBTO AI)
 - `"System"` → System Notion page (maps directly, no subfolder prefix)
 
 **CRITICAL NAMING RULES:**
 - ✅ **ALWAYS use `1_Knowledge-Base`** (hyphen) - NEVER `1_Knowledge Base` (space)
-- ✅ **ALWAYS use `harperOS`** (with OS) - NEVER `harper` (without OS)
-- ✅ Config files MUST use canonical names: `"1_Knowledge-Base"` and `"harperOS"`
+- ✅ Config files MUST use canonical names: `"1_Knowledge-Base"`
 - ✅ Sync script uses normalized matching as fallback (handles variations), but prefers canonical names
 
 **Rule:** All root folders must remain in `sync_scope` at all times. This ensures the complete Notion mirror stays predictable and functional.
@@ -367,8 +358,8 @@ kill $(cat .sync_background.pid)
 
 **Solution:** Sync script uses normalized matching:
 - **Primary:** Exact match (fast path)
-- **Fallback:** Normalized matching (handles `1_Knowledge Base` vs `1_Knowledge-Base`, `harper` vs `harperOS`)
-- **Canonical:** Always prefers hyphen (`1_Knowledge-Base`) and `harperOS` (with OS)
+- **Fallback:** Normalized matching (handles `1_Knowledge Base` vs `1_Knowledge-Base`)
+- **Canonical:** Always prefers hyphen (`1_Knowledge-Base`)
 
 **Implementation:**
 - `find_config_key_by_normalized_match()` function handles variations
@@ -386,18 +377,6 @@ kill $(cat .sync_background.pid)
 
 **Migration:** `migrate_manifest_paths.py` script migrates existing manifest entries to canonical paths.
 
-### harperOS Naming (Complete Fix)
-
-**Problem:** Multiple naming variations (`harper`, `Harper`, `harperOS`) caused confusion and duplicates.
-
-**Solution:** harperOS IS THE NAME - ALWAYS:
-- Workspace identifier: `"workspace": "harperOS"` (NOT "harper")
-- Brand name in Notion: `"harperOS"` in brand_root_pages (NOT "harper")
-- Email domain: `mc@harperOS.ai` (NOT `mc@harper.so`)
-- Account aliases: `'harperOS'` (NOT `'harper'`)
-- Folder name: `harperOS/` (NOT `harper/`)
-
-**All references updated:** Configs, code, scripts, documentation, manifest.
 
 ## Documentation
 
@@ -411,7 +390,6 @@ kill $(cat .sync_background.pid)
 
 **Migration scripts:**
 - `migrate_manifest_paths.py` - Migrates manifest paths (e.g., `1_Knowledge Base` → `1_Knowledge-Base`)
-- `migrate_manifest_harper_paths.py` - Migrates manifest paths (e.g., `harper/` → `harperOS/`)
 
 **Never commit:** `notion_config.json` (contains API token)
 

@@ -9,7 +9,7 @@
 ## Source Material
 
 - **Input 1:** `KNW_System_Communication-and-Behavior-Standards.md` (System foundational rules)
-- **Input 2:** `KNW_Harper-Brand-Voice.md` (Harper/Michael persona)
+- **Input 2:** `KNW_Personal-Brand-Voice.md` (Michael persona)
 - **Input 3:** User-provided email examples (Decline, Intro, Meeting Prep, Recap)
 
 ---
@@ -18,7 +18,7 @@
 
 ### 1. Voice Definition: "Warm Authority"
 - **Shift from "Systems Architect" to "Strategic Partner":**
-  - *Original Harper Voice:* Very binary ("It is a choice to fall behind"), dramatic metaphors ("Suicide").
+  - *Original Voice:* Very binary ("It is a choice to fall behind"), dramatic metaphors.
   - *New MC Email Voice:* Gracious openings ("Pleasure meeting you"), specific thanks, but ruthless efficiency in the body.
 - **The "Warmth" Layer:**
   - Explicit instruction to use specific names in greetings/closings.
@@ -41,7 +41,7 @@
 ### 4. Knowledge Base Strategy
 - **New File:** `KNW_Personal-Writer_Style-Guide.md`
 - **Content:**
-  - Synthesizes System Standards + Harper Voice.
+  - Synthesizes System Standards + Personal Voice.
   - Includes specific "Vocabulary Blocklist".
   - Includes 4 "Golden Templates" based on real emails (Decline, Intro, Prep, Recap).
 - **Why:** Keeps the instructions clean; allows the assistant to "lookup" the specific template for the scenario.

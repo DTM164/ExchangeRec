@@ -21,7 +21,7 @@
 
 ### Setup in ChatGPT Projects
 
-1. Go to ChatGPT Projects (chat.openai.com) 2. Left sidebar → **Projects** → Click **New project** 3. Name project: `{{PROJECT_NAME}}` (e.g., "Competitive Analysis - Uniswap") 4. Open project → **Instructions** tab → Paste instructions template below 5. Upload Table Structure file to **Knowledge** tab (if using) 6. Create new chat in project:    - Top-left: Click **ChatGPT 5** (or **GPT-4o**)    - Click **+** button → Select **Agent mode**    - Web search and code interpreter available automatically with Agent Mode
+1. Go to ChatGPT Projects (chat.openai.com) 2. Left sidebar → **Projects** → Click **New project** 3. Name project: `{{PROJECT_NAME}}` (e.g., "Competitive Analysis - XBTO") 4. Open project → **Instructions** tab → Paste instructions template below 5. Upload Table Structure file to **Knowledge** tab (if using) 6. Create new chat in project:    - Top-left: Click **ChatGPT 5** (or **GPT-4o**)    - Click **+** button → Select **Agent mode**    - Web search and code interpreter available automatically with Agent Mode
 
 ---
 
@@ -171,7 +171,7 @@ If you don't have a template, just describe what you want:
 
 Find and replace these in both Instructions and Table Structure:
 
-| Placeholder | Replace With | Example | |-------------|--------------|---------| | `{{PROJECT_NAME}}` | Your project name | "Competitive Analysis - Salesforce" | | `{{ENTITY_TYPE}}` | Type of entities | "SaaS vendors", "DeFi protocols", "competitors" | | `{{ENTITY_A}}` | First entity name | "Salesforce", "Uniswap", "Product A" | | `{{ENTITY_B}}` | Second entity name | "HubSpot", "PancakeSwap", "Product B" | | `{{RESEARCH_DIMENSIONS}}` | What to research | See example dimensions in Instructions | | `{{SECTION_NAME}}` | Table section name | "Positioning", "Features", "Pricing" | | `{{DIMENSION_1}}` | Specific dimension | "Key Message 1", "Pricing Model", "API Availability" | | `{{USE_CASE}}` | Your use case | "Competitive positioning", "Vendor selection" | | `{{TEAM}}` | Your team name | "Marketing", "Procurement", "Product" | | `{{DATE}}` | Today's date | "2025-11-12" |
+| Placeholder | Replace With | Example | |-------------|--------------|---------| | `{{PROJECT_NAME}}` | Your project name | "Competitive Analysis - Salesforce" | | `{{ENTITY_TYPE}}` | Type of entities | "SaaS vendors", "DeFi protocols", "competitors" | | `{{ENTITY_A}}` | First entity name | "Salesforce", "XBTO", "Product A" | | `{{ENTITY_B}}` | Second entity name | "HubSpot", "Competitor", "Product B" | | `{{RESEARCH_DIMENSIONS}}` | What to research | See example dimensions in Instructions | | `{{SECTION_NAME}}` | Table section name | "Positioning", "Features", "Pricing" | | `{{DIMENSION_1}}` | Specific dimension | "Key Message 1", "Pricing Model", "API Availability" | | `{{USE_CASE}}` | Your use case | "Competitive positioning", "Vendor selection" | | `{{TEAM}}` | Your team name | "Marketing", "Procurement", "Product" | | `{{DATE}}` | Today's date | "2025-11-12" |
 
 ### Step 2: Define Research Dimensions
 
@@ -276,7 +276,7 @@ Specify in Instructions which format to use.
 
 ## Real-World Example: Competitive Positioning Agent
 
-**Entities**: Uniswap (DeFi protocol) vs. PancakeSwap **Dimensions**: 50+ across positioning, social, market, web, press **Output**: CSV table with ~50 rows **Use**: Monthly competitive intelligence tracking **Combined with**: `Table-to-Notion_CustomGPT` + `Comparative-Analysis-to-Report_CustomGPT`
+**Entities**: XBTO vs. Competitor **Dimensions**: 50+ across positioning, social, market, web, press **Output**: CSV table with ~50 rows **Use**: Monthly competitive intelligence tracking **Combined with**: `Table-to-Notion_CustomGPT` + `Comparative-Analysis-to-Report_CustomGPT`
 
 **Setup time**: 10 minutes (after defining dimensions once) **Run time**: 5-8 minutes per competitor **Manual work**: Zero (fully automated)
 
@@ -330,7 +330,7 @@ Creates a ready-made ChatGPT Assistant that conducts web research on 2+ entities
 
 ### Setup in ChatGPT Projects
 
-1. Go to ChatGPT Projects (chat.openai.com) 2. Left sidebar → **Projects** → Click **New project** 3. Name project: `{{PROJECT_NAME}}` (e.g., "Competitive Analysis - Uniswap") 4. Open project → **Instructions** tab → Paste instructions template below 5. Upload Table Structure file to **Knowledge** tab (if using) 6. Create new chat in project:    - Top-left: Click **ChatGPT 5** (or **GPT-4o**)    - Click **+** button → Select **Agent mode**    - Web search and code interpreter available automatically with Agent Mode
+1. Go to ChatGPT Projects (chat.openai.com) 2. Left sidebar → **Projects** → Click **New project** 3. Name project: `{{PROJECT_NAME}}` (e.g., "Competitive Analysis - XBTO") 4. Open project → **Instructions** tab → Paste instructions template below 5. Upload Table Structure file to **Knowledge** tab (if using) 6. Create new chat in project:    - Top-left: Click **ChatGPT 5** (or **GPT-4o**)    - Click **+** button → Select **Agent mode**    - Web search and code interpreter available automatically with Agent Mode
 
 ---
 
@@ -480,7 +480,7 @@ If you don't have a template, just describe what you want:
 
 Find and replace these in both Instructions and Table Structure:
 
-| Placeholder | Replace With | Example | |-------------|--------------|---------| | `{{PROJECT_NAME}}` | Your project name | "Competitive Analysis - Salesforce" | | `{{ENTITY_TYPE}}` | Type of entities | "SaaS vendors", "DeFi protocols", "competitors" | | `{{ENTITY_A}}` | First entity name | "Salesforce", "Uniswap", "Product A" | | `{{ENTITY_B}}` | Second entity name | "HubSpot", "PancakeSwap", "Product B" | | `{{RESEARCH_DIMENSIONS}}` | What to research | See example dimensions in Instructions | | `{{SECTION_NAME}}` | Table section name | "Positioning", "Features", "Pricing" | | `{{DIMENSION_1}}` | Specific dimension | "Key Message 1", "Pricing Model", "API Availability" | | `{{USE_CASE}}` | Your use case | "Competitive positioning", "Vendor selection" | | `{{TEAM}}` | Your team name | "Marketing", "Procurement", "Product" | | `{{DATE}}` | Today's date | "2025-11-12" |
+| Placeholder | Replace With | Example | |-------------|--------------|---------| | `{{PROJECT_NAME}}` | Your project name | "Competitive Analysis - Salesforce" | | `{{ENTITY_TYPE}}` | Type of entities | "SaaS vendors", "DeFi protocols", "competitors" | | `{{ENTITY_A}}` | First entity name | "Salesforce", "XBTO", "Product A" | | `{{ENTITY_B}}` | Second entity name | "HubSpot", "Competitor", "Product B" | | `{{RESEARCH_DIMENSIONS}}` | What to research | See example dimensions in Instructions | | `{{SECTION_NAME}}` | Table section name | "Positioning", "Features", "Pricing" | | `{{DIMENSION_1}}` | Specific dimension | "Key Message 1", "Pricing Model", "API Availability" | | `{{USE_CASE}}` | Your use case | "Competitive positioning", "Vendor selection" | | `{{TEAM}}` | Your team name | "Marketing", "Procurement", "Product" | | `{{DATE}}` | Today's date | "2025-11-12" |
 
 ### Step 2: Define Research Dimensions
 
@@ -585,7 +585,7 @@ Specify in Instructions which format to use.
 
 ## Real-World Example: Competitive Positioning Agent
 
-**Entities**: Uniswap (DeFi protocol) vs. PancakeSwap **Dimensions**: 50+ across positioning, social, market, web, press **Output**: CSV table with ~50 rows **Use**: Monthly competitive intelligence tracking **Combined with**: `Table-to-Notion_CustomGPT` + `Comparative-Analysis-to-Report_CustomGPT`
+**Entities**: XBTO vs. Competitor **Dimensions**: 50+ across positioning, social, market, web, press **Output**: CSV table with ~50 rows **Use**: Monthly competitive intelligence tracking **Combined with**: `Table-to-Notion_CustomGPT` + `Comparative-Analysis-to-Report_CustomGPT`
 
 **Setup time**: 10 minutes (after defining dimensions once) **Run time**: 5-8 minutes per competitor **Manual work**: Zero (fully automated)
 

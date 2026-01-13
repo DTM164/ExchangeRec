@@ -69,7 +69,7 @@ alwaysApply: true
 
 **Critical Rules:**
 - Announce checklist completion BEFORE calling write() tool
-- **CRITICAL: KNW_ files MUST ALWAYS be in Knowledge Base** - harperOS KNW_ files → `harperOS/1_Knowledge-Base/`, XBTO AI KNW_ files → `XBTO AI/1_Knowledge-Base/`, NEVER in System/References/ or anywhere else
+- **CRITICAL: KNW_ files MUST ALWAYS be in Knowledge Base** - XBTO AI KNW_ files → `XBTO AI/1_Knowledge-Base/`, NEVER in System/References/ or anywhere else
 - NO Working-Files in 0_Inputs or 1_Knowledge-Base
 - All working files MUST have date suffix and frontmatter
 - Document title must be bold text (`**Title**`), NOT H1 heading
@@ -112,10 +112,10 @@ Before creating Knowledge/Workflow/PROMPT file:
 
 **Example:**
 - Issue: DRAFT marking appears in emails
-- Step 1: `grep -r "DRAFT\|draft" MCG\ Consult/` → Find ALL instances
+- Step 1: `grep -r "DRAFT\|draft" XBTO\ AI/` → Find ALL instances
 - Step 2: Document: Instructions file (1), Knowledge file (3), Workflow file (2)
 - Step 3: Remove from ALL 6 locations
-- Step 4: `grep -r "DRAFT\|draft" MCG\ Consult/` → Verify zero instances
+- Step 4: `grep -r "DRAFT\|draft" XBTO\ AI/` → Verify zero instances
 - Step 5: Test email generation → Confirm DRAFT marking doesn't appear
 
 ---
@@ -370,7 +370,6 @@ Creating v4:
 
 **Step 2: Determine Correct Location (REQUIRED)**
 - [ ] **CRITICAL CHECK: Is this a knowledge file (KNW_ prefix)?** → **MANDATORY**: Must be in Knowledge Base (`[Brand]/1_Knowledge-Base/`), NEVER in System/References/ or anywhere else
-  - [ ] **harperOS KNW_ file?** → `harperOS/1_Knowledge-Base/[Commercial|Operations|Finance]/[Dept]/KNW_*.md`
   - [ ] **XBTO AI KNW_ file?** → `XBTO AI/1_Knowledge-Base/[Dept]/KNW_*.md`
   - [ ] **System-level KNW_ file?** → `[Brand]/1_Knowledge-Base/All_System/KNW_System_*.md`
   - [ ] **If KNW_ file location is NOT Knowledge Base → STOP, correct location to Knowledge Base**
@@ -416,7 +415,7 @@ Creating v4:
 **Step 4: Final Validation (REQUIRED - BLOCKING)**
 - [ ] **CRITICAL: Knowledge File Location Check (BLOCKING)** - If file has `KNW_` prefix:
   - [ ] **Location is in Knowledge Base?** → `[Brand]/1_Knowledge-Base/` (NOT System/References/, NOT System/Playbooks/, NOT anywhere else)
-  - [ ] **Correct brand?** → harperOS KNW_ files in `harperOS/1_Knowledge-Base/`, XBTO AI KNW_ files in `XBTO AI/1_Knowledge-Base/`
+  - [ ] **Correct brand?** → XBTO AI KNW_ files in `XBTO AI/1_Knowledge-Base/`
   - [ ] **System-level KNW_ file?** → `[Brand]/1_Knowledge-Base/All_System/KNW_System_*.md`
   - [ ] **If KNW_ file location is NOT Knowledge Base → STOP, this is a BLOCKING violation**
 - [ ] Only create in permanent locations (Tier 1/2) if document is finalized AND user explicitly approves
@@ -424,15 +423,14 @@ Creating v4:
 - [ ] **Platform folders are OPTIONAL** - Cassidy is default, files go directly in copilot folder (no `Cassidy/` subfolder unless multiple platforms)
 - [ ] **CRITICAL: Never create an assistant inside another assistant's folder** - Each assistant must have its own top-level folder
 - [ ] **CRITICAL: Working documents MUST be in Working-Files/** - If file is ANALYSIS, RECOMMENDATION, STRATEGY, DRAFT, VALIDATION, or any working document, path MUST include `Working-Files/`
-- [ ] **CRITICAL: Never create cross-brand nested folders** - Never create `XBTO AI/.../harperOS/` or `harperOS/.../XBTO AI/` structures. Brand folders must be separate, not nested.
-- [ ] **CRITICAL: Verify brand context** - When creating folders or moving files, verify you're working in the correct brand folder (XBTO AI, harperOS, etc.), not creating nested brand structures
+- [ ] **CRITICAL: Verify brand context** - When creating folders or moving files, verify you're working in the correct brand folder (XBTO AI), not creating nested brand structures
 - [ ] **CRITICAL - SYSTEMIC ISSUE: Document Title Formatting** - The document title MUST be bolded text (`**Document Title**`), NOT a heading (H1). This is because the title is saved in Notion's separate title field (the system-level page title). Using bold text for the title ensures that the first content section starts at H1 (not H2), maintaining proper visual hierarchy. If you use H1 for the title, Notion will pull it into the title field, forcing all content to start at H2, which creates a condensed, less readable document structure. **This has been a systemic issue - always verify the title is bolded text, not a heading.**
 - [ ] **FINAL CHECK:** Verify filename matches pattern: `[PREFIX]_[Description]_YYYY-MM-DD.md`
 - [ ] **FINAL CHECK:** Verify location is correct ([Folder-You're-Working-In]/Working-Files/) - Working-Files goes in the folder you're working in, not at a higher level
 - [ ] **FINAL CHECK:** If working document, verify path includes `Working-Files/` - if not, location is WRONG
 - [ ] **FINAL CHECK:** For nested folders (e.g., `System/Infrastructure/Cursor-Notion-Sync/src/`), Working-Files goes in that folder (`src/Working-Files/`), not at `System/Infrastructure/Working-Files/`)
 - [ ] **FINAL CHECK:** Verify frontmatter will be included with Type matching prefix
-- [ ] **FINAL CHECK:** Verify no cross-brand nested structures (e.g., `XBTO AI/0_Inputs/harperOS/` is FORBIDDEN)
+- [ ] **FINAL CHECK:** Verify no nested brand structures
 - [ ] **FINAL CHECK:** Verify document title is bolded text (`**Title**`), NOT H1 heading - this ensures first content section is H1, not H2
 
 **SYSTEMATIC ENFORCEMENT RULES:**
@@ -662,7 +660,7 @@ What folder are you working in?
 - ❌ **Transcripts folder in 0_Inputs** (e.g., `0_Inputs/Transcripts/` - Transcripts live directly in Commercial/, Finance/, or Operations/)
 - ❌ Files with wrong prefix (e.g., `CONFIG_` instead of `STRATEGY_` or `DOCUMENTATION_`)
 - ❌ Files created directly in Tier 1/2 without starting in Working-Files first
-- ❌ **Cross-brand nested folders** (e.g., `XBTO AI/0_Inputs/harperOS/` or `harperOS/2_Assistants-and-Workflows/XBTO AI/`) - Brand folders must be separate, not nested. See `Playbook_File-Management_2025-12-11.md` § "Cross-Brand Nested Folder Prevention" for complete prevention guidance.
+- ❌ **Nested brand structures** - Brand folders must be separate, not nested
 
 **Root Cause Analysis:**
 Violations happen when the pre-flight checklist is skipped. To prevent this:
@@ -765,9 +763,8 @@ Violations happen when the pre-flight checklist is skipped. To prevent this:
 - ❌ Separate executive summary file
 - ❌ Separate before/after file
 - ❌ Separate completion report
-- ❌ **Cross-brand nested folders** (e.g., `XBTO AI/0_Inputs/harperOS/` or `harperOS/2_Assistants-and-Workflows/XBTO AI/`)
+- ❌ **Nested brand structures**
   - **Why:** Brand folders must be separate, not nested. Nested structures cause files to sync to wrong Notion workspace.
-  - **Root Cause:** File organization code treated brand names as department names, creating nested structures.
   - **Prevention:** Always verify brand context when creating folders. Use absolute paths or verify you're in the correct brand folder.
   - **Reference:** See `Playbook_File-Management_2025-12-11.md` § "Cross-Brand Nested Folder Prevention" for full root cause analysis and prevention guidance.
 

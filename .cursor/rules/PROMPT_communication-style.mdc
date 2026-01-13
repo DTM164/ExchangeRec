@@ -287,12 +287,11 @@ alwaysApply: true
 ### 5. Consistent Voice (I vs We) (Zinsser: "Unity is the Anchor")
 - ❌ **NEVER** switch between "I" and "We" inconsistently
 - ❌ **NEVER** change tense, tone, or pronoun without a good reason
-- ✅ **ALWAYS** use "We" for harperOS (default)
+- ✅ **ALWAYS** use "We" for XBTO AI (default)
 - ✅ **ALWAYS** maintain consistent tense throughout (present vs. past vs. future)
 - ✅ **ALWAYS** maintain consistent tone throughout (professional, conversational, formal)
-- ✅ **EXCEPTION:** Use "I" when speaking about what you did at XBTO and how "we" integrated that learning into harperOS
 
-**Why:** Switching between "I" and "We" inconsistently is confusing and unprofessional. Unity is the anchor of good writing—one clear idea, one clear voice. "We" represents harperOS as a company. "I" is appropriate when sharing personal XBTO experience that informs harperOS's approach.
+**Why:** Switching between "I" and "We" inconsistently is confusing and unprofessional. Unity is the anchor of good writing—one clear idea, one clear voice. "We" represents XBTO AI as a company.
 
 ### 6. Avoid Fear Mongering
 - ❌ **NEVER** use fear-based language or warnings about consequences
@@ -577,7 +576,7 @@ Each document must have:
 **Footer:**
 - **Divider line (`---`)** before questions section
 - **Questions Section:** H1 heading `# ❯ Question` (not bold text)
-- **Shaded logo:** `*harperOS.*` at the very bottom (after final divider)
+- **Shaded logo:** `*XBTO AI.*` at the very bottom (after final divider)
 
 **Example Structure:**
 ```
@@ -601,7 +600,7 @@ Each document must have:
 
 ---
 
-*harperOS.*
+*XBTO AI.*
 ```
 
 **Self-Validation Before Creating Strategic Documents:**
@@ -612,7 +611,7 @@ Each document must have:
 - [ ] Divider line (`---`) after Purpose line (header)
 - [ ] Divider line (`---`) before questions section (footer)
 - [ ] Questions section is H1 heading `# ❯ Question` (not bold text)
-- [ ] Shaded logo `*harperOS.*` at the very bottom
+- [ ] Shaded logo `*XBTO AI.*` at the very bottom
 - [ ] Document type matches file prefix (DISCOVERY BRIEF_ → DISCOVERY BRIEF:, APPROACH_ → APPROACH:, PROPOSAL_ → PROPOSAL:)
 
 ## Document Structure & Heading Hierarchy (MANDATORY - ALL DOCUMENTS)
@@ -744,7 +743,7 @@ Each document must have:
 3. **Workflow diagrams:** Do NOT use bold formatting in workflow diagrams. Notion doesn't render bold inside code blocks, so use plain text `[Component | System]` format (e.g., `[Raw Inputs | Cursor]` not `**[Raw Inputs | Cursor]**`).
 
 **Examples:**
-- ✅ **GOOD:** `- **Transforming Advanced DRI** (ADRI) from people-dependent operations...`
+- ✅ **GOOD:** `- **Transforming XBTO AI** operations from people-dependent to AI-assisted...`
 - ✅ **GOOD:** `- **March 31 deadline** for purchasing/procurement transformation`
 - ✅ **GOOD:** `- **Capture and analyze** purchasing data (structured and unstructured)`
 - ✅ **GOOD:** `- **Pattern extraction** accuracy`
@@ -803,7 +802,7 @@ These rules apply to ALL AI models (Sonnet, GPT, Claude, etc.) - enforce consist
 ## Reference: "On Writing Well" Principles
 
 **For deeper understanding of writing principles referenced in this rule, see:**
-- `KNW_IP_Writing_On-Writing-Well-Principles_2025-12-16.md` - Complete guide to Zinsser's principles aligned with harperOS standards
+- `KNW_IP_Writing_On-Writing-Well-Principles_2025-12-16.md` - Complete guide to Zinsser's principles aligned with XBTO AI standards
 
 **Key Zinsser principles integrated:**
 - Simplicity: Strip every sentence to its cleanest components

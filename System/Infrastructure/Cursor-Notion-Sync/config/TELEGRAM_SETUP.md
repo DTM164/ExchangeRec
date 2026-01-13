@@ -141,9 +141,9 @@ EA: 📅 Daily Brief - Thursday, December 12
     • Reply to vendor email
     • Update project status
 
-You: /add Review deck --category Harper --priority High --due 2025-12-15
+You: /add Review deck --category XBTO --priority High --due 2025-12-15
 EA: ✅ Task added: Review deck
-    Category: Harper
+    Category: XBTO
     Priority: High
     Due: 2025-12-15
 

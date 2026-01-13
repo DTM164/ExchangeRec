@@ -43,7 +43,7 @@ alwaysApply: true
 - ✅ Folder archiving protocol (preserve-first approach)
 - ✅ Content review before archiving (mandatory)
 - ✅ Physical verification after archiving
-- ✅ Archive location rules (harperOS/7_Archive/ vs other brands/5_Archive/)
+- ✅ Archive location rules (XBTO AI/5_Archive/)
 
 **What this rule does NOT cover:**
 - ❌ Individual file archiving (see PROMPT_file-management.mdc)
@@ -94,7 +94,6 @@ alwaysApply: true
 
 **What Went Wrong (2025-12-19):**
 - `ARCHIVE_1_Knowledge-Base-SPACE_2025-12-19` contained **102 unique files** that should have been in active folder
-- `ARCHIVE_Harper-Legacy_2025-12-19` contained **Harper AI overview** (critical strategy document) that should have been in `harperOS/3_Commercial/`
 - **Root cause:** Archive-first approach - archived folders without reviewing content first
 
 **The Rule:**
@@ -126,7 +125,6 @@ alwaysApply: true
    ```
 
 2. **Compare with active location:**
-   - If archiving `Harper/` → Compare with `harperOS/`
    - If archiving `1_Knowledge Base/` → Compare with `1_Knowledge-Base/`
    - If archiving folder with similar name → Compare with canonical location
 
@@ -176,16 +174,14 @@ alwaysApply: true
 **Purpose:** Archive goes to correct location (brand-specific archive folder).
 
 **Location Rule:**
-- **harperOS:** `harperOS/7_Archive/ARCHIVE_[Description]_YYYY-MM-DD/` (CRITICAL: 7_Archive, NOT 5_Archive)
-  - Example: `harperOS/7_Archive/ARCHIVE_Harper-Legacy_2025-12-19/`
-- **Other brands (XBTO AI, Bluevine, etc.):** `[Brand]/5_Archive/ARCHIVE_[Description]_YYYY-MM-DD/`
+- **XBTO AI:** `XBTO AI/5_Archive/ARCHIVE_[Description]_YYYY-MM-DD/`
   - Example: `XBTO AI/5_Archive/ARCHIVE_1_Knowledge-Base-SPACE_2025-12-19/`
 - **System folders:** `System/[Subfolder]/Archive/ARCHIVE_[Description]_YYYY-MM-DD/` (if System at root)
 - **NEVER at workspace root** (archives must be under brand or System folder)
 
 **Naming Convention:**
 - Format: `ARCHIVE_[Description]_YYYY-MM-DD`
-- Description: Clear, specific (e.g., `Harper-Legacy`, `1_Knowledge-Base-SPACE`)
+- Description: Clear, specific (e.g., `1_Knowledge-Base-SPACE`, `Legacy-Folder`)
 - Date: Today's date (YYYY-MM-DD)
 
 ---
@@ -202,7 +198,7 @@ alwaysApply: true
    - Count files: `find [folder] -type f | wc -l`
 
 2. **Create archive location:**
-   - Create `[Brand]/7_Archive/` for harperOS or `[Brand]/5_Archive/` for other brands if it doesn't exist
+   - Create `XBTO AI/5_Archive/` if it doesn't exist
    - Create `ARCHIVE_[Description]_YYYY-MM-DD/` folder
 
 3. **Move folder to archive:**
@@ -265,26 +261,23 @@ alwaysApply: true
 
 ### ✅ CORRECT: Preserve-First Archive
 
-**Scenario:** Archiving `Harper/` folder (legacy, wrong structure)
+**Scenario:** Archiving `1_Knowledge Base/` folder (legacy, wrong structure - space instead of hyphen)
 
 **Step 1: Content Review**
-- Found 36 files in `Harper/`
-- Identified: 2 files in `3_Strategy/` (Harper AI overview - CRITICAL, should be in `harperOS/3_Commercial/`)
-- Identified: 7 knowledge files (may be duplicates or unique - need comparison)
-- Identified: 23 assistant files (may be outdated versions - need comparison)
+- Found 102 files in `1_Knowledge Base/`
+- Identified: 102 unique files (don't exist in `1_Knowledge-Base/`)
+- Identified: Need to compare with `XBTO AI/1_Knowledge-Base/` to identify duplicates
 
 **Step 2: Preserve Valuable Content**
-- Moved `Harper/3_Strategy/Harper AI_AI-Operator-for-Fintech_Overview.md` → `harperOS/3_Commercial/`
-- Moved `Harper/3_Strategy/Harper AI_AI-Operator-for-Fintech_Overview.pdf` → `harperOS/3_Commercial/`
-- Compared knowledge files with `harperOS/1_Knowledge-Base/` (moved unique, kept duplicates in archive)
-- Compared assistant files with `harperOS/2_Assistants-and-Workflows/` (moved unique, kept duplicates in archive)
+- Moved all 102 unique files to `XBTO AI/1_Knowledge-Base/` (preserving directory structure)
+- Compared files with `XBTO AI/1_Knowledge-Base/` (moved unique, kept duplicates in archive)
 
 **Step 3: Archive Location**
-- Created `harperOS/7_Archive/`
-- Created `harperOS/7_Archive/ARCHIVE_Harper-Legacy_2025-12-19/`
+- Created `XBTO AI/5_Archive/`
+- Created `XBTO AI/5_Archive/ARCHIVE_1_Knowledge-Base-SPACE_2025-12-19/`
 
 **Step 4: Archive Operation**
-- Moved remaining `Harper/` folder (only obsolete/duplicates) to archive
+- Moved remaining `1_Knowledge Base/` folder (only obsolete/duplicates) to archive
 - Verified: 0 unique files in archive
 
 **Step 5: Post-Archive Validation**
@@ -318,7 +311,7 @@ alwaysApply: true
 
 - [ ] **Step 1 Complete:** Content review performed and documented
 - [ ] **Step 2 Complete:** All valuable files moved to active location
-- [ ] **Step 3 Complete:** Archive location is correct (`harperOS/7_Archive/` or `[Brand]/5_Archive/` for other brands)
+- [ ] **Step 3 Complete:** Archive location is correct (`XBTO AI/5_Archive/`)
 - [ ] **Step 4 Complete:** Archive operation completed
 - [ ] **Step 5 Complete:** Post-archive validation passed
 - [ ] **Zero Unique Files:** Archive contains only duplicates/obsolete files

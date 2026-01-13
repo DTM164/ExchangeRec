@@ -84,13 +84,13 @@ python3 src/canva_assistant.py
 
 **Example Conversation:**
 ```
-You: "Create a LinkedIn post with harperOS branding, headline 'AI Transformation for Fintech', and a CTA button"
+You: "Create a LinkedIn post with XBTO branding, headline 'AI Transformation for Fintech', and a CTA button"
 
 Me: 
 1. Authenticates with Canva API
 2. Creates new design (LinkedIn Post template)
 3. Adds text elements with your content
-4. Applies harperOS brand colors
+4. Applies XBTO brand colors
 5. Adds CTA button
 6. Returns: "Design created! View at: [URL]"
 ```

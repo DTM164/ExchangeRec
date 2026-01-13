@@ -9,11 +9,6 @@
     "3_Strategy": "YOUR_STRATEGY_PAGE_ID_HERE",
     "System": "YOUR_SYSTEM_PAGE_ID_HERE"
   },
-  "brand_root_pages": {
-    "harper": "YOUR_HARPER_ROOT_PAGE_ID_HERE",
-    "Sanofi": "YOUR_SANOFI_ROOT_PAGE_ID_HERE",
-    "Uniswap": "YOUR_UNISWAP_ROOT_PAGE_ID_HERE"
-  },
   "sync_settings": {
     "_comment": "CRITICAL: sync_scope MUST contain all required root folders. This is a system-level invariant. Do not remove folders for targeted syncs - restore immediately after temporary changes.",
     "auto_sync_on_save": false,
@@ -21,9 +16,6 @@
       "XBTO AI/1_Knowledge-Base/",
       "XBTO AI/2_Assistants-and-Workflows/",
       "XBTO AI/3_Strategy/",
-      "harperOS/",
-      "Sanofi/",
-      "Uniswap/",
       "System/Playbooks/",
       "System/Standards/",
       "System/References/",
@@ -67,7 +59,7 @@
     "Each team member should have their own notion_config.json with their own token.",
     "Updated 2025-12-08: Nested pages mode - mirrors Cursor folder structure",
     "root_folder_pages maps Cursor root folders to Notion parent pages",
-    "brand_root_pages maps brand folders (harper, Sanofi, Uniswap) to their Notion root pages",
+    "root_folder_pages maps Cursor root folders to Notion parent pages",
     "Sub-folders created automatically as child pages",
     "Z_Inputs folders ARE synced (as placeholders with [Input] prefix)",
     "Z_Archive folders are excluded from sync"

@@ -234,7 +234,7 @@ Projects are outcomes, not tasks. Define what "done" looks like, then identify t
 - **Reference:** Stored in knowledge base or reference files
 - **Calendar:** Time-specific items in calendar system
 
-**Focus Order:** Harper > XBTO > Superkind > Personal (applies to all GTD lists)
+**Focus Order:** XBTO > Personal (applies to all GTD lists)
 
 ---
 

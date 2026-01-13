@@ -8,8 +8,8 @@ import json
 from pathlib import Path
 from datetime import datetime
 
-# Load harper config
-config_path = Path(__file__).parent.parent / 'config' / 'harper_notion_config.json'
+# Load XBTO config
+config_path = Path(__file__).parent.parent / 'config' / 'xbto_notion_config.json'
 with open(config_path, 'r') as f:
     config = json.load(f)
 

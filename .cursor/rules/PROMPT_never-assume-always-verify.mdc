@@ -94,8 +94,8 @@ alwaysApply: true
 User: "Do I have PRD and Instructions for second assistant?"
 
 AI Process:
-1. Identify expected location: MCG Consult/2_Assistants-and-Workflows/MCG_Analyste-de-Location/Cassidy/
-2. Verify folder exists: list_dir "MCG Consult/2_Assistants-and-Workflows"
+1. Identify expected location: XBTO AI/2_Assistants-and-Workflows/MK_Marketing/MK_SEO_Copywriter/Cassidy/
+2. Verify folder exists: list_dir "XBTO AI/2_Assistants-and-Workflows"
 3. Check for Analyste folder: find ... -name "*Analyste*"
 4. List files in folder: find ... -name "*.md" -o -name "*.docx"
 5. Report: "Folder exists: ✅ | PRD: ❌ Missing | Instructions: ❌ Missing"

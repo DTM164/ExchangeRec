@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Pull files from Notion page "4_Files-to-Import" (or "6_Files-to-Import" for harperOS)
+Pull files from Notion page "4_Files-to-Import"
 and save them to Cursor workspace.
 """
 
@@ -131,12 +131,8 @@ def main():
     
     # Determine folder name based on workspace
     workspace = config.get('workspace', 'xbto')
-    if workspace == 'harperOS':
-        import_folder_name = "6_Files-to-Import"
-        brand_folder = "harperOS"
-    else:
-        import_folder_name = "4_Files-to-Import"
-        brand_folder = "XBTO AI"
+    import_folder_name = "4_Files-to-Import"
+    brand_folder = "XBTO AI"
     
     # Find the parent page
     parent_page_id = config.get('xbto_ai_root_page_id') or config.get('xbto_ai_hq_page_id')

@@ -368,7 +368,7 @@ Find and replace these in Instructions and Schema:
 | `{{GPT_NAME}}` | Custom GPT name | "Competitive Tracker", "Vendor Database Updater" |
 | `{{DATABASE_NAME}}` | Notion database name | "Competitive Analysis", "Vendor Comparison" |
 | `{{DATABASE_ID}}` | Your Notion database ID | `2a7a4e19626780b7b119fefee19c2704` |
-| `{{COLUMN_1}}`, `{{COLUMN_2}}` | Your table columns | "Uniswap", "PancakeSwap" OR "Salesforce", "HubSpot" |
+| `{{COLUMN_1}}`, `{{COLUMN_2}}` | Your table columns | "XBTO", "Competitor" OR "Salesforce", "HubSpot" |
 | `{{NOTION_PROPERTY_1}}` | Notion property name | Must match exactly (case-sensitive) |
 | `{{ENTITY_A}}`, `{{ENTITY_B}}` | Entity names | "Company A", "Product A", "Market A" |
 | `{{DESCRIPTION_OF_DATA}}` | What data this tracks | "Competitive metrics", "Feature comparison" |
@@ -383,15 +383,15 @@ To find Notion property names:
 1. Open your Notion database
 2. Hover over column header
 3. Click "..." → "Edit property"
-4. Note the exact property name (e.g., "Uniswap", "Last Updated", "Delta")
+4. Note the exact property name (e.g., "XBTO", "Last Updated", "Delta")
 
 **Example mapping**:
 ```
 CSV Column         → Notion Property Name
 -----------------------------------------------
 Name               → Name (title)
-Uniswap            → Uniswap (text)
-PancakeSwap        → Pancakeswap (text)
+XBTO               → XBTO (text)
+Competitor         → Competitor (text)
 Last Updated       → Last Updated (date)
 Delta              → Delta (checkbox or select)
 ```
@@ -446,8 +446,8 @@ Match Notion property types to your data:
 
 ## Real-World Example: Competitive Positioning Tracker
 
-**Database**: Notion database tracking Uniswap vs. competitors  
-**Columns**: Name, Uniswap, Pancakeswap, Last Updated, Delta  
+**Database**: Notion database tracking XBTO vs. competitors  
+**Columns**: Name, XBTO, Competitor, Last Updated, Delta  
 **Rows**: ~50 dimensions (positioning, social, market, web, press)  
 **Frequency**: Monthly updates  
 **Combined with**: `Research-to-Table_Agent-Mode` + `Comparative-Analysis-to-Report_CustomGPT`

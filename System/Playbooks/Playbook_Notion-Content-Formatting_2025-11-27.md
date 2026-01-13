@@ -111,7 +111,7 @@
 
 - **Bold text (`**Document Title**`):** Main document title (NOT a heading - prevents wasting H1)
 - **H1 (`#`):** Major sections (Executive Summary, Competitive Landscape, Key Highlights, SWOT, Recommendations, "1. Laws, Regulations and Rule Books")
-- **H2 (`##`):** Subsections (Market positioning, Where Uniswap leads, Strengths, Immediate actions, "What This Section Covers", "Why This Matters", "Key Information", "Operational Details")
+- **H2 (`##`):** Subsections (Market positioning, Competitive advantages, Strengths, Immediate actions, "What This Section Covers", "Why This Matters", "Key Information", "Operational Details")
 - **H3 (`###`):** Detailed breakdowns (Scale leaders, Network coverage, Fee perception, Homepage messaging, "Current Process", "Behavior-Based Rules")
 - **Bold text (`**Header:**`)**: Granular sub-headers within H3 sections (as necessary)
 **MANDATORY**: 1. Main title is bold text (never H1) 2. First content section is H1 (not H2) 3. Always follow H1 → H2 → H3 → Bold hierarchy. Never skip levels.
@@ -407,7 +407,7 @@ And always add one of these **guardrails**:
 
 - **Bold text (`**Document Title**`):** Main document title (NOT a heading - prevents wasting H1)
 - **H1 (`#`):** Major sections (Executive Summary, Competitive Landscape, Key Highlights, SWOT, Recommendations, "1. Laws, Regulations and Rule Books")
-- **H2 (`##`):** Subsections (Market positioning, Where Uniswap leads, Strengths, Immediate actions, "What This Section Covers", "Why This Matters", "Key Information", "Operational Details")
+- **H2 (`##`):** Subsections (Market positioning, Competitive advantages, Strengths, Immediate actions, "What This Section Covers", "Why This Matters", "Key Information", "Operational Details")
 - **H3 (`###`):** Detailed breakdowns (Scale leaders, Network coverage, Fee perception, Homepage messaging, "Current Process", "Behavior-Based Rules")
 - **Bold text (`**Header:**`)**: Granular sub-headers within H3 sections (as necessary)
 **MANDATORY**: 1. Main title is bold text (never H1) 2. First content section is H1 (not H2) 3. Always follow H1 → H2 → H3 → Bold hierarchy. Never skip levels.

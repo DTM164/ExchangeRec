@@ -156,7 +156,7 @@ async def brief_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         
         # Get today's calendar
         try:
-            calendar_service = get_calendar_service(account='harper')
+            calendar_service = get_calendar_service(account='xbto')
             events = get_events(
                 calendar_service,
                 time_min=today,
@@ -237,8 +237,8 @@ async def tasks_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         # Build response
         response = "📋 **Open Tasks:**\n\n"
         
-        # Focus order: Harper > XBTO > Superkind > Personal
-        focus_order = ['Harper', 'XBTO', 'Superkind', 'Personal']
+        # Focus order: XBTO > Personal
+        focus_order = ['XBTO', 'Personal']
         for category in focus_order:
             if category in by_category:
                 response += f"**{category}:**\n"
@@ -278,7 +278,7 @@ async def add_task_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         if not args:
             await update.message.reply_text(
                 "Usage: /add <task> [--category X] [--priority Y] [--due YYYY-MM-DD]\n\n"
-                "Example: /add Review deck --category Harper --priority High --due 2025-12-15"
+                "Example: /add Review deck --category XBTO --priority High --due 2025-12-15"
             )
             return
         
@@ -377,7 +377,7 @@ async def calendar_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         today = datetime.now()
         
         # Get calendar events
-        calendar_service = get_calendar_service(account='harper')
+        calendar_service = get_calendar_service(account='xbto')
         events = get_events(
             calendar_service,
             time_min=today,

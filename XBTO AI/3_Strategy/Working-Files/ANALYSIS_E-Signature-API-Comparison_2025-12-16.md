@@ -19,7 +19,7 @@ Status: For Review
 
 **For XBTO:** Already using Dropbox Sign and DocuSign. Recommend standardizing on **Dropbox Sign API** for cost savings.
 
-**For harper:** Can use **Dropbox Sign free tier** (3 signatures/month) for initial testing, then upgrade to Essentials ($15/month) if needed.
+**For small volume:** Can use **Dropbox Sign free tier** (3 signatures/month) for initial testing, then upgrade to Essentials ($15/month) if needed.
 
 **Cost Comparison:**
 - BoldSign: $0.75/envelope (most cost-effective)
@@ -189,33 +189,6 @@ Status: For Review
 
 ---
 
-## For harper
-
-**Recommendation:** **Start with Dropbox Sign free tier, upgrade to Essentials if needed**
-
-**Free Tier (3 signatures/month):**
-- Sufficient for initial testing
-- Includes audit trail, status notifications
-- No templates (must create each document manually)
-
-**Essentials Plan ($15/month):**
-- Upgrade when needing 4+ signatures/month
-- Includes templates (saves time)
-- Unlimited signatures
-- API access
-
-**Alternative:** **BoldSign pay-as-you-go**
-- If volume is unpredictable
-- $0.75 per envelope (no monthly fee)
-- Unlimited templates included
-
-**Why not DocuSign for harper:**
-- Too expensive for small volume
-- Overkill for harper's needs
-- $45/month minimum vs. $15/month (Dropbox Sign) or $0.75/envelope (BoldSign)
-
----
-
 ## Integration Approach
 
 ### Direct API Integration (Python)
@@ -271,7 +244,7 @@ response = client.send_signature_request(
 2. Test API integration in Python (document_signing.py)
 3. Compare with existing DocuSign workflow
 
-**For harper:**
+**For small volume:**
 1. Sign up for Dropbox Sign free tier
 2. Test basic signature workflow
 3. Evaluate if 3 signatures/month is sufficient
@@ -283,7 +256,7 @@ response = client.send_signature_request(
 2. Update document_signing.py script
 3. Create internal policy (Dropbox Sign for internal, DocuSign for high-value clients)
 
-**For harper:**
+**For small volume:**
 1. Integrate Dropbox Sign API into Cursor
 2. Set up Zapier connection for Cassidy (if needed)
 3. Upgrade to Essentials plan if volume exceeds free tier
@@ -295,7 +268,7 @@ response = client.send_signature_request(
 2. Migrate low-priority DocuSign workflows to Dropbox Sign
 3. Track cost savings
 
-**For harper:**
+**For small volume:**
 1. Evaluate volume and cost
 2. Consider BoldSign if volume is unpredictable (pay-as-you-go)
 
@@ -329,7 +302,7 @@ response = client.send_signature_request(
 2. **Compare with DocuSign:** Run parallel test with existing XBTO DocuSign workflow
 3. **Measure cost savings:** Calculate potential savings by migrating to Dropbox Sign
 4. **Implement integration:** Update document_signing.py with Dropbox Sign API
-5. **Deploy for harper:** Set up free tier for harper, upgrade if needed
+5. **Deploy for small volume:** Set up free tier, upgrade if needed
 
 ---
 

@@ -402,7 +402,7 @@ Main/
 
 ---
 
-## Alignment with Harper Framework
+## Alignment with AI Operating Model Framework
 
 **Capture → Codify → Automate**
 

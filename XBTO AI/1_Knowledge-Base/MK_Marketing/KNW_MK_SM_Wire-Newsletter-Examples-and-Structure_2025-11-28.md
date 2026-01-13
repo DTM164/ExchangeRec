@@ -30,7 +30,7 @@
 
 ### 4. Case Study
 
-**Definition:** Company/protocol spotlight with portfolio implications (MicroStrategy, BlackRock, Uniswap)
+**Definition:** Company/protocol spotlight with portfolio implications (MicroStrategy, BlackRock)
 
 **Characteristics:**
 
@@ -677,7 +677,7 @@ Every Wire falls into one of these five archetypes. Identify the archetype befor
 
 ### 4. Case Study
 
-**Definition:** Company/protocol spotlight with portfolio implications (MicroStrategy, BlackRock, Uniswap)
+**Definition:** Company/protocol spotlight with portfolio implications (MicroStrategy, BlackRock)
 
 **Characteristics:**
 
@@ -848,7 +848,7 @@ Every Wire falls into one of these five archetypes. Identify the archetype befor
 
 ### 4. Case Study
 
-**Definition:** Company/protocol spotlight with portfolio implications (MicroStrategy, BlackRock, Uniswap)
+**Definition:** Company/protocol spotlight with portfolio implications (MicroStrategy, BlackRock)
 
 **Characteristics:**
 
@@ -1189,7 +1189,7 @@ Every Wire falls into one of these five archetypes. Identify the archetype befor
 
 ### 4. Case Study
 
-**Definition:** Company/protocol spotlight with portfolio implications (MicroStrategy, BlackRock, Uniswap)
+**Definition:** Company/protocol spotlight with portfolio implications (MicroStrategy, BlackRock)
 
 **Characteristics:**
 

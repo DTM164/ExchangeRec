@@ -8,7 +8,7 @@ Last-Updated: 2025-12-02
 
 **Master-Copilot should:** 1. **Extract Assistant Name** - Parse from prompt 2. **Identify Platform** - Cassidy, CustomGPT, Gemini 3. **Detect References** - Existing instructions, similar assistants 4. **Identify Requirements** - Examples, integrations, features 5. **Understand Workflow Context** - Relationships, dependencies
 
-**Master-Copilot should ask (if missing):** 1. **Department** - Which department? (BD, CS, HR, MK, RC, BU, IP, etc.) 2. **Brand** - Which brand? (XBTO AI, UNI, Harper) 3. **Purpose** - What problem does this solve? What will it do? 4. **Baseline Reference** - "Build upon X assistant" (if applicable) 5. **Specific Requirements** - Examples, integrations, features
+**Master-Copilot should ask (if missing):** 1. **Department** - Which department? (BD, CS, HR, MK, RC, BU, IP, etc.) 2. **Brand** - Which brand? (XBTO AI) 3. **Purpose** - What problem does this solve? What will it do? 4. **Baseline Reference** - "Build upon X assistant" (if applicable) 5. **Specific Requirements** - Examples, integrations, features
 
 ### Step 1: Requirements Gathering
 
@@ -205,7 +205,7 @@ Analyze how the user starts prompts when kickstarting new copilots to inform Mas
 
 **Master-Copilot should:** 1. **Extract Assistant Name** - Parse from prompt 2. **Identify Platform** - Cassidy, CustomGPT, Gemini 3. **Detect References** - Existing instructions, similar assistants 4. **Identify Requirements** - Examples, integrations, features 5. **Understand Workflow Context** - Relationships, dependencies
 
-**Master-Copilot should ask (if missing):** 1. **Department** - Which department? (BD, CS, HR, MK, RC, BU, IP, etc.) 2. **Brand** - Which brand? (XBTO AI, UNI, Harper) 3. **Purpose** - What problem does this solve? What will it do? 4. **Baseline Reference** - "Build upon X assistant" (if applicable) 5. **Specific Requirements** - Examples, integrations, features
+**Master-Copilot should ask (if missing):** 1. **Department** - Which department? (BD, CS, HR, MK, RC, BU, IP, etc.) 2. **Brand** - Which brand? (XBTO AI) 3. **Purpose** - What problem does this solve? What will it do? 4. **Baseline Reference** - "Build upon X assistant" (if applicable) 5. **Specific Requirements** - Examples, integrations, features
 
 ### Step 1: Requirements Gathering
 

@@ -179,7 +179,7 @@ Before creating research/analysis documents:
 - Repeating problem statements in multiple sections
 - Repeating solution details in multiple places
 - Repeating research findings across multiple research documents
-- Repeating "For ADRI's Context" or similar contextual information that's already in another document
+- Repeating contextual information that's already in another document
 - **Repeating specific facts/numbers** (e.g., "11 locations" appears 3 times - should be ONCE)
 - **Repeating same question/answer examples** (e.g., "Which vendor should we use for category X?" appears in both "The Job" and "How It Works" - should be ONCE)
 - **Repeating same phrases** (e.g., "data galore", "wealth of data", "extensive data" - should be ONCE)
@@ -288,7 +288,7 @@ If you catch yourself repeating information:
 ## Reference: "On Writing Well" Principles
 
 **For deeper understanding of rewriting and simplicity principles referenced in this rule, see:**
-- `KNW_IP_Writing_On-Writing-Well-Principles_2025-12-16.md` - Complete guide to Zinsser's principles aligned with harperOS standards
+- `KNW_IP_Writing_On-Writing-Well-Principles_2025-12-16.md` - Complete guide to Zinsser's principles aligned with XBTO AI standards
 
 **Key Zinsser principles integrated:**
 - Rewriting: Writing is rewriting - the first draft is just the beginning

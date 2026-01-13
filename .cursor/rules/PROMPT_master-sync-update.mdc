@@ -114,18 +114,17 @@ alwaysApply: false
 
 **Total Files Requiring Updates:**
 
-### Category 1: Config Files (7 files - CRITICAL)
-1. `System/Infrastructure/Cursor-Notion-Sync/config/harper_notion_config.json`
-2. `System/Infrastructure/Cursor-Notion-Sync/config/xbto_notion_config.json`
-3. `System/Infrastructure/Cursor-Notion-Sync/config/notion_config.json` (if exists)
-4. `System/Infrastructure/Cursor-Notion-Sync/config/notion_config.template.json`
-5. Archive configs (if any)
+### Category 1: Config Files (4 files - CRITICAL)
+1. `System/Infrastructure/Cursor-Notion-Sync/config/xbto_notion_config.json`
+2. `System/Infrastructure/Cursor-Notion-Sync/config/notion_config.json` (if exists)
+3. `System/Infrastructure/Cursor-Notion-Sync/config/notion_config.template.json`
+4. Archive configs (if any)
 
 **What to update:**
 - `sync_scope` paths (add/remove folders)
 - `exclude_patterns` (add/remove patterns)
 - `root_folder_pages` mappings (if folder names change)
-- Brand-specific folder mappings (e.g., `3_Commercial` for harperOS, `3_Strategy` for XBTO)
+- Folder mappings (e.g., `3_Strategy` for XBTO AI)
 
 ### Category 2: Python Scripts (6 files - CRITICAL)
 1. `System/Infrastructure/Cursor-Notion-Sync/src/cursor_to_notion_sync.py`
@@ -168,7 +167,6 @@ alwaysApply: false
 - Folder naming conventions
 - Exclude patterns examples
 - Archive location references
-- Brand-specific folder names (harperOS vs XBTO)
 
 ### Category 4: Manifest File (1 file - CRITICAL)
 1. `System/Infrastructure/Cursor-Notion-Sync/src/sync_manifest.json`
@@ -178,7 +176,6 @@ alwaysApply: false
 - Update folder name variations (e.g., `1_Knowledge Base` → `1_Knowledge-Base`)
 - Update System paths (if System folder moves)
 - Update Archive paths (if Archive folder renamed)
-- Update brand-specific paths (e.g., `harperOS/3_Strategy/` → `harperOS/3_Commercial/`)
 
 ### Category 5: Documentation (21+ files - CRITICAL)
 - All `.md` files in `System/Playbooks/`
@@ -251,7 +248,6 @@ alwaysApply: false
 - What paths changed? (e.g., old paths vs. new paths)
 - What exclude patterns changed? (e.g., new patterns added)
 - What sync scope changed? (e.g., new folders added/removed)
-- What brand-specific changes? (e.g., harperOS `3_Strategy` → `3_Commercial`)
 
 **Validation Checkpoint:**
 - [ ] All changes documented
@@ -316,9 +312,8 @@ alwaysApply: false
 
 **Specific Checks (from audit findings):**
 - ✅ All config files have `"**/Archive/**"` exclusion (not just `Z_Archive`)
-- ✅ harperOS configs have `"**/7_Archive/**"` exclusion
-- ✅ XBTO configs have `"**/5_Archive/**"` exclusion
-- ✅ `root_folder_pages` includes brand-specific mappings (e.g., `"3_Commercial"` for harperOS, `"3_Strategy"` for XBTO)
+- ✅ XBTO AI configs have `"**/5_Archive/**"` exclusion
+- ✅ `root_folder_pages` includes folder mappings (e.g., `"3_Strategy"` for XBTO AI)
 - ✅ `sync_scope` includes all required folders (not too broad, not too narrow)
 - ✅ No old references found in audit (verify with grep if audit found any)
 
@@ -327,7 +322,7 @@ alwaysApply: false
 - [ ] JSON syntax valid
 - [ ] Sync scope correct (all required folders present)
 - [ ] Exclude patterns correct (Archive folders excluded)
-- [ ] Brand-specific mappings correct (harperOS vs XBTO)
+- [ ] Folder mappings correct (XBTO AI structure)
 - [ ] All issues from audit fixed
 
 **BLOCKING:** Cannot proceed to Step 4 until all config files are updated.
@@ -338,10 +333,10 @@ alwaysApply: false
 
 **Process:**
 1. Review fix list from Step 2 (what Python script issues were found)
-2. Update `BASE_PATH` calculation (if needed - verify level count: 5 for System at root, 6 if System in harperOS/)
-3. Update hardcoded path references (no `harperOS/System/` or `XBTO AI/System/`)
+2. Update `BASE_PATH` calculation (if needed - verify level count: 5 for System at root)
+3. Update hardcoded path references (no `XBTO AI/System/`)
 4. Update folder name references (use canonical names: `1_Knowledge-Base`, `2_Assistants-and-Workflows`, `0_Inputs`)
-5. Update archive references (`Archive`, `5_Archive`, `7_Archive` - brand-specific)
+5. Update archive references (`Archive`, `5_Archive`)
 6. **CRITICAL:** Update comments with old paths (must check comments explicitly - audit found issues here)
 7. Update normalization function mappings (explicit rename mappings for word-level renames)
 8. Update root folder mappings (e.g., `3_Commercial` vs `3_Strategy`)
@@ -349,9 +344,9 @@ alwaysApply: false
 
 **Specific Checks (from audit findings):**
 - ✅ `BASE_PATH` calculation correct (verify level count matches System location)
-- ✅ No hardcoded `harperOS/System/` or `XBTO AI/System/` paths
+- ✅ No hardcoded `XBTO AI/System/` paths
 - ✅ Folder references use canonical names (hyphen, not space)
-- ✅ Archive references use correct brand-specific names
+- ✅ Archive references use correct names (`5_Archive`)
 - ✅ **Comments checked explicitly** (grep for old patterns in comments - audit found 8 issues here)
 - ✅ Normalization functions have explicit rename mappings (e.g., `'2_Assistants-and-Agents': '2_Assistants-and-Workflows'`)
 - ✅ Root folder mappings handle brand-specific folders
@@ -378,14 +373,11 @@ alwaysApply: false
 3. Migrate all old path references to new paths (based on audit findings)
 4. Handle nested structure (if manifest has nested keys)
 5. Update folder name variations (space → hyphen, Agents → Workflows)
-6. Update brand-specific paths (e.g., `harperOS/3_Strategy/` → `harperOS/3_Commercial/`)
-7. Verify zero old references
+6. Verify zero old references
 
 **Specific Checks (from audit findings):**
 - ✅ All `1_Knowledge Base` → `1_Knowledge-Base` (space to hyphen)
 - ✅ All `2_Assistants-and-Agents` → `2_Assistants-and-Workflows` (if applicable)
-- ✅ All `harperOS/3_Strategy/` → `harperOS/3_Commercial/` (if applicable)
-- ✅ All `harperOS/5_Archive/` → `harperOS/7_Archive/` (if applicable)
 - ✅ All System paths updated (if System moved)
 - ✅ Zero old references (verify with grep: `grep -E "old_pattern" sync_manifest.json` returns no results)
 - ✅ All issues from audit fixed
@@ -408,19 +400,19 @@ alwaysApply: false
 
 **Process:**
 1. Review fix list from Step 2 (what Cursor rule issues were found)
-2. Update folder structure examples (6 folders for standard, 8 for harperOS)
+2. Update folder structure examples (6 folders for XBTO AI)
 3. Update path references (System at root, not in brand folders)
-4. Update naming conventions (hyphen in `1_Knowledge-Base`, `harperOS` with OS)
+4. Update naming conventions (hyphen in `1_Knowledge-Base`)
 5. Update exclude patterns examples (Archive exclusion)
-6. Update archive location references (brand-specific: `5_Archive` vs `7_Archive`)
-7. Update brand-specific folder names (harperOS `3_Commercial` vs XBTO `3_Strategy`)
+6. Update archive location references (`5_Archive`)
+7. Update folder names (XBTO AI `3_Strategy`)
 
 **Specific Checks (from audit findings):**
-- ✅ System folder location correct (`System/` at root, not `harperOS/System/`)
-- ✅ Folder structure documented correctly (6 folders standard, 8 for harperOS)
+- ✅ System folder location correct (`System/` at root)
+- ✅ Folder structure documented correctly (6 folders for XBTO AI)
 - ✅ Knowledge-Base uses hyphen (not space)
-- ✅ Archive references use brand-specific names
-- ✅ Brand-specific folders documented (harperOS vs XBTO)
+- ✅ Archive references use correct names (`5_Archive`)
+- ✅ Folder structure documented (XBTO AI structure)
 - ✅ No old references found in audit (verify with grep if audit found any)
 - ✅ All issues from audit fixed
 
@@ -447,10 +439,10 @@ alwaysApply: false
 6. Verify zero old references
 
 **Specific Checks (from audit findings):**
-- ✅ No old System paths (`harperOS/System/`, `XBTO AI/System/`, `System/1_Governance/`, `System/2_Assets/`)
+- ✅ No old System paths (`XBTO AI/System/`, `System/1_Governance/`, `System/2_Assets/`)
 - ✅ No old folder names (`0_Downloads`, `2_Assistants-and-Agents`, `1_Knowledge Base`)
-- ✅ Examples use canonical names (hyphen, harperOS with OS)
-- ✅ Brand-specific differences documented
+- ✅ Examples use canonical names (hyphen)
+- ✅ Folder structure documented (XBTO AI structure)
 - ✅ All issues from audit fixed
 
 **Validation Checkpoint:**
@@ -552,57 +544,57 @@ alwaysApply: false
 
    **A. Static Analysis (Code/Config/Manifest/Documentation):**
    
-   **A1. Config Files (7 files - CRITICAL):**
-   - [ ] Check for old references using grep: `grep -E "harperOS/System|XBTO AI/System|System/1_Governance|System/2_Assets|0_Downloads|2_Assistants-and-Agents|1_Knowledge Base|harperOS/3_Strategy|harperOS/5_Archive|harper/" config/*.json`
+   **A1. Config Files (4 files - CRITICAL):**
+   - [ ] Check for old references using grep: `grep -E "XBTO AI/System|System/1_Governance|System/2_Assets|0_Downloads|2_Assistants-and-Agents|1_Knowledge Base" config/*.json`
    - [ ] Verify `sync_scope` contains new folder names (not old names)
    - [ ] Verify `exclude_patterns` includes `"**/Archive/**"` (not just `Z_Archive`)
-   - [ ] Verify `exclude_patterns` includes brand-specific Archive (`"**/7_Archive/**"` for harperOS, `"**/5_Archive/**"` for XBTO)
-   - [ ] Verify `root_folder_pages` includes brand-specific mappings (`"3_Commercial"` for harperOS, `"3_Strategy"` for XBTO)
-   - [ ] Verify no old references to `0_Downloads`, `2_Assistants-and-Agents`, `harperOS/System/`, `XBTO AI/System/`
-   - [ ] Verify `sync_scope` is not too broad (not just `"harperOS/"` but specific folders)
+   - [ ] Verify `exclude_patterns` includes Archive exclusion (`"**/5_Archive/**"` for XBTO AI)
+   - [ ] Verify `root_folder_pages` includes folder mappings (`"3_Strategy"` for XBTO AI)
+   - [ ] Verify no old references to `0_Downloads`, `2_Assistants-and-Agents`, `XBTO AI/System/`
+   - [ ] Verify `sync_scope` is not too broad (specific folders, not just `"XBTO AI/"`)
    - [ ] Verify all required folders present in `sync_scope`
    
    **A2. Python Scripts (6 files - CRITICAL):**
-   - [ ] Check BASE_PATH calculations (verify level count: 5 for System at root, 6 if System in harperOS/)
-   - [ ] Check hardcoded paths (no `harperOS/System/` or `XBTO AI/System/`)
-   - [ ] Check folder references (use canonical names: `0_Inputs`, `1_Knowledge-Base`, `2_Assistants-and-Workflows`, `4_Cassidy-Files-Imports`, `5_Archive`/`7_Archive`)
+   - [ ] Check BASE_PATH calculations (verify level count: 5 for System at root)
+   - [ ] Check hardcoded paths (no `XBTO AI/System/`)
+   - [ ] Check folder references (use canonical names: `0_Inputs`, `1_Knowledge-Base`, `2_Assistants-and-Workflows`, `4_Files-to-Import`, `5_Archive`)
    - [ ] **CRITICAL:** Check comments for old references (must check explicitly - grep comments)
    - [ ] Check normalization functions exist (`normalize_title_for_matching()`, `_normalize_path_for_manifest()`)
    - [ ] Check normalization functions have explicit rename mappings (word-level renames like "Agents" → "Workflows")
-   - [ ] Check root folder mappings handle brand-specific folders (`3_Commercial` vs `3_Strategy`)
-   - [ ] Verify no old patterns in code: `grep -E "2_Assistants-and-Agents|1_Knowledge Base|0_Downloads|harperOS/System|XBTO AI/System|harperOS/3_Strategy|harperOS/5_Archive|harper/" src/*.py`
+   - [ ] Check root folder mappings handle folder structure (`3_Strategy` for XBTO AI)
+   - [ ] Verify no old patterns in code: `grep -E "2_Assistants-and-Agents|1_Knowledge Base|0_Downloads|XBTO AI/System" src/*.py`
    
    **A3. Cursor Rules (15+ files - CRITICAL):**
-   - [ ] Check System folder location (`System/` at root, not `harperOS/System/`)
-   - [ ] Check folder structure (6 folders documented for standard, 8 for harperOS)
+   - [ ] Check System folder location (`System/` at root)
+   - [ ] Check folder structure (6 folders documented for XBTO AI)
    - [ ] Check template paths (`System/Templates/`, not `System/2_Assets/Templates/`)
-   - [ ] Check for old folder name references: `grep -E "2_Assistants-and-Agents|1_Knowledge Base|0_Downloads|harperOS/System|XBTO AI/System|System/1_Governance|System/2_Assets|harperOS/3_Strategy|harperOS/5_Archive|harper/" .cursor/rules/*.mdc`
+   - [ ] Check for old folder name references: `grep -E "2_Assistants-and-Agents|1_Knowledge Base|0_Downloads|XBTO AI/System|System/1_Governance|System/2_Assets" .cursor/rules/*.mdc`
    - [ ] Verify Knowledge-Base uses hyphen (not space)
-   - [ ] Verify Archive references use brand-specific names
-   - [ ] Verify brand-specific folders documented
+   - [ ] Verify Archive references use correct names (`5_Archive`)
+   - [ ] Verify folder structure documented (XBTO AI structure)
    
    **A4. Manifest File (1 file - CRITICAL):**
-   - [ ] Verify zero old path references: `grep -E "2_Assistants-and-Agents|1_Knowledge Base|0_Downloads|harperOS/System|XBTO AI/System|harperOS/3_Strategy|harperOS/5_Archive|harper/" sync_manifest.json`
+   - [ ] Verify zero old path references: `grep -E "2_Assistants-and-Agents|1_Knowledge Base|0_Downloads|XBTO AI/System" sync_manifest.json`
    - [ ] Check for folder name variations (space vs hyphen, Agents vs Workflows)
-   - [ ] Verify all paths use canonical format (hyphen, harperOS with OS)
+   - [ ] Verify all paths use canonical format (hyphen)
    - [ ] Check for old paths with Notion page IDs (could cause duplicates on pull)
    - [ ] Verify manifest normalization handles variations
    - [ ] Count total files in manifest (should match or exceed original after migration)
    
    **A5. Documentation Files (21+ files - CRITICAL):**
-   - [ ] Verify zero old references: `grep -r "harperOS/System|XBTO AI/System|System/1_Governance|System/2_Assets|0_Downloads|2_Assistants-and-Agents|1_Knowledge Base|harperOS/3_Strategy|harperOS/5_Archive|harper/" System/Playbooks System/References System/Templates`
+   - [ ] Verify zero old references: `grep -r "XBTO AI/System|System/1_Governance|System/2_Assets|0_Downloads|2_Assistants-and-Agents|1_Knowledge Base" System/Playbooks System/References System/Templates`
    - [ ] Check folder structure examples are accurate
    - [ ] Check path references in examples
    - [ ] Check shell script examples with old paths
    
    **A6. Sync Scope Validation:**
    - [ ] Verify all required folders present in `sync_scope`
-   - [ ] Verify not too broad (not just `"harperOS/"` but specific folders)
-   - [ ] Verify brand-specific folders included (`harperOS/3_Commercial/`, `XBTO AI/3_Strategy/`)
+   - [ ] Verify not too broad (not just `"XBTO AI/"` but specific folders)
+   - [ ] Verify folders included (`XBTO AI/3_Strategy/`)
    - [ ] Verify System subfolders included (if applicable)
    
    **A7. BASE_PATH Calculations:**
-   - [ ] Verify correct level count (5 for System at root, 6 if System in harperOS/)
+   - [ ] Verify correct level count (5 for System at root)
    - [ ] Verify all core scripts have BASE_PATH calculation
    - [ ] Test BASE_PATH resolves to workspace root correctly
    
@@ -621,7 +613,7 @@ alwaysApply: false
    - [ ] Test `_normalize_path_for_manifest()` with folder rename examples
    - [ ] Verify explicit rename mappings exist (not just character-level normalization)
    - [ ] Test with space vs hyphen variations (`1_Knowledge Base` vs `1_Knowledge-Base`)
-   - [ ] Test with brand name variations (`harper` vs `harperOS`)
+   - [ ] Test with folder name variations (space vs hyphen)
    
    **B2. Pull Operation Testing:**
    - [ ] Verify pull operation (line 860: `file_path.parent.mkdir()`) does not recreate old folders
@@ -699,7 +691,7 @@ alwaysApply: false
 - **Pull operation behavior must be verified** - Line 860 creates folders from manifest paths
 - **Notion structure must be verified** - Old folders in Notion can cause pull operations to recreate old folders
 - **Config files must have Archive exclusion** - Not just `Z_Archive`, but `Archive` and brand-specific
-- **Brand-specific folders must be handled** - harperOS `3_Commercial` vs XBTO `3_Strategy`, `7_Archive` vs `5_Archive`
+- **Folder structure must be handled** - XBTO AI `3_Strategy`, `5_Archive`
 - **0_Inputs structure must be verified** - SIMPLE: Commercial/, Finance/, Operations/ only
 - **Documentation priority upgraded** - From MEDIUM to CRITICAL (found 8 files with old references)
 - **Diagnostic audit before updates** - Prevents incorrect updates, ensures fixes are based on complete knowledge

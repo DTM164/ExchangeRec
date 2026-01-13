@@ -69,7 +69,7 @@ Highlight 3-5 key metrics for each entity showing trends.
 
 ### Step 1: Replace Placeholders
 
-| Placeholder | Replace With | Example | |-------------|--------------|---------| | `{{GPT_NAME}}` | Custom GPT name | "Competitive Insights Generator" | | `{{ENTITY_A}}` | First entity (your company) | "Salesforce", "Uniswap", "Product A" | | `{{ENTITY_B}}` | Second entity (competitor) | "HubSpot", "PancakeSwap", "Product B" | | `{{TABLE_1_DESCRIPTION}}` | What table 1 contains | "Marketing positioning data" | | `{{REPORT_TYPE}}` | Type of report | "Competitive Positioning Report", "Vendor Comparison" | | `{{SOURCE_TYPE}}` | Source category | "Competitive Positioning", "Procurement" | | `{{TEAM}}` | Your team | "Marketing", "Product", "Procurement" |
+| Placeholder | Replace With | Example | |-------------|--------------|---------| | `{{GPT_NAME}}` | Custom GPT name | "Competitive Insights Generator" | | `{{ENTITY_A}}` | First entity (your company) | "Salesforce", "XBTO", "Product A" | | `{{ENTITY_B}}` | Second entity (competitor) | "HubSpot", "Competitor", "Product B" | | `{{TABLE_1_DESCRIPTION}}` | What table 1 contains | "Marketing positioning data" | | `{{REPORT_TYPE}}` | Type of report | "Competitive Positioning Report", "Vendor Comparison" | | `{{SOURCE_TYPE}}` | Source category | "Competitive Positioning", "Procurement" | | `{{TEAM}}` | Your team | "Marketing", "Product", "Procurement" |
 
 ### Step 2: Define Analysis Themes
 
@@ -115,46 +115,46 @@ This report combines 2 inputs to deliver insights and recommendations.
 
 ## Snapshot (what matters)
 
-- Where Uniswap likely wins: broader chain coverage, developer tools, and a clear "fewer headaches" story (gasless swaps, MEV protection).
-- Where PancakeSwap likely wins: "best price/earn" marketing, native Bridge/Buy, and perpetuals visibility.
-- What to consider: surface price proof where comparable, make "reduced hassle" outcomes obvious, and route Bridge/Buy via partners.
+- Where {{ENTITY_A}} likely wins: {{brief_summary}}
+- Where {{ENTITY_B}} likely wins: {{brief_summary}}
+- What to consider: {{2-3_actionable_recommendations}}
 ---
 
-## How each positions itself (Uniswap first)
+## How each positions itself ({{ENTITY_A}} first)
 
 ### What both emphasize
 
-- Uniswap and PancakeSwap both market multi‑chain access.
-- Uniswap supports ~15+ networks; PancakeSwap ~8+.
-- Both use "trusted" framing via usage and volume metrics.
+- {{ENTITY_A}} and {{ENTITY_B}} both market {{overlap_1}}.
+- {{ENTITY_A}} supports {{feature_A}}; {{ENTITY_B}} {{feature_B}}.
+- Both use "{{common_positioning}}" framing via {{metrics}}.
 ### Reduced‑hassle outcomes
 
-- Uniswap highlights "gasless swaps + MEV protection" as predictability and fewer failed swaps.
-- PancakeSwap does not lead with a reduced‑hassle message in first‑fold content.
+- {{ENTITY_A}} highlights "{{differentiator_A}}" as predictability and {{benefit}}.
+- {{ENTITY_B}} does not lead with a reduced‑hassle message in first‑fold content.
 ### Price and earning
 
-- Uniswap explains fee tiers; the price story is present but less overt in hero messaging.
-- PancakeSwap pushes "best price" with 0.01% fee claims and high APR examples.
+- {{ENTITY_A}} explains {{pricing_model_A}}; the price story is present but less overt in hero messaging.
+- {{ENTITY_B}} pushes "{{pricing_message_B}}" with {{claims}}.
 ---
 
 ## Perceived SWOT
 
-### Strengths (Uniswap)
+### Strengths ({{ENTITY_A}})
 
-- Wide network coverage, strong developer ecosystem, and Trading API.
-- **Possible action**: Continue highlighting developer tools in messaging for technical audiences.
-### Weaknesses (Uniswap)
+- {{strength_1}}
+- **Possible action**: {{recommendation}}
+### Weaknesses ({{ENTITY_A}})
 
-- Price story less prominent than competitor; may lose price-sensitive users.
-- **Possible action**: Consider surfacing fee comparisons or "best price" proof points where competitive.
-### Opportunities (Uniswap)
+- {{weakness_1}}
+- **Possible action**: {{recommendation}}
+### Opportunities ({{ENTITY_A}})
 
-- PancakeSwap's native Bridge/Buy is friction-reducing; Uniswap relies on partners.
-- **Possible action**: Explore partnering with bridge providers or making partner flows more seamless.
-### Threats (Uniswap)
+- {{ENTITY_B}}'s {{feature}} is friction-reducing; {{ENTITY_A}} relies on {{alternative}}.
+- **Possible action**: {{recommendation}}
+### Threats ({{ENTITY_A}})
 
-- Competitor's aggressive "best price" and "earn 85% APR" messaging may attract liquidity providers.
-- **Possible action**: Monitor liquidity migration; consider yield incentives if material outflow detected.
+- Competitor's aggressive "{{messaging}}" may attract {{target_audience}}.
+- **Possible action**: {{recommendation}}
 ---
 
 **End of Report** ```
@@ -195,8 +195,8 @@ This report combines 2 inputs to deliver insights and recommendations.
 
 **Inputs**:
 
-- Table 1: 50 positioning dimensions (Uniswap vs. PancakeSwap)
-- Table 2: 20 technical features (Uniswap vs. PancakeSwap)
+- Table 1: 50 positioning dimensions ({{ENTITY_A}} vs. {{ENTITY_B}})
+- Table 2: 20 technical features ({{ENTITY_A}} vs. {{ENTITY_B}})
 **Output**: 1200-word Competitive Positioning Report with:
 
 - Snapshot (3 bullets)
@@ -480,7 +480,7 @@ This report combines {{N}} inputs to deliver insights and recommendations.
 
 **User provides**:
 
-Table 1: Marketing positioning (50 rows comparing Uniswap vs. PancakeSwap) Table 2: Technical features (20 rows comparing both platforms)
+Table 1: Marketing positioning (50 rows comparing {{ENTITY_A}} vs. {{ENTITY_B}}) Table 2: Technical features (20 rows comparing both platforms)
 
 **You respond**:
 
@@ -602,7 +602,7 @@ Highlight 3-5 key metrics for each entity showing trends.
 
 ### Step 1: Replace Placeholders
 
-| Placeholder | Replace With | Example | |-------------|--------------|---------| | `{{GPT_NAME}}` | Custom GPT name | "Competitive Insights Generator" | | `{{ENTITY_A}}` | First entity (your company) | "Salesforce", "Uniswap", "Product A" | | `{{ENTITY_B}}` | Second entity (competitor) | "HubSpot", "PancakeSwap", "Product B" | | `{{TABLE_1_DESCRIPTION}}` | What table 1 contains | "Marketing positioning data" | | `{{REPORT_TYPE}}` | Type of report | "Competitive Positioning Report", "Vendor Comparison" | | `{{SOURCE_TYPE}}` | Source category | "Competitive Positioning", "Procurement" | | `{{TEAM}}` | Your team | "Marketing", "Product", "Procurement" |
+| Placeholder | Replace With | Example | |-------------|--------------|---------| | `{{GPT_NAME}}` | Custom GPT name | "Competitive Insights Generator" | | `{{ENTITY_A}}` | First entity (your company) | "Salesforce", "XBTO", "Product A" | | `{{ENTITY_B}}` | Second entity (competitor) | "HubSpot", "Competitor", "Product B" | | `{{TABLE_1_DESCRIPTION}}` | What table 1 contains | "Marketing positioning data" | | `{{REPORT_TYPE}}` | Type of report | "Competitive Positioning Report", "Vendor Comparison" | | `{{SOURCE_TYPE}}` | Source category | "Competitive Positioning", "Procurement" | | `{{TEAM}}` | Your team | "Marketing", "Product", "Procurement" |
 
 ### Step 2: Define Analysis Themes
 
@@ -648,46 +648,46 @@ This report combines 2 inputs to deliver insights and recommendations.
 
 ## Snapshot (what matters)
 
-- Where Uniswap likely wins: broader chain coverage, developer tools, and a clear "fewer headaches" story (gasless swaps, MEV protection).
-- Where PancakeSwap likely wins: "best price/earn" marketing, native Bridge/Buy, and perpetuals visibility.
-- What to consider: surface price proof where comparable, make "reduced hassle" outcomes obvious, and route Bridge/Buy via partners.
+- Where {{ENTITY_A}} likely wins: {{brief_summary}}
+- Where {{ENTITY_B}} likely wins: {{brief_summary}}
+- What to consider: {{2-3_actionable_recommendations}}
 ---
 
-## How each positions itself (Uniswap first)
+## How each positions itself ({{ENTITY_A}} first)
 
 ### What both emphasize
 
-- Uniswap and PancakeSwap both market multi‑chain access.
-- Uniswap supports ~15+ networks; PancakeSwap ~8+.
-- Both use "trusted" framing via usage and volume metrics.
+- {{ENTITY_A}} and {{ENTITY_B}} both market {{overlap_1}}.
+- {{ENTITY_A}} supports {{feature_A}}; {{ENTITY_B}} {{feature_B}}.
+- Both use "{{common_positioning}}" framing via {{metrics}}.
 ### Reduced‑hassle outcomes
 
-- Uniswap highlights "gasless swaps + MEV protection" as predictability and fewer failed swaps.
-- PancakeSwap does not lead with a reduced‑hassle message in first‑fold content.
+- {{ENTITY_A}} highlights "{{differentiator_A}}" as predictability and {{benefit}}.
+- {{ENTITY_B}} does not lead with a reduced‑hassle message in first‑fold content.
 ### Price and earning
 
-- Uniswap explains fee tiers; the price story is present but less overt in hero messaging.
-- PancakeSwap pushes "best price" with 0.01% fee claims and high APR examples.
+- {{ENTITY_A}} explains {{pricing_model_A}}; the price story is present but less overt in hero messaging.
+- {{ENTITY_B}} pushes "{{pricing_message_B}}" with {{claims}}.
 ---
 
 ## Perceived SWOT
 
-### Strengths (Uniswap)
+### Strengths ({{ENTITY_A}})
 
-- Wide network coverage, strong developer ecosystem, and Trading API.
-- **Possible action**: Continue highlighting developer tools in messaging for technical audiences.
-### Weaknesses (Uniswap)
+- {{strength_1}}
+- **Possible action**: {{recommendation}}
+### Weaknesses ({{ENTITY_A}})
 
-- Price story less prominent than competitor; may lose price-sensitive users.
-- **Possible action**: Consider surfacing fee comparisons or "best price" proof points where competitive.
-### Opportunities (Uniswap)
+- {{weakness_1}}
+- **Possible action**: {{recommendation}}
+### Opportunities ({{ENTITY_A}})
 
-- PancakeSwap's native Bridge/Buy is friction-reducing; Uniswap relies on partners.
-- **Possible action**: Explore partnering with bridge providers or making partner flows more seamless.
-### Threats (Uniswap)
+- {{ENTITY_B}}'s {{feature}} is friction-reducing; {{ENTITY_A}} relies on {{alternative}}.
+- **Possible action**: {{recommendation}}
+### Threats ({{ENTITY_A}})
 
-- Competitor's aggressive "best price" and "earn 85% APR" messaging may attract liquidity providers.
-- **Possible action**: Monitor liquidity migration; consider yield incentives if material outflow detected.
+- Competitor's aggressive "{{messaging}}" may attract {{target_audience}}.
+- **Possible action**: {{recommendation}}
 ---
 
 **End of Report** ```
@@ -728,8 +728,8 @@ This report combines 2 inputs to deliver insights and recommendations.
 
 **Inputs**:
 
-- Table 1: 50 positioning dimensions (Uniswap vs. PancakeSwap)
-- Table 2: 20 technical features (Uniswap vs. PancakeSwap)
+- Table 1: 50 positioning dimensions ({{ENTITY_A}} vs. {{ENTITY_B}})
+- Table 2: 20 technical features ({{ENTITY_A}} vs. {{ENTITY_B}})
 **Output**: 1200-word Competitive Positioning Report with:
 
 - Snapshot (3 bullets)
@@ -1013,7 +1013,7 @@ This report combines {{N}} inputs to deliver insights and recommendations.
 
 **User provides**:
 
-Table 1: Marketing positioning (50 rows comparing Uniswap vs. PancakeSwap) Table 2: Technical features (20 rows comparing both platforms)
+Table 1: Marketing positioning (50 rows comparing {{ENTITY_A}} vs. {{ENTITY_B}}) Table 2: Technical features (20 rows comparing both platforms)
 
 **You respond**:
 
@@ -1135,7 +1135,7 @@ Highlight 3-5 key metrics for each entity showing trends.
 
 ### Step 1: Replace Placeholders
 
-| Placeholder | Replace With | Example | |-------------|--------------|---------| | `{{GPT_NAME}}` | Custom GPT name | "Competitive Insights Generator" | | `{{ENTITY_A}}` | First entity (your company) | "Salesforce", "Uniswap", "Product A" | | `{{ENTITY_B}}` | Second entity (competitor) | "HubSpot", "PancakeSwap", "Product B" | | `{{TABLE_1_DESCRIPTION}}` | What table 1 contains | "Marketing positioning data" | | `{{REPORT_TYPE}}` | Type of report | "Competitive Positioning Report", "Vendor Comparison" | | `{{SOURCE_TYPE}}` | Source category | "Competitive Positioning", "Procurement" | | `{{TEAM}}` | Your team | "Marketing", "Product", "Procurement" |
+| Placeholder | Replace With | Example | |-------------|--------------|---------| | `{{GPT_NAME}}` | Custom GPT name | "Competitive Insights Generator" | | `{{ENTITY_A}}` | First entity (your company) | "Salesforce", "XBTO", "Product A" | | `{{ENTITY_B}}` | Second entity (competitor) | "HubSpot", "Competitor", "Product B" | | `{{TABLE_1_DESCRIPTION}}` | What table 1 contains | "Marketing positioning data" | | `{{REPORT_TYPE}}` | Type of report | "Competitive Positioning Report", "Vendor Comparison" | | `{{SOURCE_TYPE}}` | Source category | "Competitive Positioning", "Procurement" | | `{{TEAM}}` | Your team | "Marketing", "Product", "Procurement" |
 
 ### Step 2: Define Analysis Themes
 
@@ -1181,46 +1181,46 @@ This report combines 2 inputs to deliver insights and recommendations.
 
 ## Snapshot (what matters)
 
-- Where Uniswap likely wins: broader chain coverage, developer tools, and a clear "fewer headaches" story (gasless swaps, MEV protection).
-- Where PancakeSwap likely wins: "best price/earn" marketing, native Bridge/Buy, and perpetuals visibility.
-- What to consider: surface price proof where comparable, make "reduced hassle" outcomes obvious, and route Bridge/Buy via partners.
+- Where {{ENTITY_A}} likely wins: {{brief_summary}}
+- Where {{ENTITY_B}} likely wins: {{brief_summary}}
+- What to consider: {{2-3_actionable_recommendations}}
 ---
 
-## How each positions itself (Uniswap first)
+## How each positions itself ({{ENTITY_A}} first)
 
 ### What both emphasize
 
-- Uniswap and PancakeSwap both market multi‑chain access.
-- Uniswap supports ~15+ networks; PancakeSwap ~8+.
-- Both use "trusted" framing via usage and volume metrics.
+- {{ENTITY_A}} and {{ENTITY_B}} both market {{overlap_1}}.
+- {{ENTITY_A}} supports {{feature_A}}; {{ENTITY_B}} {{feature_B}}.
+- Both use "{{common_positioning}}" framing via {{metrics}}.
 ### Reduced‑hassle outcomes
 
-- Uniswap highlights "gasless swaps + MEV protection" as predictability and fewer failed swaps.
-- PancakeSwap does not lead with a reduced‑hassle message in first‑fold content.
+- {{ENTITY_A}} highlights "{{differentiator_A}}" as predictability and {{benefit}}.
+- {{ENTITY_B}} does not lead with a reduced‑hassle message in first‑fold content.
 ### Price and earning
 
-- Uniswap explains fee tiers; the price story is present but less overt in hero messaging.
-- PancakeSwap pushes "best price" with 0.01% fee claims and high APR examples.
+- {{ENTITY_A}} explains {{pricing_model_A}}; the price story is present but less overt in hero messaging.
+- {{ENTITY_B}} pushes "{{pricing_message_B}}" with {{claims}}.
 ---
 
 ## Perceived SWOT
 
-### Strengths (Uniswap)
+### Strengths ({{ENTITY_A}})
 
-- Wide network coverage, strong developer ecosystem, and Trading API.
-- **Possible action**: Continue highlighting developer tools in messaging for technical audiences.
-### Weaknesses (Uniswap)
+- {{strength_1}}
+- **Possible action**: {{recommendation}}
+### Weaknesses ({{ENTITY_A}})
 
-- Price story less prominent than competitor; may lose price-sensitive users.
-- **Possible action**: Consider surfacing fee comparisons or "best price" proof points where competitive.
-### Opportunities (Uniswap)
+- {{weakness_1}}
+- **Possible action**: {{recommendation}}
+### Opportunities ({{ENTITY_A}})
 
-- PancakeSwap's native Bridge/Buy is friction-reducing; Uniswap relies on partners.
-- **Possible action**: Explore partnering with bridge providers or making partner flows more seamless.
-### Threats (Uniswap)
+- {{ENTITY_B}}'s {{feature}} is friction-reducing; {{ENTITY_A}} relies on {{alternative}}.
+- **Possible action**: {{recommendation}}
+### Threats ({{ENTITY_A}})
 
-- Competitor's aggressive "best price" and "earn 85% APR" messaging may attract liquidity providers.
-- **Possible action**: Monitor liquidity migration; consider yield incentives if material outflow detected.
+- Competitor's aggressive "{{messaging}}" may attract {{target_audience}}.
+- **Possible action**: {{recommendation}}
 ---
 
 **End of Report** ```
@@ -1261,8 +1261,8 @@ This report combines 2 inputs to deliver insights and recommendations.
 
 **Inputs**:
 
-- Table 1: 50 positioning dimensions (Uniswap vs. PancakeSwap)
-- Table 2: 20 technical features (Uniswap vs. PancakeSwap)
+- Table 1: 50 positioning dimensions ({{ENTITY_A}} vs. {{ENTITY_B}})
+- Table 2: 20 technical features ({{ENTITY_A}} vs. {{ENTITY_B}})
 **Output**: 1200-word Competitive Positioning Report with:
 
 - Snapshot (3 bullets)

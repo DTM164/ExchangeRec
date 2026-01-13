@@ -55,7 +55,7 @@ Every Wire falls into one of these archetypes. Identify the archetype before dra
 1. **Market Update** – Weekly/monthly market analysis (BTC ETF flows, stablecoin volumes, derivatives activity)
 2. **Deep Dive Analysis** – Single-topic exploration (ETH staking, tokenization, market microstructure)
 3. **Multi-Part Series** – Sequential education (Active Management series, Tokenization series)
-4. **Case Study** – Company/protocol spotlight (MicroStrategy, BlackRock, Uniswap)
+4. **Case Study** – Company/protocol spotlight (MicroStrategy, BlackRock)
 5. **Regulatory/Macro Update** – Policy implications (SEC guidance, CBDC developments, Basel III)
 
 **For each archetype, reference the examples in `KNW_MK_Wire-Newsletter-Examples-and-Structure`.**
