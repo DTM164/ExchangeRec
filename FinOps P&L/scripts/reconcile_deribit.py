@@ -35,13 +35,16 @@ import requests
 
 def load_raw(csv_path: Path) -> pd.DataFrame:
     df = pd.read_csv(csv_path, na_values=["null"])
-    # Deribit CSV format: "02 Jan 2026 17:37:24" or "26 Dec 2025 08:00:00"
-    # Try explicit format first, then fall back to pandas auto-parsing
-    try:
-        df["Date"] = pd.to_datetime(df["Date"], format="%d %b %Y %H:%M:%S")
-    except ValueError:
-        # Fallback to pandas auto-parsing if format doesn't match
-        df["Date"] = pd.to_datetime(df["Date"], errors="coerce")
+    # Normalize dates before parsing:
+    # - Strip whitespace
+    # - Replace "Sept" with "Sep" so pandas can parse
+    date_str = df["Date"].astype(str).str.strip().str.replace("Sept", "Sep", regex=False)
+    df["Date"] = pd.to_datetime(date_str, dayfirst=True, errors="coerce")
+    if df["Date"].isna().any():
+        bad = df[df["Date"].isna()]
+        print(f"[warn] {len(bad)} rows have unparseable dates; dropping them.")
+        print(bad.head())
+        df = df[df["Date"].notna()]
     df = df.sort_values(["Date", "ID"]).reset_index(drop=True)
     return df
 
@@ -118,8 +121,8 @@ def build_summary_formulas(
         rows.append(
             [
                 m,  # Month label as plain text
-                # Beginning Balance: assume 0 for first month, else first balance found for month
-                f'=IF($A{r}="{first_month}",0,INDEX(Normalized!$I:$I,MATCH($A{r},Normalized!$A:$A,0)))',
+                # Beginning Balance: first month = 0, else prior month's ending observed
+                f'=IF($A{r}="{first_month}",0, J{r-1})',
                 f"=SUMIFS(Normalized!$E:$E,Normalized!$A:$A,$A{r})",  # Total Cash Flow
                 f"=SUMIFS(Normalized!$F:$F,Normalized!$A:$A,$A{r})",  # Total Funding
                 f"=SUMIFS(Normalized!$G:$G,Normalized!$A:$A,$A{r})",  # Total Fees
@@ -195,7 +198,7 @@ def compute_values(
             df[col] = pd.to_numeric(df[col], errors="coerce")
     df["Month"] = df["Date"].dt.to_period("M").astype(str)
 
-    months = df["Month"].unique().tolist()
+    months = sorted(df["Month"].unique().tolist())
     first_month = months[0]
     settle_mask = df["Type"].str.contains("settlement|delivery", case=False, na=False)
     # month-end price lookup if available
@@ -209,12 +212,16 @@ def compute_values(
         )
 
     rows = []
-    for m in months:
+    prev_end = opening_balance if opening_balance is not None else None
+    for i, m in enumerate(months):
         g = df[df["Month"] == m]
         g_bal = g.dropna(subset=["Balance"])
-        begin = g_bal.iloc[0]["Balance"] if not g_bal.empty else float("nan")
-        if m == first_month and opening_balance is not None:
-            begin = opening_balance
+        # Beginning = prior month's ending observed, else first balance in month if None
+        if i == 0:
+            begin = opening_balance if opening_balance is not None else (g_bal.iloc[0]["Balance"] if not g_bal.empty else float("nan"))
+        else:
+            begin = prev_end if prev_end is not None else (g_bal.iloc[0]["Balance"] if not g_bal.empty else float("nan"))
+
         end = g_bal.iloc[-1]["Balance"] if not g_bal.empty else float("nan")
         cash = g["Cash Flow"].fillna(0).sum()
         funding = g["Funding"].fillna(0).sum()
@@ -276,6 +283,8 @@ def compute_values(
                 check_usd,
             ]
         )
+
+        prev_end = end
 
     cols = [
         "Month",
