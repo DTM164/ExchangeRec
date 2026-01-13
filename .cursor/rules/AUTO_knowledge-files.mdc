@@ -20,17 +20,16 @@ alwaysApply: false
 **MANDATORY RULE:** ALL knowledge files with `KNW_` prefix MUST ALWAYS be located in the Knowledge Base (`1_Knowledge-Base/`) of the correct brand.
 
 **Location Rules:**
-- ✅ **harperOS knowledge files** → `harperOS/1_Knowledge-Base/[Commercial|Operations|Finance]/[Dept]/KNW_*.md`
 - ✅ **XBTO AI knowledge files** → `XBTO AI/1_Knowledge-Base/[Dept]/KNW_*.md`
-- ✅ **System-level knowledge files** → `[Brand]/1_Knowledge-Base/All_System/KNW_System_*.md`
+- ✅ **System-level knowledge files** → `XBTO AI/1_Knowledge-Base/All_System/KNW_System_*.md`
 - ❌ **NEVER in System/References/** - Knowledge files belong in Knowledge Base, not System folder
 - ❌ **NEVER in System/Playbooks/** - Knowledge files belong in Knowledge Base
 - ❌ **NEVER in any other location** - Knowledge files MUST be in Knowledge Base
 
 **Examples:**
-- ✅ `harperOS/1_Knowledge-Base/Commercial/MK_Marketing/KNW_MK_Brand-Voice_2025-12-29.md`
 - ✅ `XBTO AI/1_Knowledge-Base/All_System/KNW_System_Cursor-Rules-System-Architecture_2025-12-29.md`
 - ✅ `XBTO AI/1_Knowledge-Base/BD_Sales/KNW_BD_Sales-Process-Overview_2025-11-10.md`
+- ✅ `XBTO AI/1_Knowledge-Base/MK_Marketing/KNW_MK_Brand-Voice_2025-12-29.md`
 - ❌ `System/References/KNW_System_*.md` (WRONG - must be in Knowledge Base)
 - ❌ `System/Playbooks/KNW_System_*.md` (WRONG - must be in Knowledge Base)
 
@@ -261,7 +260,7 @@ For HR, Business & Brand, and other company-wide copilots, ALWAYS include:
 
 Before declaring a Knowledge file done:
 - [ ] **CRITICAL: Location is in Knowledge Base** - File is in `[Brand]/1_Knowledge-Base/` (NOT System/References/, NOT System/Playbooks/, NOT anywhere else)
-- [ ] **CRITICAL: Correct brand location** - harperOS KNW_ files in `harperOS/1_Knowledge-Base/`, XBTO AI KNW_ files in `XBTO AI/1_Knowledge-Base/`
+- [ ] **CRITICAL: Correct brand location** - XBTO AI KNW_ files in `XBTO AI/1_Knowledge-Base/`
 - [ ] **CRITICAL: System-level KNW_ files** - Must be in `[Brand]/1_Knowledge-Base/All_System/KNW_System_*.md`
 - [ ] Naming follows `KNW_[Dept]_[Topic]_[Name]_YYYY-MM-DD.md` format (standardized convention)
 - [ ] Department prefix present (MK_, BD_, CS_, HR_, etc.)

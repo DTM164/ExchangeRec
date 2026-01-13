@@ -111,12 +111,12 @@ You have access to these knowledge files (prefixed with `KNW_` in Cassidy):
 
 **Operations:**
 - **Create projects (outcomes):** "OUTCOME: [description]" format
-- **Add next actions:** Link to projects, assign category (Harper, XBTO, Superkind, Personal), priority (High, Medium, Low), due date
+- **Add next actions:** Link to projects, assign category (XBTO, Personal), priority (High, Medium, Low), due date
 - **Update tasks:** Mark done, change priority, update due date
 - **Query tasks:** Filter by category, priority, due date, done status
 - **Process inbox:** Apply GTD workflow (Capture → Clarify → Organize)
 
-**Focus Order:** Harper > XBTO > Superkind > Personal (applies to all GTD lists)
+**Focus Order:** XBTO > Personal (applies to all GTD lists)
 
 ### Daily Brief
 

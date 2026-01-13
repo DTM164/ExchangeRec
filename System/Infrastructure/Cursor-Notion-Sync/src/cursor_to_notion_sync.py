@@ -33,7 +33,7 @@ except ImportError:
 # ANSI color codes for terminal output
 # BASE_PATH is the workspace root (5 levels up from file)
 # file -> src/ -> Cursor-Notion-Sync/ -> Infrastructure/ -> System/ -> WORKSPACE_ROOT
-# Note: System/ is at workspace root (consolidated from harperOS/System/ and XBTO AI/System/)
+# Note: System/ is at workspace root
 BASE_PATH = Path(__file__).parent.parent.parent.parent.parent.resolve()
 MANIFEST_PATH = Path(__file__).parent / "sync_manifest.json"
 LOCK_PATH = Path(__file__).parent / ".cursor_notion_sync.lock"
@@ -1029,8 +1029,7 @@ def show_sync_status(config, manifest, files_to_sync):
     folder_mapping = {
         "1_Knowledge-Base": "Knowledge Base",  # Canonical: hyphen (matches Cursor rules)
         "2_Assistants-and-Workflows": "Assistants",
-        "3_Strategy": "Strategy",  # For XBTO AI and other brands
-        "3_Commercial": "Strategy",  # For harperOS (renamed from 3_Strategy)
+        "3_Strategy": "Strategy",  # For XBTO AI
         "1_Governance": "System"
     }
     
@@ -1323,33 +1322,6 @@ def load_config(config_file=None):
         if not present_system:
             print_warning("WARNING: No System subfolders found in sync_scope!")
     
-    elif workspace == 'harperOS':
-        # Validate harperOS folders (canonical: hyphen, Commercial structure)
-        required_harperos_folders = [
-            "harperOS/1_Knowledge-Base/",  # Canonical: hyphen (matches Cursor rules)
-            "harperOS/2_Assistants-and-Workflows/",
-            "harperOS/3_Commercial/"  # CRITICAL: Commercial, NOT Strategy
-        ]
-        present_harperos = [f for f in required_harperos_folders if any(f in scope for scope in sync_scope)]
-        if len(present_harperos) < len(required_harperos_folders):
-            print_error("ERROR: Missing required harperOS folders in sync_scope!")
-            print_error("Required:")
-            for folder in required_harperos_folders:
-                if folder not in present_harperos:
-                    print_error(f"  - {folder}")
-            sys.exit(1)
-        
-        # Validate brand folders
-        brand_root_pages = config.get('brand_root_pages', {})
-        if not brand_root_pages:
-            print_warning("WARNING: No brand_root_pages configured for harperOS workspace")
-        
-        # Check that sync_scope includes at least one brand
-        expected_brands = ['harperOS', 'Sanofi', 'Uniswap']
-        present_brands = [b for b in expected_brands if any(b in scope for scope in sync_scope)]
-        if not present_brands:
-            print_warning("WARNING: No brand folders found in sync_scope!")
-    
     return config
 
 def test_notion_connection(config):
@@ -1382,14 +1354,6 @@ def test_notion_connection(config):
             print_error("xbto_ai_root_page_id not configured")
             return False
         page_name = "XBTO AI HQ"
-    elif workspace == 'harperOS':
-        # For harperOS workspace, use first brand root page for test
-        brand_root_pages = config.get('brand_root_pages', {})
-        if not brand_root_pages:
-            print_error("brand_root_pages not configured for harperOS workspace")
-            return False
-        page_id = list(brand_root_pages.values())[0]
-        page_name = list(brand_root_pages.keys())[0]
     else:
         print_error(f"Unknown workspace: {workspace}")
         return False
@@ -1416,13 +1380,7 @@ def test_notion_connection(config):
                     print_warning("Make sure you've shared the database with your Notion integration!")
                     return False
             else:
-                # For harperOS workspace, make this a warning (pages might be created during sync)
-                if workspace == 'harperOS':
-                    print_warning(f"Cannot access {page_name} (ID: {page_id})")
-                    print_warning("This is OK - pages will be created/accessed during sync if needed")
-                    return True  # Allow sync to proceed
-                else:
-                    print_error(f"Cannot access {page_name} (ID: {page_id})")
+                print_error(f"Cannot access {page_name} (ID: {page_id})")
                     print_warning("Make sure you've shared the page/database with your Notion integration!")
                     return False
         except Exception as e:
@@ -2063,25 +2021,7 @@ def get_folder_hierarchy(config, file_path, create_missing=True):
     root_page_id = None
     start_index = 0
     
-    if workspace == 'harperOS':
-        # For harperOS workspace, use brand_root_pages
-        brand_root_pages = config.get('brand_root_pages', {})
-        # Map harperOS folder to harperOS brand in Notion
-        if len(parts) > 0 and parts[0] == 'harperOS':
-            # harperOS/ folder maps to 'harperOS' brand in Notion
-            root_page_id = brand_root_pages.get('harperOS')
-            if not root_page_id:
-                print_warning(f"DEBUG: brand_root_pages={brand_root_pages}, parts[0]={parts[0] if len(parts) > 0 else 'N/A'}")
-            start_index = 1  # Skip harperOS, start from next folder
-        elif len(parts) > 0 and parts[0] in brand_root_pages:
-            # Direct brand folder (Sanofi, Uniswap)
-            root_page_id = brand_root_pages[parts[0]]
-            start_index = 1
-        else:
-            # Default to harperOS brand if no match
-            root_page_id = brand_root_pages.get('harperOS')
-    else:
-        # XBTO workspace
+    # XBTO AI workspace
         root_page_id = config.get('xbto_ai_hq_page_id')
     
     if not root_page_id:
@@ -2616,7 +2556,6 @@ def prebuild_folder_hierarchy(config, all_files):
     errors = 0
     
     root_folder_pages = config.get('root_folder_pages', {})
-    brand_root_pages = config.get('brand_root_pages', {})
     
     for folder_path in folder_paths:
         parts = folder_path.parts
@@ -2625,11 +2564,7 @@ def prebuild_folder_hierarchy(config, all_files):
         root_page_id = None
         start_index = 0
         
-        if len(parts) >= 1 and parts[0] in brand_root_pages:
-            root_page_id = brand_root_pages[parts[0]]
-            start_index = 1
-        else:
-            # Use normalized matching for config lookup (handles spaces vs hyphens)
+        # Use normalized matching for config lookup (handles spaces vs hyphens)
             for i, part in enumerate(parts):
                 matched_key = find_config_key_by_normalized_match(part, root_folder_pages)
                 if matched_key:
@@ -2702,36 +2637,25 @@ def get_nested_parent_page(config, file_path):
     parts = relative_path.parts[:-1]  # Exclude filename
     
     root_folder_pages = config.get('root_folder_pages', {})
-    brand_root_pages = config.get('brand_root_pages', {})
     
     # Find which root folder this file belongs to
     root_page_id = None
     start_index = 0
     
-    # Check for brand folders first (harperOS, Sanofi, Uniswap)
-    # Map harperOS folder to harperOS brand
-    if len(parts) >= 1 and parts[0] == 'harperOS':
-        # harperOS files map to harperOS brand
-        root_page_id = brand_root_pages.get('harperOS')
-        start_index = 1  # Skip harperOS, start from next folder
-    elif len(parts) >= 1 and parts[0] in brand_root_pages:
-        brand_name = parts[0]
-        root_page_id = brand_root_pages[brand_name]
-        start_index = 1
-    else:
-        # Check for XBTO AI or System structure using normalized matching
-        for i, part in enumerate(parts):
-            matched_key = find_config_key_by_normalized_match(part, root_folder_pages)
+    # XBTO AI workspace - use root_folder_pages
+    # Check for XBTO AI or System structure using normalized matching
+    for i, part in enumerate(parts):
+        matched_key = find_config_key_by_normalized_match(part, root_folder_pages)
+        if matched_key:
+            root_page_id = root_folder_pages[matched_key]
+            start_index = i + 1
+            break
+    
+    if not root_page_id:
+        if len(parts) >= 2 and parts[0] == "XBTO AI":
+            folder_key = parts[1]
+            matched_key = find_config_key_by_normalized_match(folder_key, root_folder_pages)
             if matched_key:
-                root_page_id = root_folder_pages[matched_key]
-                start_index = i + 1
-                break
-        
-        if not root_page_id:
-            if len(parts) >= 2 and parts[0] == "XBTO AI":
-                folder_key = parts[1]
-                matched_key = find_config_key_by_normalized_match(folder_key, root_folder_pages)
-                if matched_key:
                     root_page_id = root_folder_pages[matched_key]
                     start_index = 2
             elif len(parts) >= 1 and parts[0] == "System":

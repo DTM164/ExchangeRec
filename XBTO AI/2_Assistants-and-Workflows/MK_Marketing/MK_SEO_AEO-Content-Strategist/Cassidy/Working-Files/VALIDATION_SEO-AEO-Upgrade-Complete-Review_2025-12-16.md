@@ -16,7 +16,7 @@ Status: Complete
 **Key Changes:**
 1. **New strategist assistant** - Integrates Reforge methodology (topics over keywords, topical authority loop, data-driven prioritization)
 2. **New AEO knowledge files** - Operating model, SOV tracking, citation-URL workflow
-3. **Knowledge files relocated** - Moved to XBTO (generic methodology, not harper-specific)
+3. **Knowledge files relocated** - Moved to XBTO (generic methodology)
 4. **Copywriter upgraded to v2** - Adds AEO execution requirements (answer-first headers, FAQ schema, co-occurrence optimization)
 
 ---
@@ -25,16 +25,16 @@ Status: Complete
 
 ### ✅ New Files Created:
 
-**harper → XBTO (Generic SEO/AEO Methodology):**
+**Generic SEO/AEO Methodology:**
 1. **`KNW_MK_SEO_Reforge-AI-Search-Optimization-Methodology_2025-12-15.md`**
-   - **Location:** `XBTO AI/1_Knowledge Base/MK_Marketing/` ✅ (moved from harper)
+   - **Location:** `XBTO AI/1_Knowledge-Base/MK_Marketing/` ✅
    - **Content:** Reforge Modules 1-5 with DO THIS/WHY structure
    - **Includes:** 80/20 paths, Key Learnings, Graphite TAA integration
    - **Templates:** ✅ All Google Docs/Sheets links present (lines 762-789)
    - **Validation:** COMPLETE
 
 2. **`KNW_MK_SEO_Graphite-AEO-Five-Percent_2025-12-16.md`**
-   - **Location:** `XBTO AI/1_Knowledge Base/MK_Marketing/` ✅ (moved from harper)
+   - **Location:** `XBTO AI/1_Knowledge-Base/MK_Marketing/` ✅
    - **Content:** Graphite AEO "5% that matters" methodology
    - **Focus:** Distribution problem, head vs mid/long-tail, citation-URL workflow, 5% prioritization
    - **Validation:** COMPLETE
@@ -187,8 +187,8 @@ Status: Complete
 
 | File | Current Location | Correct? | Notes |
 |------|------------------|----------|-------|
-| `KNW_MK_SEO_Reforge-AI-Search-Optimization-Methodology_2025-12-15.md` | `XBTO AI/1_Knowledge Base/MK_Marketing/` | ✅ YES | Moved from harper (generic methodology) |
-| `KNW_MK_SEO_Graphite-AEO-Five-Percent_2025-12-16.md` | `XBTO AI/1_Knowledge Base/MK_Marketing/` | ✅ YES | Moved from harper (generic methodology) |
+| `KNW_MK_SEO_Reforge-AI-Search-Optimization-Methodology_2025-12-15.md` | `XBTO AI/1_Knowledge-Base/MK_Marketing/` | ✅ YES | Generic methodology |
+| `KNW_MK_SEO_Graphite-AEO-Five-Percent_2025-12-16.md` | `XBTO AI/1_Knowledge-Base/MK_Marketing/` | ✅ YES | Generic methodology |
 | `KNW_MK_SEO_AEO-Operating-Model-and-SOV_2025-12-16.md` | `XBTO AI/1_Knowledge Base/MK_Marketing/` | ✅ YES | Created in XBTO (XBTO-specific) |
 | `Instructions_Cassidy_MK_SEO_AEO-Content-Strategist_v1_2025-12-16.md` | `XBTO AI/2_Assistants-and-Agents/MK_Marketing/MK_SEO_AEO-Content-Strategist/Cassidy/` | ✅ YES | New assistant folder |
 | `Instructions_Cassidy_MK_SEO_Copywriter_v1_2025-11-28.md` | `Working-Files/` | ✅ YES | Archived (old version) |
@@ -287,7 +287,7 @@ Status: Complete
    - Document expected impact (topical authority, SOV improvement)
 
 3. **Consider Module 4 (Internal Sell):**
-   - Not critical for execution, but may be useful for XBTO/ADRI proposals
+   - Not critical for execution, but may be useful for XBTO proposals
    - Can add as separate assistant or knowledge file if needed
 
 ---
@@ -297,7 +297,7 @@ Status: Complete
 ### ✅ Checklist:
 
 - [x] Knowledge files created (3 new files)
-- [x] Knowledge files in correct location (XBTO, not harper)
+- [x] Knowledge files in correct location (XBTO)
 - [x] Content Strategist Instructions created (v1)
 - [x] Content Strategist references new knowledge files
 - [x] Template links present in knowledge file

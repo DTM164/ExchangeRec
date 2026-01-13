@@ -19,7 +19,7 @@ alwaysApply: true
 **This rule applies when:**
 - ✅ Standard folder structure changes (e.g., adding `Archive/` folder)
 - ✅ Folder naming conventions change (e.g., `1_Knowledge Base` → `1_Knowledge-Base`)
-- ✅ System folder location changes (e.g., `harperOS/System/` → `System/`)
+- ✅ System folder location changes (e.g., System folder moves to root)
 - ✅ Archive exclusion patterns change (e.g., adding `**/Archive/**` to `exclude_patterns`)
 - ✅ Any change that affects folder paths, naming, or structure
 
@@ -97,7 +97,7 @@ alwaysApply: true
 **This rule applies when:**
 - ✅ Standard folder structure changes (e.g., adding `Archive/` folder)
 - ✅ Folder naming conventions change (e.g., `1_Knowledge Base` → `1_Knowledge-Base`)
-- ✅ System folder location changes (e.g., `harperOS/System/` → `System/`)
+- ✅ System folder location changes (e.g., System folder moves to root)
 - ✅ Archive exclusion patterns change (e.g., adding `**/Archive/**` to `exclude_patterns`)
 - ✅ Any change that affects folder paths, naming, or structure
 
@@ -161,11 +161,10 @@ alwaysApply: true
 
 **Purpose:** Config files control sync behavior. If not updated, sync will break.
 
-**Files to Update (7 files):**
+**Files to Update (4 files):**
 1. `System/Infrastructure/Cursor-Notion-Sync/config/xbto_notion_config.json`
-2. `System/Infrastructure/Cursor-Notion-Sync/config/harper_notion_config.json`
-3. `System/Infrastructure/Cursor-Notion-Sync/config/notion_config.json`
-4. `System/Infrastructure/Cursor-Notion-Sync/config/notion_config.template.json`
+2. `System/Infrastructure/Cursor-Notion-Sync/config/notion_config.json`
+3. `System/Infrastructure/Cursor-Notion-Sync/config/notion_config.template.json`
 5. `System/Infrastructure/Cursor-Notion-Sync/config/Archive/notion_config.json` (archived, if exists)
 6. `System/Infrastructure/Cursor-Notion-Sync/config/Archive/notion_config.template.json` (archived, if exists)
 7. `System/Infrastructure/Cursor-Notion-Sync/config/copilot_config.json` (if applicable)
@@ -200,14 +199,14 @@ alwaysApply: true
 
 **Common Changes:**
 - Update `BASE_PATH` calculation (if System folder moves - one less `parent` call)
-- Update hardcoded `harperOS/System/` or `XBTO AI/System/` paths to `System/` (System is at workspace root)
+- Update hardcoded `XBTO AI/System/` paths to `System/` (System is at workspace root)
 - Update Archive references: `ARCHIVE` → `Archive`
 - Update Knowledge-Base references: `1_Knowledge Base` → `1_Knowledge-Base`
 
 **Validation Checkpoint:**
 - [ ] All 6 core scripts updated
 - [ ] `BASE_PATH` resolves to workspace root correctly
-- [ ] No hardcoded `harperOS/System/` paths (if System moves)
+- [ ] No hardcoded `XBTO AI/System/` paths (if System moves)
 - [ ] Archive references use `Archive` (not `ARCHIVE`)
 - [ ] Knowledge-Base references use hyphen (not space)
 - [ ] **Comments checked:** No old path references in comments (e.g., `System/1_Governance/` → `System/`)
@@ -239,14 +238,12 @@ alwaysApply: true
 15. `.cursor/rules/PROMPT_assistant-validation-audit.mdc`
 
 **Common Changes:**
-- **For harperOS:** Update `3_Strategy/` → `3_Commercial/`, `5_Archive/` → `7_Archive/`
-- **For harperOS:** Add Commercial/Operations/Finance structure across all tiers
-- **For other brands:** Update "5 folders" → "6 folders" (Archive folder is now standard)
-- Update folder names: `0_Downloads` → `0_Inputs`, `2_Assistants-and-Agents` → `2_Assistants-and-Workflows`, `Cassidy Files Imports [move to correct folder]` → `4_Files-to-Import` (or `6_Files-to-Import` for harperOS), `Archive` → `5_Archive` (or `7_Archive` for harperOS)
-- Update System location: `harperOS/System/` → `System/` (if System moves)
+- Update "5 folders" → "6 folders" (Archive folder is now standard)
+- Update folder names: `0_Downloads` → `0_Inputs`, `2_Assistants-and-Agents` → `2_Assistants-and-Workflows`, `Cassidy Files Imports [move to correct folder]` → `4_Files-to-Import`, `Archive` → `5_Archive`
+- Update System location: `XBTO AI/System/` → `System/` (if System moves)
 - Update Archive references: `ARCHIVE` → `Archive`
 - Update Knowledge-Base references: `1_Knowledge Base` → `1_Knowledge-Base`
-- Update `exclude_patterns` examples to include `"**/Archive/**"` or `"**/7_Archive/**"` for harperOS
+- Update `exclude_patterns` examples to include `"**/Archive/**"` or `"**/5_Archive/**"`
 
 **Validation Checkpoint:**
 - [ ] All 15 Cursor rules updated
@@ -276,7 +273,7 @@ alwaysApply: true
 - Playbooks that reference folder structure
 
 **Common Changes:**
-- Update System path references: `harperOS/System/` → `System/` (if System moves)
+- Update System path references: `XBTO AI/System/` → `System/` (if System moves)
 - Update Archive references: `ARCHIVE` → `Archive`
 - Update Knowledge-Base references: `1_Knowledge Base` → `1_Knowledge-Base`
 - Update folder structure examples
@@ -294,7 +291,7 @@ alwaysApply: true
 - [ ] Knowledge-Base references use hyphen
 - [ ] Examples are accurate
 - [ ] Shell script examples updated (if present)
-- [ ] **Zero old references:** `grep -r "harperOS/System\|XBTO AI/System\|System/1_Governance\|System/2_Assets" System/Playbooks System/References System/Templates` returns no results
+- [ ] **Zero old references:** `grep -r "XBTO AI/System\|System/1_Governance\|System/2_Assets" System/Playbooks System/References System/Templates` returns no results
 
 **BLOCKING:** Cannot proceed to Step 6 until all documentation files are updated and validated.
 
@@ -305,12 +302,12 @@ alwaysApply: true
 **Purpose:** Shell scripts may fail if paths are wrong.
 
 **Files to Update (11 files):**
-- All `.sh` files in `harperOS/System/Infrastructure/Cursor-Notion-Sync/src/`
-- All `.sh` files in `harperOS/System/Infrastructure/Working-Files/Scripts/`
+- All `.sh` files in `System/Infrastructure/Cursor-Notion-Sync/src/`
+- All `.sh` files in `System/Infrastructure/Working-Files/Scripts/`
 - All `.sh` files in `XBTO AI/System/Assets/Tools/`
 
 **Common Changes:**
-- Update `cd` commands: `harperOS/System/...` → `System/...` (if System moves)
+- Update `cd` commands: `XBTO AI/System/...` → `System/...` (if System moves)
 - Update path references in comments
 - Update Archive references: `ARCHIVE` → `Archive`
 - Update Knowledge-Base references: `1_Knowledge Base` → `1_Knowledge-Base`
@@ -334,7 +331,6 @@ alwaysApply: true
 - `System/Infrastructure/Cursor-Notion-Sync/src/sync_manifest.json`
 
 **Common Changes:**
-- Migrate all `harperOS/System/...` paths to `System/...` (if System moves)
 - Migrate all `XBTO AI/System/...` paths to `System/...` (if System moves)
 - Migrate all `System/1_Governance/...` paths to `System/Playbooks/` or `System/References/` (if System consolidates)
 - Migrate all `System/2_Assets/...` paths to `System/Templates/` or `System/Archive/` (if System consolidates)
@@ -359,7 +355,6 @@ with open(manifest_path, 'r') as f:
 migrations = [
     ('System/1_Governance/Playbooks/', 'System/Playbooks/'),
     ('System/1_Governance/References/', 'System/References/'),
-    ('harperOS/System/Infrastructure/', 'System/Infrastructure/'),
     ('XBTO AI/System/', 'System/'),
     # ... more patterns
 ]
@@ -507,11 +502,11 @@ if "files" in manifest:
    - Update audit document with "After Fixes" status
 
 **Validation Criteria:**
-- ✅ **Config Files:** Zero old references (`grep -E "harperOS/System|XBTO AI/System|System/1_Governance|System/2_Assets|0_Downloads|2_Assistants-and-Agents" config/*.json` returns no results)
+- ✅ **Config Files:** Zero old references (`grep -E "XBTO AI/System|System/1_Governance|System/2_Assets|0_Downloads|2_Assistants-and-Agents" config/*.json` returns no results)
 - ✅ **Python Scripts:** Zero old references in code AND comments
 - ✅ **Cursor Rules:** Zero old references
 - ✅ **Manifest File:** Zero old path references (verify with grep on JSON)
-- ✅ **Documentation:** Zero old references (`grep -r "harperOS/System|XBTO AI/System|System/1_Governance|System/2_Assets" System/Playbooks System/References System/Templates` returns no results)
+- ✅ **Documentation:** Zero old references (`grep -r "XBTO AI/System|System/1_Governance|System/2_Assets" System/Playbooks System/References System/Templates` returns no results)
 - ✅ **Sync Scope:** All required folders present
 - ✅ **BASE_PATH:** Correct level count (5 for System at root)
 - ✅ **PHYSICAL FOLDER STRUCTURE:** No duplicate folders, old folders removed, new folders exist (CRITICAL - verify actual folders on disk)

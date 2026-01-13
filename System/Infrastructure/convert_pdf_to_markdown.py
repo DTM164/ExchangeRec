@@ -62,14 +62,14 @@ def is_page_number(text: str, bbox: List[float], page_width: float, page_height:
 
 
 def is_watermark(text: str, bbox: List[float], page_width: float, page_height: float) -> bool:
-    """Detect if text is likely a watermark (usually 'bluevine' at bottom)."""
+    """Detect if text is likely a watermark (usually at bottom of page)."""
     text_lower = text.strip().lower()
     # Check for common watermark patterns
-    if text_lower in ['bluevine', 'red antler']:
-        # Check position (bottom area)
-        y = bbox[1]
-        if y > page_height * 0.85:
-            return True
+    # Check position (bottom area)
+    y = bbox[1]
+    if y > page_height * 0.85:
+        # Generic watermark detection - any text at bottom could be watermark
+        return True
     return False
 
 

@@ -112,9 +112,8 @@ Two-tier enforcement system (AUTO + PROMPT) with 19 rules covering all critical 
 
 **Rules:**
 1. **AUTO_acronym-spelling.mdc** - Enforces acronym spelling pattern (Full Name (Acronym))
-2. **AUTO_brand-naming.mdc** - Enforces brand name consistency (harperOS, not harper)
-3. **AUTO_file-management.mdc** - Defines folder structure and naming conventions
-4. **AUTO_instructions-naming.mdc** - Enforces Instructions file naming conventions
+2. **AUTO_file-management.mdc** - Defines folder structure and naming conventions
+3. **AUTO_instructions-naming.mdc** - Enforces Instructions file naming conventions
 5. **AUTO_knowledge-files.mdc** - Enforces Knowledge file naming and structure
 
 **Key Characteristic:** These rules define WHAT exists (structure, naming patterns), not HOW to use them (workflows).

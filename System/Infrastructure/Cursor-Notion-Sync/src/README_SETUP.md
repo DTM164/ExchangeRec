@@ -46,8 +46,8 @@ python3 setup_all_accounts.py
 ```
 
 The script will:
-- Open browser 6 times
-- Ask you to sign in to each account (harper, personal, xbto)
+- Open browser 4 times
+- Ask you to sign in to each account (personal, xbto)
 - Grant calendar and email access
 - Save tokens automatically
 
@@ -55,12 +55,10 @@ The script will:
 
 ## What You'll Authenticate
 
-1. **mc@harper.so** - Calendar access
-2. **mc@harper.so** - Gmail access
-3. **michael.chauliac@gmail.com** - Calendar access
-4. **michael.chauliac@gmail.com** - Gmail access
-5. **mc@xbto.com** - Calendar access
-6. **mc@xbto.com** - Gmail access
+1. **michael.chauliac@gmail.com** - Calendar access
+2. **michael.chauliac@gmail.com** - Gmail access
+3. **mc@xbto.com** - Calendar access
+4. **mc@xbto.com** - Gmail access
 
 ## After Setup
 

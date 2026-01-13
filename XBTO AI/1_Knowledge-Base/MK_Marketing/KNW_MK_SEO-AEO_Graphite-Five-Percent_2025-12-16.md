@@ -148,7 +148,7 @@
 - graphite: “AEO tools” comparison: https://graphite.io/five-percent/aeo-tools
 ---
 
-## harperOS 80/20 implementation note (not in Reforge course)
+## 80/20 implementation note (not in Reforge course)
 
 **Goal:** Get real AEO impact without becoming an SEO agency.
 

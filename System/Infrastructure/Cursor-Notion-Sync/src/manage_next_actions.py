@@ -37,26 +37,23 @@ def format_database_id(db_id: str) -> str:
 NEXT_ACTIONS_DB_ID = format_database_id(NEXT_ACTIONS_DB_ID_RAW)
 
 # Load Notion API token from config
-# Try harperOS config first (Next Actions is in harperOS workspace), fallback to XBTO config
-HARPER_CONFIG_PATH = Path(__file__).parent.parent / "config" / "harper_notion_config.json"
-XBTO_CONFIG_PATH = Path(__file__).parent.parent / "config" / "notion_config.json"
+XBTO_CONFIG_PATH = Path(__file__).parent.parent / "config" / "xbto_notion_config.json"
 
 def load_config():
-    """Load Notion API token from config file. Try harperOS first, then XBTO."""
-    # Try harperOS config first (Next Actions database is in harperOS workspace)
-    for config_path in [HARPER_CONFIG_PATH, XBTO_CONFIG_PATH]:
-        try:
-            if config_path.exists():
-                with open(config_path, 'r') as f:
-                    config = json.load(f)
-                token = config.get('notion_api_token')
-                if token and not token.startswith('YOUR_'):
-                    return token
-        except (FileNotFoundError, json.JSONDecodeError):
-            continue
+    """Load Notion API token from XBTO config file."""
+    config_path = XBTO_CONFIG_PATH
+    try:
+        if config_path.exists():
+            with open(config_path, 'r') as f:
+                config = json.load(f)
+            token = config.get('notion_api_token')
+            if token and not token.startswith('YOUR_'):
+                return token
+    except (FileNotFoundError, json.JSONDecodeError):
+        pass
     
     print(f"❌ Error: Could not find valid Notion API token")
-    print(f"   Checked: {HARPER_CONFIG_PATH.name} and {XBTO_CONFIG_PATH.name}")
+    print(f"   Checked: {config_path.name}")
     sys.exit(1)
 
 def get_headers(token: str) -> Dict[str, str]:

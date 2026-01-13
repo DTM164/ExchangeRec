@@ -52,12 +52,10 @@ python3 setup_all_accounts.py
 ## What Happens During Setup
 
 The script will:
-1. Open your browser 6 times (once for each account × service)
+1. Open your browser 4 times (once for each account × service)
 2. Ask you to sign in to:
-   - mc@harper.so (Calendar)
-   - mc@harper.so (Gmail)
-   - michael.chauliac@gmail.com (Calendar)
-   - michael.chauliac@gmail.com (Gmail)
+   - michael.chauliac@xbto.com (Calendar)
+   - michael.chauliac@xbto.com (Gmail)
    - mc@xbto.com (Calendar)
    - mc@xbto.com (Gmail)
 3. Grant permissions for each

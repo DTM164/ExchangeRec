@@ -16,7 +16,7 @@ This integration allows you to describe what design you need in Cursor, and I'll
 
 ### Example 1: Simple Instagram Post
 
-**You:** "Create an Instagram post with harperOS branding, headline 'AI Transformation for Fintech', and a CTA button"
+**You:** "Create an Instagram post with XBTO branding, headline 'AI Transformation for Fintech', and a CTA button"
 
 **Me:**
 ```python
@@ -46,7 +46,7 @@ url = get_design_url(service, design_id)
 
 ### Example 2: LinkedIn Post with Image
 
-**You:** "Create a LinkedIn post with title '5 Ways AI Transforms Fintech', add our logo image, and use harperOS brand colors"
+**You:** "Create a LinkedIn post with title '5 Ways AI Transforms Fintech', add our logo image, and use XBTO brand colors"
 
 **Me:**
 ```python
@@ -116,12 +116,12 @@ url = get_design_url(service, design_id)
 
 ## Brand Colors
 
-**harperOS Brand Colors (for reference):**
+**XBTO Brand Colors (for reference):**
 - Primary: [Add your brand colors here]
 - Secondary: [Add your brand colors here]
 - Text: [Add your brand colors here]
 
-I can apply these automatically when you mention "harperOS branding."
+I can apply these automatically when you mention "XBTO branding."
 
 ## Limitations
 

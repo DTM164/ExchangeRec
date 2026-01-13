@@ -69,10 +69,8 @@
 - `KNW_MK_Tone-of-Voice.md` – "Approachable, Optimistic, Expert" framework with do's/don'ts
 - `KNW_MK_Messaging-Framework.md` – Company boilerplates, key messages, proof points
 - `KNW_MK_Executive-Bios.md` – Leadership positioning
-- `Harper Brand Voice` (for Michael's personal LinkedIn) – NOT directly applicable to Wire (too personal/edgy)
-
 **Key Distinction:**
-- **LinkedIn Posts (Michael/Harper):** Systems Architect voice, punchy, bold, metaphorical.
+- **LinkedIn Posts (Michael):** Systems Architect voice, punchy, bold, metaphorical.
 - **Wire Newsletters:** Institutional Research Analyst voice, data-driven, measured, authoritative.
 
 **Application:**
@@ -251,7 +249,7 @@ Every Wire falls into one of these archetypes. Identify the archetype before dra
 1. **Market Update** – Weekly/monthly market analysis (BTC ETF flows, stablecoin volumes, etc.)
 2. **Deep Dive Analysis** – Single-topic exploration (ETH staking, tokenization, derivatives markets)
 3. **Multi-Part Series** – Sequential education (e.g., "Active Management in Crypto" series)
-4. **Case Study** – Company/protocol spotlight (MicroStrategy, BlackRock, Uniswap)
+4. **Case Study** – Company/protocol spotlight (MicroStrategy, BlackRock)
 5. **Regulatory/Macro Update** – Policy implications (SEC guidance, CBDC developments, Basel III)
 
 **For each archetype, reference the examples in `KNW_MK_Wire-Newsletter-Examples-and-Structure.md`.**

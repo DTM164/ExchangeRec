@@ -7,8 +7,8 @@ LOG_FILE="$SCRIPT_DIR/sync_background.log"
 PID_FILE="$SCRIPT_DIR/.sync_background.pid"
 
 # Default config
-CONFIG="${1:-../config/harper_notion_config.json}"
-WORKSPACE="${2:-harperOS}"
+CONFIG="${1:-../config/xbto_notion_config.json}"
+WORKSPACE="${2:-xbto}"
 
 cd "$SCRIPT_DIR"
 

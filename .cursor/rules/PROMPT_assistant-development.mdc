@@ -421,8 +421,7 @@ Before creating any assistant, validate:
 
 **Folder Structure Creation:**
 1. **Determine location:**
-   - **For harperOS:** `harperOS/2_Assistants-and-Workflows/Commercial/[Dept]/[Copilot-Name]/` (or `Operations/` or `Finance/`)
-   - **For other brands:** `[Brand]/2_Assistants-and-Workflows/[Dept]/[Copilot-Name]/`
+   - **For XBTO AI:** `XBTO AI/2_Assistants-and-Workflows/[Dept]/[Copilot-Name]/`
 2. **Verify naming:** Must follow `[Dept]_[Topic]_[Copilot-Name]` format (if Marketing) or `[Dept]_[Copilot-Name]` format
    - ✅ `MK_SM_Linkedin-Posts-Assistant`
    - ✅ `MK_SEO_Copywriter`
@@ -434,17 +433,10 @@ Before creating any assistant, validate:
    ├── Working-Files/  ← CREATE THIS (required)
    └── (Instructions file will go here)
    ```
-   **For harperOS, add Commercial/Operations/Finance tier:**
-   ```
-   harperOS/2_Assistants-and-Workflows/Commercial/[Dept]/[Copilot-Name]/
-   ├── Working-Files/  ← CREATE THIS (required)
-   └── (Instructions file will go here)
-   ```
 4. **Platform folders:** Only create `[Platform]/` subfolder if copilot exists on multiple platforms (Cassidy + CustomGPT). Default is Cassidy-only (no platform folder).
 
 **CRITICAL:** Department folders MUST match Knowledge structure:
-- **For harperOS:** `2_Assistants-and-Workflows/Commercial/BD_Sales/` ↔ `1_Knowledge-Base/Commercial/BD_Sales/`
-- **For other brands:** `2_Assistants-and-Workflows/BD_Sales/` ↔ `1_Knowledge-Base/BD_Sales/`
+- **For XBTO AI:** `2_Assistants-and-Workflows/BD_Sales/` ↔ `1_Knowledge-Base/BD_Sales/`
 
 **Output:** Folder structure created, department mapped
 
@@ -476,10 +468,8 @@ Before creating any assistant, validate:
 **Check existing knowledge (BOTH folder structures):**
 1. **Search ALL knowledge locations:**
    ```bash
-   # For harperOS (with Commercial/Operations/Finance):
-   find "harperOS/1_Knowledge-Base/Commercial/[Dept]/" -name "KNW_*.md" 2>/dev/null
-   # For other brands:
-   find "[Brand]/1_Knowledge-Base/[Dept]/" -name "KNW_*.md" 2>/dev/null
+   # For XBTO AI:
+   find "XBTO AI/1_Knowledge-Base/[Dept]/" -name "KNW_*.md" 2>/dev/null
    # Check old structure (if exists)
    find "[Brand]/1_Knowledge/[Dept]/" -name "KNW_*.md" 2>/dev/null
    # Search by topic/keywords

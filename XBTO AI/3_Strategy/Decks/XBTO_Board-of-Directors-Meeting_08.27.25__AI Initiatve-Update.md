@@ -56,7 +56,7 @@ From individual copilots to orchestrated agents — all secured, authenticated, 
 
 ## **Case Study: XBTO’s AI Operating Model in Action**
 
-Harper helped XBTO build an **AI Operating Model** — replacing manual, people-dependent processes with structured automation across client servicing and marketing.
+XBTO AI helped XBTO build an **AI Operating Model** — replacing manual, people-dependent processes with structured automation across client servicing and marketing.
 
 **Highlights**
 
