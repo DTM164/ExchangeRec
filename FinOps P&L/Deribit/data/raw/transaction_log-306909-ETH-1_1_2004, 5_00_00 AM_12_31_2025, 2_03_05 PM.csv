@@ -1,0 +1,3 @@
+ID,UserSeq,Date,Instrument,Type,Side,Amount,Base Amount,Position,Price,Mark Price,Index Price,Settlement Price,Cash Flow,Funding,Fee Rate,Fee Charged,Fee Balance,Change,Balance,Equity,Trade ID,Order ID,Info,Note
+496862142,1739556309640093,14 Feb 2025 18:05:09,,transfer,-,,,0,0,0,0,0,-30,null,-,0,0,-30,0,0,,,From subaccount 'XBTOI_OTC' to main account. Amount: 30 ETH,
+474232562,1733846361855427,10 Dec 2024 15:59:21,,transfer,-,,,0,0,0,0,0,30,null,-,0,0,30,30,30,,,From main account to subaccount 'XBTOI_OTC'. Amount: 30 ETH,

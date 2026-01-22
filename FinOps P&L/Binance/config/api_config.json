@@ -1,0 +1,11 @@
+{
+  "coingecko": {
+    "api_key": "CG-3smeUDquFfyYC6Zw8aE9Sm9J",
+    "base_url": "https://pro-api.coingecko.com/api/v3",
+    "public_url": "https://api.coingecko.com/api/v3"
+  },
+  "notes": {
+    "pricing": "Use CoinGecko for historical prices for mark-to-market calculations",
+    "cache": "Cache prices in data/price_cache/ to avoid repeated API calls"
+  }
+}

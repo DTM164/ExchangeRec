@@ -1,0 +1,38 @@
+{
+  "master_uid": "35343395",
+  "accounts": {
+    "35343395": "Main",
+    "1017364010": "Strategy 1",
+    "1023460964": "Rust 2",
+    "1089181156": "Rust 3",
+    "1089181292": "Rust 4",
+    "1089181306": "Rust 5",
+    "1089181430": "Rust 6",
+    "1089181447": "Rust 7",
+    "1089182373": "Dev Test",
+    "1133120674": "TCA Test",
+    "1157034741": "Corimara XTS",
+    "827604674": "OTC MARKETS 2 XBTOI",
+    "840541806": "DMM",
+    "907085415": "HFT hedge Account",
+    "912184433": "Link Rewards",
+    "942106028": "Galevan",
+    "969344492": "Fund Strategies Test Account"
+  },
+  "groupings": {
+    "EMM": ["Main", "HFT hedge Account", "Rust 2", "Rust 3", "Rust 4", "Rust 5", "Rust 6", "Rust 7", "TCA Test"],
+    "OTC": ["OTC MARKETS 2 XBTOI"],
+    "DMM": ["DMM"],
+    "Oracles": ["Link Rewards"],
+    "AM": ["Galevan", "Fund Strategies Test Account", "Strategy 1", "Galevan_XTS", "Taillan_XTS", "Corimara XTS"],
+    "DEV": ["Dev Test"]
+  },
+  "pass_through_accounts": {
+    "OTC MARKETS 2 XBTOI": "Client assets traded on separate platform - fee/spread income only",
+    "Link Rewards": "Validator rewards traded to USDC - not trading performance"
+  },
+  "notes": {
+    "pass_through_treatment": "OTC and Oracles accounts show cost-basis P&L but actual performance is fee/spread only. Mark with * in reports.",
+    "true_trading_accounts": "EMM, DMM, AM, DEV represent actual trading performance"
+  }
+}

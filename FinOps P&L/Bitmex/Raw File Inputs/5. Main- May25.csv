@@ -1,0 +1,7 @@
+"currency","transactType","transactTime","amount","fee","address","text","walletBalance","transactID","transactStatus","tx","account"
+"XBt","Withdrawal","23 May 2025, 2:19:04 pm","-2.35672218 BTC","0.00050000 BTC","19NnvrzyN4mspxKKPmmuQ3XTbZ3BGfkrGv","","0.0000 BTC","00000000-0075-1000-0000-0000b1d3a86a","Completed","4af685be1b902ea097916c82331d6b8f14ca78f32aa04e12dfee7656bdc71831","726380"
+"XBt","Withdrawal","23 May 2025, 12:06:59 pm","-0.00091659 BTC","0.00050000 BTC","19NnvrzyN4mspxKKPmmuQ3XTbZ3BGfkrGv","","2.3567 BTC","00000000-0075-1000-0000-0000b1bcabb1","Completed","30034ef00b2d06ea7e55c9322365f248e0f7a76426cbf0e6127b2f65bb3d2851","726380"
+"USDt","Withdrawal","23 May 2025, 11:31:43 am","-87,979.960817 USDT","2.000000 USDT","0xc50EC622B9Da9A15695f394B06655C4731FAa833","","0.00 USDT","00000000-0075-1000-0000-0000b1b64da0","Completed","0x1bac93245b6ea6f6d0a5da26574b0296581ed13aa1c190a5be693c49891ce399","726380"
+"XBt","Withdrawal","23 May 2025, 11:28:15 am","-2.35763877 BTC","0.00003000 BTC","bc1qt0spft0j7fryp809q7j4m7pfcx30waykue9lnz","Account clean up","2.3576 BTC","00000000-0075-1000-0000-0000b1b5bba6","Canceled","","726380"
+"XBt","Transfer","23 May 2025, 11:22:58 am","2.35763877 BTC","-","2240141","","2.3576 BTC","00000000-0073-1000-0000-0004f105550e","Completed","00000000-0073-1000-0000-0004f105550c","726380"
+"USDt","Transfer","23 May 2025, 11:22:12 am","87,979.960817 USDT","-","2240141","","87,979.96 USDT","00000000-0073-1000-0000-0004f104c87e","Completed","00000000-0073-1000-0000-0004f104c87c","726380"

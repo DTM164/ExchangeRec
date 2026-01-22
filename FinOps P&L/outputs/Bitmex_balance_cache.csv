@@ -1,0 +1,22 @@
+Month,Account,Token,BeginningBalance,EndingBalance,Source
+2025-01,Main,XBt,0.0,0.0,data
+2025-01,SubAccount EMM,USDt,164479.62,91686.76,data
+2025-01,SubAccount EMM,XBt,1.8037,2.3072,data
+2025-01,Main,XBt,0.0,0.0,data
+2025-01,SubAccount EMM,USDt,164479.62,91686.76,data
+2025-01,SubAccount EMM,XBt,168660.1248227123,241751.90797029567,data
+2025-02,SubAccount EMM,USDt,91686.75,91521.26,data
+2025-02,SubAccount EMM,XBt,2.3072,2.3578,data
+2025-02,Main,XBt,0.0,0.0,carry
+2025-03,SubAccount EMM,USDt,91489.94,90412.37,data
+2025-03,SubAccount EMM,XBt,2.3578,2.3577,data
+2025-03,Main,XBt,0.0,0.0,carry
+2025-04,SubAccount EMM,USDt,90363.02,89743.96,data
+2025-04,SubAccount EMM,XBt,2.3577,2.3577,data
+2025-04,Main,XBt,0.0,0.0,carry
+2025-05,Main,USDt,-0.0008169999928213,0.0,data
+2025-05,Main,XBt,-3.876999999974373e-05,0.0,data
+2025-05,SubAccount EMM,USDt,89782.85,37426.71,data
+2025-05,SubAccount EMM,XBt,2.3577,0.0,data
+2025-07,Main,USDt,0.0,0.0,data
+2025-07,SubAccount EMM,USDt,37426.71,47426.71,data
