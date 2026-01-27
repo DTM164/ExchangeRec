@@ -14,7 +14,7 @@ This regenerates `balances.csv`, `activities.csv`, the Excel workbook, and the r
 
 ```bash
 cd "FinOps P&L/Binance/modular/modules"
-python run_quantity_walk_pipeline.py --month 2025-06 --out-version 13
+python run_quantity_walk_pipeline.py --month 2025-06 --out-version 13 --force-tx-slice
 ```
 
 What it does:
@@ -26,6 +26,28 @@ What it does:
 Optional flags:
 - `--force-tx-slice`: rebuilds the month-stamped Transaction Records slice from the master ZIP (overwrites the month-stamped CSV)
 - `--rebuild-tx-slices-year 2025`: rebuilds Transaction Records month slices for the full year and exits
+
+# ❯ Fresh chat prompt (copy/paste)
+
+Use this prompt in a fresh Cursor chat to get the correct behavior immediately:
+
+```text
+Run the Binance modular Quantity Walk pipeline for month 2025-06 using the canonical runner:
+FinOps P&L/Binance/modular/modules/run_quantity_walk_pipeline.py
+
+Requirements:
+- Output version: v13
+- Force rebuild Transaction Records month slice
+- Do not run legacy build_quantity_walk_v3.py or any earlier build scripts
+- After generation, verify Raw_Transaction_Records row count matches the month-stamped CSV row count (June = 240,061 rows)
+```
+
+# ❯ Canonical entrypoint (do not use legacy builders)
+
+The ONLY supported entrypoint for month recreation is:
+- `FinOps P&L/Binance/modular/modules/run_quantity_walk_pipeline.py`
+
+Legacy scripts like `build_quantity_walk_v3.py` exist for history but are deprecated for production recreation.
 
 # ❯ Outputs (written into the month folder)
 

@@ -155,7 +155,7 @@ def run_pipeline(month: str, out_version: int, skip_reconcile: bool = False) -> 
 def main() -> None:
     parser = argparse.ArgumentParser(description="One-command Quantity Walk pipeline (activities -> Excel -> reconcile)")
     parser.add_argument("--month", required=True, help="Month in YYYY-MM format (e.g., 2025-01)")
-    parser.add_argument("--out-version", type=int, default=9, help="Output workbook version suffix (default: 9)")
+    parser.add_argument("--out-version", type=int, default=13, help="Output workbook version suffix (default: 13)")
     parser.add_argument(
         "--force-tx-slice",
         action="store_true",
