@@ -35,3 +35,8 @@ Thumbs.db
 *.tmp
 *.bak
 
+# Binance modular (keep code/config, exclude secrets + generated artifacts)
+FinOps P&L/Binance/modular/config/api_config.json
+FinOps P&L/Binance/modular/data/
+FinOps P&L/Binance/modular/outputs/
+FinOps P&L/Binance/modular/modules/__pycache__/
