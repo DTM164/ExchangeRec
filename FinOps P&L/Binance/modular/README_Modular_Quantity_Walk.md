@@ -12,6 +12,23 @@ Status: Active
 Run the full month build in one command.  
 This regenerates `balances.csv`, `activities.csv`, the Excel workbook, and the reconcile check.
 
+## Windows PowerShell 5.x (bulletproof runner, recommended)
+
+PowerShell 5.x does not support `&&` chaining and can mis-parse paths containing `&` unless quoted.  
+Use the wrapper script so you never have to troubleshoot shell quoting again.
+
+```powershell
+Set-Location 'C:\Users\DanPeterson\xbto-ai-workspace'
+powershell -ExecutionPolicy Bypass -File 'FinOps P&L\Binance\modular\modules\run_qw.ps1' -Month '2025-06' -OutVersion 13 -ForceTxSlice
+```
+
+## Windows PowerShell 5.x (direct runner, fallback)
+
+```powershell
+Set-Location 'C:\Users\DanPeterson\xbto-ai-workspace'
+python 'FinOps P&L\Binance\modular\modules\run_quantity_walk_pipeline.py' --month 2025-06 --out-version 13 --force-tx-slice
+```
+
 ```bash
 cd "FinOps P&L/Binance/modular/modules"
 python run_quantity_walk_pipeline.py --month 2025-06 --out-version 13 --force-tx-slice
@@ -38,8 +55,10 @@ FinOps P&L/Binance/modular/modules/run_quantity_walk_pipeline.py
 Requirements:
 - Output version: v13
 - Force rebuild Transaction Records month slice
-- Do not run legacy build_quantity_walk_v3.py or any earlier build scripts
-- After generation, verify Raw_Transaction_Records row count matches the month-stamped CSV row count (June = 240,061 rows)
+- Run via the PowerShell wrapper to avoid shell parsing issues:
+  powershell -ExecutionPolicy Bypass -File 'FinOps P&L\Binance\modular\modules\run_qw.ps1' -Month '2025-06' -OutVersion 13 -ForceTxSlice
+- Do not run legacy build_quantity_walk_v3.py (or any earlier build scripts)
+- After generation, verify Raw_Transaction_Records row count matches the month-stamped CSV row count (June = 240,061 data rows)
 ```
 
 # ❯ Canonical entrypoint (do not use legacy builders)
