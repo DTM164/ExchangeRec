@@ -1,0 +1,11 @@
+# Module scripts go here:
+# - 0a_generate_price_table.py
+# - 0b_extract_monthly_data.py
+# - 1_load_statements.py
+# - 2_load_deposits.py
+# - 3_load_withdrawals.py
+# - 4_load_trades.py
+# - 5_load_transfers.py
+# - 6_load_funding.py
+# - 7_lot_tracking.py
+# - 8_build_excel.py
