@@ -7,6 +7,12 @@ Status: Active
 
 **Binance Quantity Walk (modular)**
 
+# ❯ Canonical technical spec (read this first)
+
+For the complete audit-grade specification (inputs, transformations, inclusions/exclusions, pricing rules, Excel tab schema, and the month-by-month operator checklist), see:
+
+- `FinOps P&L/Binance/documentation/Binance_Quantity_Walk_Modular_Technical-Spec-and-Runbook_2026-01-30.md`
+
 # ❯ One-command recreate (source of truth)
 
 Run the full month build in one command.  
@@ -19,19 +25,19 @@ Use the wrapper script so you never have to troubleshoot shell quoting again.
 
 ```powershell
 Set-Location 'C:\Users\DanPeterson\xbto-ai-workspace'
-powershell -ExecutionPolicy Bypass -File 'FinOps P&L\Binance\modular\modules\run_qw.ps1' -Month '2025-06' -OutVersion 13 -ForceTxSlice
+powershell -ExecutionPolicy Bypass -File 'FinOps P&L\Binance\modular\modules\run_qw.ps1' -Month '2025-06' -OutVersion 28 -ForceTxSlice
 ```
 
 ## Windows PowerShell 5.x (direct runner, fallback)
 
 ```powershell
 Set-Location 'C:\Users\DanPeterson\xbto-ai-workspace'
-python 'FinOps P&L\Binance\modular\modules\run_quantity_walk_pipeline.py' --month 2025-06 --out-version 13 --force-tx-slice
+python 'FinOps P&L\Binance\modular\modules\run_quantity_walk_pipeline.py' --month 2025-06 --out-version 28 --force-tx-slice
 ```
 
 ```bash
 cd "FinOps P&L/Binance/modular/modules"
-python run_quantity_walk_pipeline.py --month 2025-06 --out-version 13 --force-tx-slice
+python run_quantity_walk_pipeline.py --month 2025-06 --out-version 28 --force-tx-slice
 ```
 
 What it does:
@@ -53,10 +59,10 @@ Run the Binance modular Quantity Walk pipeline for month 2025-06 using the canon
 FinOps P&L/Binance/modular/modules/run_quantity_walk_pipeline.py
 
 Requirements:
-- Output version: v13
+- Output version: v28
 - Force rebuild Transaction Records month slice
 - Run via the PowerShell wrapper to avoid shell parsing issues:
-  powershell -ExecutionPolicy Bypass -File 'FinOps P&L\Binance\modular\modules\run_qw.ps1' -Month '2025-06' -OutVersion 13 -ForceTxSlice
+  powershell -ExecutionPolicy Bypass -File 'FinOps P&L\Binance\modular\modules\run_qw.ps1' -Month '2025-06' -OutVersion 28 -ForceTxSlice
 - Do not run legacy build_quantity_walk_v3.py (or any earlier build scripts)
 - After generation, verify Raw_Transaction_Records row count matches the month-stamped CSV row count (June = 240,061 data rows)
 ```
@@ -247,7 +253,7 @@ Each exchange is treated as isolated for cost basis purposes:
 ### Module 0A: Price Table
 - Fetches prices for all required dates/tokens
 - Caches persistently (never fetch same date/token twice)
-- Standalone, verifiable against CoinGecko
+- Standalone, verifiable against Binance daily klines (1d close)
 
 ### Module 0B: Monthly Data Extraction
 - Extracts one month's data from multi-month source files
@@ -301,31 +307,28 @@ Standalone price reference for all assets and dates needed in a month.
 
 1. **Monthly Price Table:**
    ```
-   G:\...\Quantity Walk\Binance\PNL 2025\[MM]. [Month]\price_table_[mon][yy].csv
+   G:\...\Quantity Walk\Binance\PNL 2025\[MM]. [Month]\prices.csv
    ```
 
-2. **Updated Cache:** `data/price_cache.json` (persistent)
+2. **Updated Caches (persistent, local):**
+   - `data/binance_price_cache.json`
+   - `data/binance_symbol_cache.json`
 
 ## Output Format
 
 ```csv
-date,token,price_usd,source
-2025-01-01,BTC,94500.00,coingecko
-2025-01-01,ETH,3350.00,coingecko
-2025-01-01,USDT,1.00,stablecoin
-2025-01-01,USDC,1.00,stablecoin
-2025-01-02,BTC,95200.00,coingecko
+Date,Asset,Price_USD,Source
+2025-05-31,BTC,107340.58,binance_klines_1d_close:BTCUSDT
+2025-06-01,BTC,105900.12,binance_klines_1d_close:BTCUSDT
+2025-06-01,USDT,1.0,stablecoin
 ...
-2025-01-31,BTC,104000.00,coingecko
+2025-06-30,BTC,109250.34,binance_klines_1d_close:BTCUSDT
 ```
 
 ## Price Source Priority
 
-1. **Local Cache** - Check `price_cache.json` first
-2. **Cross-Project Cache** - Check other FinOps project caches
-3. **CoinGecko Pro API** - Primary external source
-4. **CoinGecko Public API** - Fallback if Pro fails
-5. **Manual Override** - `config/manual_prices.json` for edge cases
+1. **Local Cache** - `data/binance_price_cache.json` + `data/binance_symbol_cache.json`
+2. **Binance API** - `GET /api/v3/klines` (interval `1d`, close price, UTC)
 
 ## Stablecoin Handling
 
@@ -335,31 +338,25 @@ Hardcoded to $1.00 (no API calls):
 - BUSD
 - DAI
 - TUSD
+- FDUSD
 
 ## Caching Rules
 
-- **Historical prices are immutable** - Once fetched and verified, cache permanently
-- **Cache key:** `{token}_{date}` (e.g., `BTC_2025-01-15`)
-- **Never fetch the same date/token combination twice**
-- **Cache format:**
-  ```json
-  {
-    "BTC_2025-01-01": {"price": 94500.00, "source": "coingecko", "fetched": "2026-01-22"},
-    "ETH_2025-01-01": {"price": 3350.00, "source": "coingecko", "fetched": "2026-01-22"}
-  }
-  ```
+- **Historical prices are immutable** - Once fetched and verified, cache permanently.
+- **Price cache key:** `{symbol}|{YYYY-MM-DD}` (e.g., `BTCUSDT|2025-06-30`).
+- **Symbol cache key:** `{asset} -> {symbol}` (e.g., `AXL -> AXLUSDT`).
 
 ## Usage
 
 ```bash
 cd "FinOps P&L/Binance/modular/modules"
-python 0a_generate_price_table.py --month 2025-01
+python build_price_table_binance.py --month 2025-06
 ```
 
 ## Verification
 
 After running, manually verify:
-- [ ] BTC price on Jan 1 matches CoinGecko historical
+- [ ] Spot-check 3-5 tokens vs Binance `GET /api/v3/klines` (interval `1d`, close)
 - [ ] All tokens from activity are covered
 - [ ] Stablecoins = $1.00
 - [ ] No missing dates for activity

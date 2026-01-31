@@ -538,12 +538,21 @@ def load_raw_files(month_str):
             to_ids = df['To'].astype(str)
             user_ids = df['User ID'].astype(str)
 
-            is_type_minus_60 = df['Tran Type'] == -60
+            is_type_subacct = df['Tran Type'].isin([-60, -61])
             from_is_orphan = ~from_ids.isin(balances_accounts)
             to_is_orphan = ~to_ids.isin(balances_accounts)
             user_has_balance = user_ids.isin(balances_accounts)
 
-            mask_parent_in_only = is_type_minus_60 & from_is_orphan & to_is_orphan & user_has_balance
+            # If the transfer is between the parent UID and an orphan sub-account UID, treat as an
+            # internal move within the same parent account and ignore for net transfers (prevents
+            # counting only one side in Spot for -60/-61).
+            mask_internal_parent_orphan = is_type_subacct & user_has_balance & (
+                ((from_ids == user_ids) & to_is_orphan) | ((to_ids == user_ids) & from_is_orphan)
+            )
+            df.loc[mask_internal_parent_orphan, 'Effective_To_Account_Name'] = '__IGNORED_ORPHAN_SUBACCOUNT__'
+            df.loc[mask_internal_parent_orphan, 'Effective_From_Account_Name'] = '__IGNORED_ORPHAN_SUBACCOUNT__'
+
+            mask_parent_in_only = is_type_subacct & from_is_orphan & to_is_orphan & user_has_balance & (~mask_internal_parent_orphan)
 
             # Attribute to parent User ID as Transfers_In only:
             df.loc[mask_parent_in_only, 'Effective_To_Account_Name'] = df.loc[mask_parent_in_only, 'User_Account_Name']
@@ -558,11 +567,74 @@ def load_raw_files(month_str):
     if not tx_path.exists():
         tx_path = raw_folder / "activity_transaction_records.csv"
     if tx_path.exists():
-        df = pd.read_csv(tx_path)
-        # Expected: User_ID, UTC_Time, Account, Operation, Coin, Change, Remark
-        if "User_ID" in df.columns and "User ID" not in df.columns:
-            df["User ID"] = df["User_ID"]
-        df["Account_Name"] = df["User ID"].astype(str).map(ACCOUNT_MAPPING)
+        # Transaction Records can be multi-million rows for some months.
+        # Read in chunks and keep only PnL-relevant operations (keeps memory bounded).
+        wanted_lower = {
+            "user_id",
+            "user id",
+            "utc_time",
+            "account",
+            "operation",
+            "coin",
+            "change",
+            "remark",
+        }
+
+        def _usecols(col: str) -> bool:
+            return str(col).strip().lower() in wanted_lower
+
+        def _canonicalize_cols(chunk: pd.DataFrame) -> pd.DataFrame:
+            rename = {}
+            for c in chunk.columns:
+                cl = str(c).strip().lower()
+                if cl in ("user_id", "user id"):
+                    rename[c] = "User_ID"
+                elif cl == "utc_time":
+                    rename[c] = "UTC_Time"
+                elif cl == "account":
+                    rename[c] = "Account"
+                elif cl == "operation":
+                    rename[c] = "Operation"
+                elif cl == "coin":
+                    rename[c] = "Coin"
+                elif cl == "change":
+                    rename[c] = "Change"
+                elif cl == "remark":
+                    rename[c] = "Remark"
+            out = chunk.rename(columns=rename)
+            # Ensure required columns exist
+            for req in ["User_ID", "UTC_Time", "Account", "Operation", "Coin", "Change"]:
+                if req not in out.columns:
+                    out[req] = None
+            return out
+
+        kept_parts = []
+        try:
+            for chunk in pd.read_csv(tx_path, usecols=_usecols, chunksize=200_000, low_memory=False):
+                chunk = _canonicalize_cols(chunk)
+                op = chunk["Operation"].astype(str)
+                is_pdf_flow = (
+                    (op == "Deposit")
+                    | (op == "Withdraw")
+                    | (op.str.contains("Transfer", case=False, na=False))
+                    | (op == "Distribution")
+                    | (op == "Airdrop Assets")
+                )
+                chunk = chunk[is_pdf_flow]
+                if len(chunk) > 0:
+                    kept_parts.append(chunk)
+        except Exception:
+            # Fallback to non-chunked read (should be rare)
+            df = pd.read_csv(tx_path, low_memory=False)
+            kept_parts = [df]
+
+        df = pd.concat(kept_parts, ignore_index=True) if kept_parts else pd.DataFrame(
+            columns=["User_ID", "UTC_Time", "Account", "Operation", "Coin", "Change", "Remark"]
+        )
+
+        # Standardize / enrich
+        df["User ID"] = df["User_ID"]
+        df["Account_Name"] = df["User_ID"].astype(str).map(ACCOUNT_MAPPING)
         df["Asset"] = df.get("Coin")
         df["Change"] = pd.to_numeric(df.get("Change"), errors="coerce").fillna(0.0)
         acct_map = {"Spot": "Spot", "USD-M Futures": "UM Futures", "Cross Margin": "Cross Margin"}
@@ -570,11 +642,15 @@ def load_raw_files(month_str):
 
         op = df.get("Operation").astype(str)
         df["Is_Internal_Transfer"] = op.str.contains("Transfer", case=False, na=False) | (op.str.strip() == "Asset - Transfer")
+
         df["Change_Pos"] = df["Change"].clip(lower=0.0)
         df["Change_Neg"] = (-df["Change"].clip(upper=0.0))
         # Helper columns used for Binance PDF PnL bridge (filled formulaically in Excel)
         df["Date_Str"] = None
+        df["Rate_Time"] = None
+        df["Rate_Time_Str"] = None
         df["Price_USD"] = None
+        df["Price_Source"] = None
         df["Change_USD"] = None
         df["Is_PDF_Flow"] = None
         raw_data["transaction_records"] = df
@@ -619,6 +695,45 @@ def load_prices(month_str):
     
     df = pd.read_csv(path)
     df['Date'] = pd.to_datetime(df['Date'])
+    return df
+
+
+def load_pricing_data_bn(month_str: str) -> pd.DataFrame:
+    """
+    Load transfer-time pricing provided by Binance (Pricing_Data_BN).
+
+    Expected file (month folder root):
+      - pricing_data_bn.csv
+    """
+    path = get_month_path(month_str) / "pricing_data_bn.csv"
+    if not path.exists():
+        return pd.DataFrame()
+    df = pd.read_csv(path)
+    if "rate_time" in df.columns:
+        df["rate_time"] = pd.to_datetime(df["rate_time"], errors="coerce")
+    # Binance can provide a combined table that includes duplicated (base_asset, quote_asset, rate_time) rows.
+    # The exchange_rate is identical across duplicates, but Excel SUMIFS would double-count unless we de-dupe.
+    key = [c for c in ["base_asset", "quote_asset", "rate_time"] if c in df.columns]
+    if len(key) == 3:
+        df["base_asset"] = df["base_asset"].astype(str).str.strip().str.upper()
+        df["quote_asset"] = df["quote_asset"].astype(str).str.strip().str.upper()
+        df = df.drop_duplicates(subset=key, keep="first")
+    return df
+
+
+def load_pricing_data_main_account(month_str: str) -> pd.DataFrame:
+    """
+    Load intraday pricing for the Main account (Binance-provided).
+
+    Expected file (month folder root):
+      - pricing_data_main_account.csv
+    """
+    path = get_month_path(month_str) / "pricing_data_main_account.csv"
+    if not path.exists():
+        return pd.DataFrame()
+    df = pd.read_csv(path)
+    if "rate_time" in df.columns:
+        df["rate_time"] = pd.to_datetime(df["rate_time"], errors="coerce")
     return df
 
 
@@ -778,7 +893,14 @@ def style_raw_tab(ws, df):
         ws.column_dimensions[get_column_letter(col_idx)].width = 15
 
 
-def write_excel(month_str, raw_data, prices_df, output_path):
+def write_excel(
+    month_str,
+    raw_data,
+    prices_df,
+    output_path,
+    pricing_bn_df: pd.DataFrame | None = None,
+    pricing_main_df: pd.DataFrame | None = None,
+):
     """Write comprehensive Excel workbook with ALL FORMULAS."""
     print(f"[WRITE] Creating Excel workbook with formulas...")
     
@@ -852,6 +974,59 @@ def write_excel(month_str, raw_data, prices_df, output_path):
         "*End of change log.*",
     ]
 
+    # =========================================================================
+    # Pricing_Data_BN: transfer-time pricing (Binance-provided)
+    # =========================================================================
+    pricing_bn_df = pricing_bn_df if pricing_bn_df is not None else pd.DataFrame()
+    # Always create Pricing_Data_BN as an "open tab" placeholder so Binance can provide intraday rates
+    # for months beyond June. When empty, formulas will safely fall back to daily Pricing_Data.
+    ws_bn = wb.create_sheet("Pricing_Data_BN")
+    pricing_bn_export = pricing_bn_df.copy()
+    if len(pricing_bn_export) == 0:
+        # Minimal schema required by formulas (avoid bloating the workbook).
+        pricing_bn_export = pd.DataFrame(
+            columns=[
+                "base_asset",
+                "quote_asset",
+                "exchange_rate",
+                "rate_time",
+                "dt",
+            ]
+        )
+    if len(pricing_bn_export) >= 0:
+        # IMPORTANT: Write `rate_time` as a real Excel datetime (not a string) so SUMIFS can match it
+        # to `Raw_Transaction_Records[Rate_Time]`, which is an Excel datetime serial number.
+        if "rate_time" in pricing_bn_export.columns:
+            pricing_bn_export["rate_time"] = pd.to_datetime(pricing_bn_export["rate_time"], errors="coerce").dt.to_pydatetime()
+        if "dt" in pricing_bn_export.columns:
+            pricing_bn_export["dt"] = pd.to_datetime(pricing_bn_export["dt"], errors="coerce").dt.date
+        for r_idx, row in enumerate(dataframe_to_rows(pricing_bn_export, index=False, header=True), 1):
+            for c_idx, value in enumerate(row, 1):
+                ws_bn.cell(row=r_idx, column=c_idx, value=value)
+        style_raw_tab(ws_bn, pricing_bn_export)
+        # Ensure date/time columns are formatted as dates (keeps display consistent and avoids text coercion)
+        if "rate_time" in pricing_bn_export.columns:
+            rt_idx = list(pricing_bn_export.columns).index("rate_time") + 1
+            for r in range(2, len(pricing_bn_export) + 2):
+                ws_bn.cell(row=r, column=rt_idx).number_format = "yyyy-mm-dd hh:mm:ss"
+        if "dt" in pricing_bn_export.columns:
+            dt_idx = list(pricing_bn_export.columns).index("dt") + 1
+            for r in range(2, len(pricing_bn_export) + 2):
+                ws_bn.cell(row=r, column=dt_idx).number_format = "yyyy-mm-dd"
+        add_raw_tab_standardization_notes(
+            ws_bn,
+            pricing_bn_export,
+            [
+                "Source: `pricing_data_bn.csv` in the month folder root (exported from Binance-added `Pricing_Data_BN` tab).",
+                "This table provides transfer-time exchange rates at second-level granularity for a limited set of (timestamp, asset) points.",
+                "Used by `Raw_Transaction_Records` to value internal transfers at transfer-time price (per Binance guidance).",
+                "If this tab is blank for a month, it is intentionally left as an open placeholder for Binance to provide intraday pricing later. Formulas will fall back to daily `Pricing_Data` when no match exists.",
+            ],
+        )
+        raw_tab_rows["Pricing_Data_BN"] = len(pricing_bn_export) + 1
+        col_maps["Pricing_Data_BN"] = {col: get_column_letter(i + 1) for i, col in enumerate(pricing_bn_export.columns)}
+
+    # =========================================================================
     for i, line in enumerate(updates_lines, start=1):
         ws_updates.cell(row=i, column=1, value=line)
 
@@ -897,6 +1072,8 @@ def write_excel(month_str, raw_data, prices_df, output_path):
     if raw_pnl_df is not None and len(raw_pnl_df) > 0:
         if "Account Name" in raw_pnl_df.columns:
             pdf_accounts = [str(x) for x in raw_pnl_df["Account Name"].dropna().unique().tolist()]
+            # Exclude summary rows that sometimes appear in the PDF workbook.
+            pdf_accounts = [a for a in pdf_accounts if a.strip().upper() not in {"TOTAL", "TOTALS"}]
         ws_pdf = wb.create_sheet("Raw_PDF_PnL")
         df = raw_pnl_df.copy()
         for r_idx, row in enumerate(dataframe_to_rows(df, index=False, header=True), 1):
@@ -1118,7 +1295,12 @@ def write_excel(month_str, raw_data, prices_df, output_path):
                 "Added `Asset` = `Coin` and cast `Change` to numeric (non-numeric coerced to 0).",
                 "Added `Wallet_Type` by mapping `Account` (Spot / USD-M Futures / Cross Margin → Spot / UM Futures / Cross Margin).",
                 "Added `Is_Internal_Transfer` flag and `Change_Pos`/`Change_Neg` helper columns for formulaic transfer backfills.",
-                "Added helper columns (`Date_Str`, `Price_USD`, `Change_USD`, `Is_PDF_Flow`) which are populated by Excel formulas (keeps workbook fully auditable and avoids hardcoded USD conversions).",
+                "Added helper columns (`Date_Str`, `Rate_Time`, `Rate_Time_Str`, `Price_USD`, `Price_Source`, `Change_USD`, `Is_PDF_Flow`) which are populated by Excel formulas (keeps workbook fully auditable and avoids hardcoded USD conversions).",
+                "For internal transfers, `Price_USD` prefers intraday transfer-time exchange rates when available:",
+                "- `OTC MARKETS 2 XBTOI` uses `Pricing_Data_BN`.",
+                "- `Main` uses `Pricing_Data_BN` (combined intraday table).",
+                "All other accounts fall back to daily `Pricing_Data`.",
+                "`Price_Source` explicitly labels which source was used for each row (`Pricing_Data_BN` vs `Pricing_Data`).",
             ],
         )
         raw_tab_rows['Raw_Transaction_Records'] = len(df) + 1
@@ -1128,29 +1310,96 @@ def write_excel(month_str, raw_data, prices_df, output_path):
         cm_tx = col_maps['Raw_Transaction_Records']
         n_tx_rows = raw_tab_rows['Raw_Transaction_Records']
         utc_col = cm_tx.get("UTC_Time")
+        acc_name_col = cm_tx.get("Account_Name")
         coin_col = cm_tx.get("Coin")
         op_col = cm_tx.get("Operation")
         chg_col = cm_tx.get("Change")
         date_col = cm_tx.get("Date_Str")
+        rt_col = cm_tx.get("Rate_Time")
+        rts_col = cm_tx.get("Rate_Time_Str")
         px_col = cm_tx.get("Price_USD")
+        src_col = cm_tx.get("Price_Source")
         usd_col = cm_tx.get("Change_USD")
         flow_col = cm_tx.get("Is_PDF_Flow")
+        it_col = cm_tx.get("Is_Internal_Transfer")
 
-        if utc_col and coin_col and chg_col and date_col and px_col and usd_col and op_col and flow_col:
+        if utc_col and acc_name_col and coin_col and chg_col and date_col and rt_col and rts_col and px_col and src_col and usd_col and op_col and flow_col and it_col:
             date_idx = column_index_from_string(date_col)
+            rt_idx = column_index_from_string(rt_col)
+            rts_idx = column_index_from_string(rts_col)
             px_idx = column_index_from_string(px_col)
+            src_idx = column_index_from_string(src_col)
             usd_idx = column_index_from_string(usd_col)
             flow_idx = column_index_from_string(flow_col)
             for r in range(2, n_tx_rows + 1):
                 # Date_Str: YYYY-MM-DD from UTC_Time
                 ws.cell(row=r, column=date_idx, value=f'=LEFT({utc_col}{r},10)')
-                # Price_USD: stablecoins=1 else Pricing_Data lookup
+                # Rate_Time: Excel datetime from UTC_Time (YYYY-MM-DD HH:MM:SS)
+                ws.cell(
+                    row=r,
+                    column=rt_idx,
+                    value=f'=IFERROR(DATEVALUE(LEFT({utc_col}{r},10))+TIMEVALUE(MID({utc_col}{r},12,8)),"")',
+                )
+                # Rate_Time_Str: display-friendly timestamp (for auditing/compare to Pricing_Data_BN)
+                ws.cell(
+                    row=r,
+                    column=rts_idx,
+                    value=f'=IF({rt_col}{r}="","",TEXT({rt_col}{r},"yyyy-mm-dd hh:mm:ss"))',
+                )
+                # Display format so it visually matches Pricing_Data_BN
+                ws.cell(row=r, column=rt_idx).number_format = "yyyy-mm-dd hh:mm:ss"
+
+                # Price_USD
+                # - Stablecoins = 1
+                # - If an intraday rate exists in Pricing_Data_BN for (Coin, Rate_Time), use it (all operations: deposits/withdrawals/transfers/etc.)
+                # - Otherwise, fall back to daily Pricing_Data by Date_Str + Coin
+                daily_lookup = (
+                    f'IFERROR(SUMIFS(Pricing_Data!$C:$C,Pricing_Data!$A:$A,{date_col}{r},Pricing_Data!$B:$B,{coin_col}{r}),0)'
+                )
+                bn_lookup = None
+                if "Pricing_Data_BN" in col_maps:
+                    cm_bn = col_maps["Pricing_Data_BN"]
+                    bn_rate = cm_bn.get("exchange_rate")
+                    bn_base = cm_bn.get("base_asset")
+                    bn_quote = cm_bn.get("quote_asset")
+                    bn_time = cm_bn.get("rate_time")
+                    if bn_rate and bn_base and bn_quote and bn_time:
+                        bn_lookup = (
+                            f'IFERROR(SUMIFS(Pricing_Data_BN!${bn_rate}:${bn_rate},'
+                            f'Pricing_Data_BN!${bn_base}:${bn_base},{coin_col}{r},'
+                            f'Pricing_Data_BN!${bn_quote}:${bn_quote},"USDT",'
+                            f'Pricing_Data_BN!${bn_time}:${bn_time},{rt_col}{r}),"")'
+                        )
+
                 ws.cell(
                     row=r,
                     column=px_idx,
                     value=(
                         f'=IF(OR({coin_col}{r}="USDT",{coin_col}{r}="USDC",{coin_col}{r}="BUSD",{coin_col}{r}="FDUSD"),1,'
-                        f'IFERROR(SUMIFS(Pricing_Data!$C:$C,Pricing_Data!$A:$A,{date_col}{r},Pricing_Data!$B:$B,{coin_col}{r}),0))'
+                        + (
+                            (
+                                # Intraday pricing: if BN has a matching (Coin, Rate_Time), use it; else daily.
+                                f'IF({rt_col}{r}<>"",'
+                                f'IF({bn_lookup}="",{daily_lookup},{bn_lookup}),'
+                                f'{daily_lookup})'
+                            )
+                            if bn_lookup
+                            else (
+                                daily_lookup
+                            )
+                        )
+                        + ')'
+                    ),
+                )
+
+                # Price_Source: label which pricing source was used
+                bn_px = bn_lookup if bn_lookup else '""'
+                ws.cell(
+                    row=r,
+                    column=src_idx,
+                    value=(
+                        f'=IF(OR({coin_col}{r}="USDT",{coin_col}{r}="USDC",{coin_col}{r}="BUSD",{coin_col}{r}="FDUSD"),"STABLECOIN",'
+                        f'IF(AND({rt_col}{r}<>"",{bn_px}<>""),"Pricing_Data_BN","Pricing_Data"))'
                     ),
                 )
                 # Change_USD
@@ -1249,7 +1498,7 @@ def write_excel(month_str, raw_data, prices_df, output_path):
         ws_price,
         prices_export,
         [
-            "Source: `prices.csv` in the month folder.",
+            "Source: `prices.csv` in the month folder (generated from Binance daily klines close prices via `build_price_table_binance.py`).",
             "Dates are normalized to `YYYY-MM-DD` for consistent SUMIFS lookups.",
             "No other transformation; this tab is used as the price source for USD equivalent tables and PDF bridge helper columns.",
         ],
@@ -1614,7 +1863,10 @@ def write_excel(month_str, raw_data, prices_df, output_path):
     ws_detail.cell(row=usd_start_row - 1, column=1, value="USD Equivalent (formulaic)")
 
     # Reuse month start/end strings
-    som_str_hyphen = som_date.strftime('%Y-%m-%d')
+    # Start_Price should use the prior day's EOD price (e.g., for June 2025 start price uses 2025-05-31).
+    # End_Price uses the month end date.
+    start_price_date = som_date - timedelta(days=1)
+    som_str_hyphen = start_price_date.strftime('%Y-%m-%d')
 
     usd_headers = [
         'Account_Name', 'Asset', 'Wallet_Type',
@@ -2017,65 +2269,223 @@ def write_excel(month_str, raw_data, prices_df, output_path):
         acc_c = get_column_letter(CUSD["Account_Name"])
         open_c = get_column_letter(CUSD["Opening_USD"])
         close_c = get_column_letter(CUSD["Closing_USD"])
+        fee_c = get_column_letter(CUSD["Trade_Fees_USD"])
+        comm_c = get_column_letter(CUSD["UM_Commission_USD"])
+        fund_c = get_column_letter(CUSD["Funding_Fees_USD"])
+        mtm_c = get_column_letter(CUSD["MTM_USD"])
 
         def _write_block(ws, top_row: int, left_col: int):
+            def _acct_group(account_name: str) -> str:
+                # Mapping column shown in the screenshot; group names drive the subtables below.
+                # Default to "Unmapped" for any new accounts.
+                mapping = {
+                    "Main": "EMM",
+                    "Rust 2": "EMM",
+                    "Rust 3": "EMM",
+                    "Rust 4": "EMM",
+                    "Rust 5": "EMM",
+                    "Rust 6": "EMM",
+                    "Rust 7": "EMM",
+                    "HFT hedge Account": "EMM",
+                    "Strategy 1": "AM",
+                    "Galevan": "AM",
+                    "Fund Strategies Test Account": "AM",
+                    "Dev Test": "DEV",
+                    "OTC MARKETS 2 XBTOI": "OTC",
+                    "DMM": "DMM",
+                    "Link Rewards": "Oracles",
+                }
+                return mapping.get((account_name or "").strip(), "Unmapped")
+
             # Title
             ws.cell(row=top_row, column=left_col, value="PDF PnL tie (Binance methodology)")
             ws.cell(row=top_row, column=left_col).font = Font(bold=True)
+            # Breakout title (to the right, with a spacer column like the screenshot)
+            breakout_left = left_col + 7
+            breakout_right = left_col + 13
+            ws.merge_cells(
+                start_row=top_row,
+                start_column=breakout_left,
+                end_row=top_row,
+                end_column=breakout_right,
+            )
+            bcell = ws.cell(row=top_row, column=breakout_left, value="Col AA Breakout")
+            bcell.font = Font(bold=True)
+            bcell.alignment = Alignment(horizontal="center", vertical="center")
             # Headers
-            hdrs = ["Account", "Start equity", "End equity", "Net inflows", "PnL calc", "PnL (PDF)", "Diff"]
+            hdrs = [
+                "Mapping",
+                "Account",
+                "Start equity",
+                "End equity",
+                "Net inflows",
+                "PnL calc",
+                "PnL (PDF)",
+                "Diff",
+                "",  # spacer
+                "Fees",
+                "Commission",
+                "Funding",
+                "Mark to market (MTM)",
+                "Trading PnL (residual)",
+                "Total",
+            ]
             for j, h in enumerate(hdrs):
                 c = ws.cell(row=top_row + 1, column=left_col + j, value=h)
-                c.fill = CONDENSED_HEADER_FILL
-                c.font = HEADER_FONT
+                if h != "":
+                    c.fill = CONDENSED_HEADER_FILL
+                    c.font = HEADER_FONT
                 c.border = BORDER
-                ws.column_dimensions[get_column_letter(left_col + j)].width = 16 if j else 28
+                ws.column_dimensions[get_column_letter(left_col + j)].width = 16 if j else 12
+            ws.column_dimensions[get_column_letter(left_col + 1)].width = 28  # Account
 
-            for i, acct in enumerate(pdf_accounts):
-                r = top_row + 2 + i
-                ws.cell(row=r, column=left_col, value=acct).border = BORDER
+            # Row writer (shared by full table + per-group subtables)
+            def _write_rows(start_row: int, accounts: list[str], include_titles: bool) -> int:
+                for i, acct in enumerate(accounts):
+                    r = start_row + i
+                    # Mapping + Account
+                    ws.cell(row=r, column=left_col, value=_acct_group(acct)).border = BORDER
+                    ws.cell(row=r, column=left_col + 1, value=acct).border = BORDER
 
-                # Start/End equity from Condensed USD table (already formulaic to Pricing_Data)
-                ws.cell(
-                    row=r,
-                    column=left_col + 1,
-                    value=f'=IFERROR(SUMIFS(Condensed!${open_c}${first_cusd_row}:${open_c}${last_cusd_row},Condensed!${acc_c}${first_cusd_row}:${acc_c}${last_cusd_row},${get_column_letter(left_col)}{r}),0)',
-                ).number_format = '"$"#,##0.00'
-                ws.cell(
-                    row=r,
-                    column=left_col + 2,
-                    value=f'=IFERROR(SUMIFS(Condensed!${close_c}${first_cusd_row}:${close_c}${last_cusd_row},Condensed!${acc_c}${first_cusd_row}:${acc_c}${last_cusd_row},${get_column_letter(left_col)}{r}),0)',
-                ).number_format = '"$"#,##0.00'
+                    acct_cell = f'${get_column_letter(left_col + 1)}{r}'
 
-                # Net inflows from Transaction Records (flow classification)
-                if tx_usd_col and tx_flow_col and tx_acc_col:
+                    # Start/End equity from Condensed USD table (already formulaic to Pricing_Data)
+                    ws.cell(
+                        row=r,
+                        column=left_col + 2,
+                        value=f'=IFERROR(SUMIFS(Condensed!${open_c}${first_cusd_row}:${open_c}${last_cusd_row},Condensed!${acc_c}${first_cusd_row}:${acc_c}${last_cusd_row},{acct_cell}),0)',
+                    ).number_format = '"$"#,##0.00'
                     ws.cell(
                         row=r,
                         column=left_col + 3,
+                        value=f'=IFERROR(SUMIFS(Condensed!${close_c}${first_cusd_row}:${close_c}${last_cusd_row},Condensed!${acc_c}${first_cusd_row}:${acc_c}${last_cusd_row},{acct_cell}),0)',
+                    ).number_format = '"$"#,##0.00'
+
+                    # Net inflows from Transaction Records (flow classification)
+                    if tx_usd_col and tx_flow_col and tx_acc_col:
+                        ws.cell(
+                            row=r,
+                            column=left_col + 4,
+                            value=(
+                                f'=IFERROR(SUMIFS(Raw_Transaction_Records!${tx_usd_col}$2:${tx_usd_col}${n_txr},'
+                                f'Raw_Transaction_Records!${tx_acc_col}$2:${tx_acc_col}${n_txr},{acct_cell},'
+                                f'Raw_Transaction_Records!${tx_flow_col}$2:${tx_flow_col}${n_txr},TRUE),0)'
+                            ),
+                        ).number_format = '"$"#,##0.00'
+                    else:
+                        ws.cell(row=r, column=left_col + 4, value="=0").number_format = '"$"#,##0.00'
+
+                    # PnL calc
+                    ws.cell(
+                        row=r,
+                        column=left_col + 5,
+                        value=f'=({get_column_letter(left_col+3)}{r}-{get_column_letter(left_col+2)}{r})-{get_column_letter(left_col+4)}{r}',
+                    ).number_format = '"$"#,##0.00'
+
+                    # PDF reported PnL (USDT) from Raw_PDF_PnL Summary
+                    ws.cell(
+                        row=r,
+                        column=left_col + 6,
+                        value=f'=IFERROR(INDEX(Raw_PDF_PnL!${pdf_pnl_col}$2:${pdf_pnl_col}${n_pdf},MATCH({acct_cell},Raw_PDF_PnL!${pdf_acc_col}$2:${pdf_acc_col}${n_pdf},0)),0)',
+                    ).number_format = '"$"#,##0.00'
+
+                    # Diff
+                    ws.cell(
+                        row=r,
+                        column=left_col + 7,
+                        value=f'={get_column_letter(left_col+5)}{r}-{get_column_letter(left_col+6)}{r}',
+                    ).number_format = '"$"#,##0.00'
+
+                    # Spacer column
+                    ws.cell(row=r, column=left_col + 8, value="").border = BORDER
+
+                    # Fees/Commission/Funding/MTM
+                    ws.cell(
+                        row=r,
+                        column=left_col + 9,
+                        value=f'=IFERROR(SUMIFS(Condensed!${fee_c}${first_cusd_row}:${fee_c}${last_cusd_row},Condensed!${acc_c}${first_cusd_row}:${acc_c}${last_cusd_row},{acct_cell}),0)',
+                    ).number_format = '"$"#,##0.00'
+                    ws.cell(
+                        row=r,
+                        column=left_col + 10,
+                        value=f'=IFERROR(SUMIFS(Condensed!${comm_c}${first_cusd_row}:${comm_c}${last_cusd_row},Condensed!${acc_c}${first_cusd_row}:${acc_c}${last_cusd_row},{acct_cell}),0)',
+                    ).number_format = '"$"#,##0.00'
+                    ws.cell(
+                        row=r,
+                        column=left_col + 11,
+                        value=f'=IFERROR(SUMIFS(Condensed!${fund_c}${first_cusd_row}:${fund_c}${last_cusd_row},Condensed!${acc_c}${first_cusd_row}:${acc_c}${last_cusd_row},{acct_cell}),0)',
+                    ).number_format = '"$"#,##0.00'
+                    ws.cell(
+                        row=r,
+                        column=left_col + 12,
+                        value=f'=IFERROR(SUMIFS(Condensed!${mtm_c}${first_cusd_row}:${mtm_c}${last_cusd_row},Condensed!${acc_c}${first_cusd_row}:${acc_c}${last_cusd_row},{acct_cell}),0)',
+                    ).number_format = '"$"#,##0.00'
+
+                    # Trading PnL residual = PnL calc - (fees + commission + funding + MTM)
+                    ws.cell(
+                        row=r,
+                        column=left_col + 13,
                         value=(
-                            f'=IFERROR(SUMIFS(Raw_Transaction_Records!${tx_usd_col}$2:${tx_usd_col}${n_txr},'
-                            f'Raw_Transaction_Records!${tx_acc_col}$2:${tx_acc_col}${n_txr},${get_column_letter(left_col)}{r},'
-                            f'Raw_Transaction_Records!${tx_flow_col}$2:${tx_flow_col}${n_txr},TRUE),0)'
+                            f'={get_column_letter(left_col+5)}{r}-('
+                            f'{get_column_letter(left_col+9)}{r}'
+                            f'+{get_column_letter(left_col+10)}{r}'
+                            f'+{get_column_letter(left_col+11)}{r}'
+                            f'+{get_column_letter(left_col+12)}{r})'
                         ),
                     ).number_format = '"$"#,##0.00'
-                else:
-                    ws.cell(row=r, column=left_col + 3, value="=0").number_format = '"$"#,##0.00'
 
-                # PnL calc
-                ws.cell(row=r, column=left_col + 4, value=f'=({get_column_letter(left_col+2)}{r}-{get_column_letter(left_col+1)}{r})-{get_column_letter(left_col+3)}{r}').number_format = '"$"#,##0.00'
+                    # Total (matches screenshot): equals PnL calc
+                    ws.cell(row=r, column=left_col + 14, value=f'={get_column_letter(left_col+5)}{r}').number_format = '"$"#,##0.00'
 
-                # PDF reported PnL (USDT) from Raw_PDF_PnL Summary
-                ws.cell(
-                    row=r,
-                    column=left_col + 5,
-                    value=f'=IFERROR(INDEX(Raw_PDF_PnL!${pdf_pnl_col}$2:${pdf_pnl_col}${n_pdf},MATCH(${get_column_letter(left_col)}{r},Raw_PDF_PnL!${pdf_acc_col}$2:${pdf_acc_col}${n_pdf},0)),0)',
-                ).number_format = '"$"#,##0.00'
+                    for j in range(0, 15):
+                        ws.cell(row=r, column=left_col + j).border = BORDER
 
-                # Diff
-                ws.cell(row=r, column=left_col + 6, value=f'={get_column_letter(left_col+4)}{r}-{get_column_letter(left_col+5)}{r}').number_format = '"$"#,##0.00'
+            # Totals row
+                total_row = start_row + len(accounts)
+                # Mapping col blank; Account col shows TOTAL
+                ws.cell(row=total_row, column=left_col, value="").border = BORDER
+                ws.cell(row=total_row, column=left_col + 1, value="TOTAL").font = Font(bold=True)
+                ws.cell(row=total_row, column=left_col + 1).border = BORDER
+                first_r = start_row
+                last_r = total_row - 1
+                # Sum all numeric columns (Start equity through Total), plus spacer column (kept blank)
+                for j in range(2, 15):
+                    col_letter = get_column_letter(left_col + j)
+                    if j == 8:  # spacer
+                        ws.cell(row=total_row, column=left_col + j, value="").border = BORDER
+                        continue
+                    cell = ws.cell(
+                        row=total_row,
+                        column=left_col + j,
+                        value=f"=SUM({col_letter}{first_r}:{col_letter}{last_r})",
+                    )
+                    cell.number_format = '"$"#,##0.00'
+                    cell.font = Font(bold=True)
+                    cell.border = BORDER
+                return total_row + 2  # leave one blank row after totals
 
-                for j in range(0, 7):
-                    ws.cell(row=r, column=left_col + j).border = BORDER
+            # Full table (top)
+            start_data_row = top_row + 2
+            next_row = _write_rows(start_data_row, pdf_accounts, include_titles=True)
+
+            # Subtables by Mapping, one after another (matches screenshot)
+            group_order = ["EMM", "AM", "DEV", "OTC", "DMM", "Oracles", "Unmapped"]
+            grouped = {g: [] for g in group_order}
+            for acct in pdf_accounts:
+                grouped.setdefault(_acct_group(acct), []).append(acct)
+            for g in group_order:
+                accts = grouped.get(g, [])
+                if not accts:
+                    continue
+                # Write header row (green) for the subtable
+                hdr_row = next_row + 1
+                for j, h in enumerate(hdrs):
+                    c = ws.cell(row=hdr_row, column=left_col + j, value=h)
+                    if h != "":
+                        c.fill = CONDENSED_HEADER_FILL
+                        c.font = HEADER_FONT
+                    c.border = BORDER
+                next_row = _write_rows(hdr_row + 1, accts, include_titles=False)
 
         # Place right-side blocks
         _write_block(ws_cond, top_row=1, left_col=23)      # Column W
@@ -2103,7 +2513,10 @@ def write_excel(month_str, raw_data, prices_df, output_path):
         del wb['Sheet']
     
     # Preserve existing workbook tabs; add the change log page at the very front.
-    tab_order = ["00_V8-to-V9_Updates", "Condensed", "Full_Detail"]
+    tab_order = ["00_V8-to-V9_Updates"]
+    if "Pricing_Data_BN" in wb.sheetnames:
+        tab_order.append("Pricing_Data_BN")
+    tab_order.extend(["Condensed", "Full_Detail"])
     if "PDF_PnL_Bridge" in wb.sheetnames:
         tab_order.append("PDF_PnL_Bridge")
 
@@ -2144,9 +2557,12 @@ def main():
     
     prices_df = load_prices(month_str)
     print(f"  Prices: {len(prices_df)} rows")
+    pricing_bn_df = load_pricing_data_bn(month_str)
+    if len(pricing_bn_df) > 0:
+        print(f"  Pricing_Data_BN: {len(pricing_bn_df)} rows")
     
     output_path = get_month_path(month_str) / f"Binance_Quantity_Walk_{month_str.replace('-','')}_v{out_version}.xlsx"
-    write_excel(month_str, raw_data, prices_df, output_path)
+    write_excel(month_str, raw_data, prices_df, output_path, pricing_bn_df=pricing_bn_df)
     
     print("\n" + "=" * 80)
     print("  COLUMN GUIDE:")

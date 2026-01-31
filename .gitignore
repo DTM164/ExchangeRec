@@ -40,3 +40,25 @@ FinOps P&L/Binance/modular/config/api_config.json
 FinOps P&L/Binance/modular/data/
 FinOps P&L/Binance/modular/outputs/
 FinOps P&L/Binance/modular/modules/__pycache__/
+
+# Binance (non-modular) - exclude secrets + large/generated artifacts
+FinOps P&L/Binance/config/api_config.json
+FinOps P&L/Binance/data/
+FinOps P&L/Binance/outputs/
+
+# Workspace-wide: avoid committing huge knowledge base + system tooling
+XBTO AI/
+System/
+
+# Drive-like scratch / generated outputs
+**/*Binance_Quantity_Walk_*_v*.xlsx
+**/quantity_walk.csv
+**/balances.csv
+**/activities.csv
+
+# Working scratch
+FinOps P&L/Working-Files/
+
+# Local debug/test outputs (do not commit)
+FinOps P&L/Binance/modular/modules/price_fetch*.txt
+FinOps P&L/Binance/modular/modules/test_output.txt

@@ -272,14 +272,34 @@ def load_transaction_records(file_path: Path, activities, month_str: str):
     if not file_path.exists():
         return 0
 
-    df = pd.read_csv(file_path)
-    if len(df) == 0:
-        return 0
+    # Transaction Records can be very large. Read in chunks and keep only the small subset
+    # of futures/cross-margin transfer-like rows needed for transfer backfill.
+    wanted_lower = {"user_id", "utc_time", "account", "operation", "coin", "change"}
 
-    # Ensure month filtering (defensive)
-    df = _filter_df_to_month(df, "UTC_Time", month_str)
-    if len(df) == 0:
-        return 0
+    def _usecols(col: str) -> bool:
+        return str(col).strip().lower() in wanted_lower
+
+    def _canon(chunk: pd.DataFrame) -> pd.DataFrame:
+        rename = {}
+        for c in chunk.columns:
+            cl = str(c).strip().lower()
+            if cl == "user_id":
+                rename[c] = "User_ID"
+            elif cl == "utc_time":
+                rename[c] = "UTC_Time"
+            elif cl == "account":
+                rename[c] = "Account"
+            elif cl == "operation":
+                rename[c] = "Operation"
+            elif cl == "coin":
+                rename[c] = "Coin"
+            elif cl == "change":
+                rename[c] = "Change"
+        out = chunk.rename(columns=rename)
+        for req in ["User_ID", "UTC_Time", "Account", "Operation", "Coin", "Change"]:
+            if req not in out.columns:
+                out[req] = None
+        return out
 
     acct_map = {
         "Spot": "Spot",
@@ -291,30 +311,42 @@ def load_transaction_records(file_path: Path, activities, month_str: str):
         s = str(op or "")
         return ("Transfer" in s) or (s.strip() == "Asset - Transfer")
 
-    # Only ingest transfer-like ops for wallets where transfer report is incomplete.
-    # (Spot transfers are already captured via activity_transfers.csv.)
-    df = df[df["Operation"].apply(_is_transfer_op)]
-    if len(df) == 0:
-        return 0
-
-    df = df[df["Account"].isin(["USD-M Futures", "Cross Margin"])]
-    if len(df) == 0:
-        return 0
-
     count = 0
-    for _, r in df.iterrows():
-        account_id = str(r["User_ID"])
-        wallet = acct_map.get(str(r["Account"]), None)
-        asset = str(r["Coin"])
-        change = pd.to_numeric(r["Change"], errors="coerce")
-        if wallet is None or pd.isna(change):
+    # Month bounds (UTC)
+    year, month = map(int, month_str.split("-"))
+    start = datetime(year, month, 1)
+    end = (start + pd.offsets.MonthEnd(1)).to_pydatetime()
+
+    for chunk in pd.read_csv(file_path, usecols=_usecols, chunksize=200_000, low_memory=False):
+        chunk = _canon(chunk)
+        chunk["UTC_Time"] = pd.to_datetime(chunk["UTC_Time"], errors="coerce")
+        chunk = chunk[chunk["UTC_Time"].notna()]
+        chunk = chunk[(chunk["UTC_Time"] >= start) & (chunk["UTC_Time"] <= end)]
+        if len(chunk) == 0:
             continue
 
-        if float(change) >= 0:
-            activities[(account_id, asset, wallet)]["transfers_in"] += float(change)
-        else:
-            activities[(account_id, asset, wallet)]["transfers_out"] += abs(float(change))
-        count += 1
+        # Only ingest transfer-like ops for wallets where transfer report is incomplete.
+        # (Spot transfers are already captured via activity_transfers.csv.)
+        chunk = chunk[chunk["Operation"].apply(_is_transfer_op)]
+        if len(chunk) == 0:
+            continue
+        chunk = chunk[chunk["Account"].isin(["USD-M Futures", "Cross Margin"])]
+        if len(chunk) == 0:
+            continue
+
+        for _, r in chunk.iterrows():
+            account_id = str(r["User_ID"])
+            wallet = acct_map.get(str(r["Account"]), None)
+            asset = str(r["Coin"])
+            change = pd.to_numeric(r["Change"], errors="coerce")
+            if wallet is None or pd.isna(change):
+                continue
+
+            if float(change) >= 0:
+                activities[(account_id, asset, wallet)]["transfers_in"] += float(change)
+            else:
+                activities[(account_id, asset, wallet)]["transfers_out"] += abs(float(change))
+            count += 1
 
     return count
 
@@ -423,9 +455,9 @@ def load_transfers(file_path, activities, balances_accounts=None):
     """
     Load transfers → routing depends on Tran Type.
     Type 29: Account-to-account (Spot to Spot)
-    Type -60: Sub-account transfers - attribute to User ID if From/To are orphan accounts
+    Type -60 / -61: Sub-account transfers - attribute to User ID if From/To are orphan accounts
     
-    For Type -60 transfers:
+    For Type -60 / -61 transfers:
     - If From/To accounts have no balance data (orphan accounts), the transfer is
       between sub-accounts under a parent (User ID)
     - These sub-accounts' balances are consolidated into the parent's statements
@@ -469,12 +501,20 @@ def load_transfers(file_path, activities, balances_accounts=None):
         tran_type = row.get('Tran Type', 29)
         
         # Determine wallet type based on Tran Type
-        if tran_type == -60:
+        if tran_type in (-60, -61):
             # Sub-account transfer - check if From/To are orphan accounts
             from_is_orphan = from_account not in balances_accounts
             to_is_orphan = to_account not in balances_accounts
             user_has_balance = user_id in balances_accounts
             
+            # If one side is the parent UID and the other side is an orphan sub-account UID, this is
+            # very often an internal move within the same parent account. It should not create a
+            # net transfer for the parent account's consolidated balance. Skip to avoid double-
+            # counting only one side in Spot.
+            if user_has_balance and ((from_account == user_id and to_is_orphan) or (to_account == user_id and from_is_orphan)):
+                count += 1
+                continue
+
             if from_is_orphan and to_is_orphan:
                 # Both From and To are orphan accounts (sub-accounts without own balance data)
                 # The User ID is the parent account that owns these sub-accounts

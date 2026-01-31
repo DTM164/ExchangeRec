@@ -26,7 +26,13 @@ import pandas as pd
 
 from load_activities_v2 import load_month_activities
 from reconcile_quantity_walk import reconcile_month
-from build_quantity_walk_v8 import get_month_path, load_prices, load_raw_files, write_excel
+from build_quantity_walk_v8 import (
+    get_month_path,
+    load_prices,
+    load_pricing_data_bn,
+    load_raw_files,
+    write_excel,
+)
 from load_statements import load_month_balances
 
 
@@ -142,8 +148,9 @@ def run_pipeline(month: str, out_version: int, skip_reconcile: bool = False) -> 
     # 3) Build formulaic Excel workbook
     raw_data = load_raw_files(month)
     prices_df = load_prices(month)
+    pricing_bn_df = load_pricing_data_bn(month)
     out_path = get_month_path(month) / f"Binance_Quantity_Walk_{month.replace('-', '')}_v{int(out_version)}.xlsx"
-    write_excel(month, raw_data, prices_df, out_path)
+    write_excel(month, raw_data, prices_df, out_path, pricing_bn_df=pricing_bn_df)
 
     # 4) Reconcile (physical check of quantity walk)
     if not skip_reconcile:
