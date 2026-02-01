@@ -410,6 +410,15 @@ def load_raw_files(month_str):
         df['Wallet_Type'] = 'Cross Margin'
         raw_data['statements_cross_margin'] = df
         print(f"  [OK] Statements Cross Margin: {len(df)} rows")
+
+    funding_stmt_path = raw_folder / "statement_funding.csv"
+    if funding_stmt_path.exists():
+        df = pd.read_csv(funding_stmt_path, encoding='utf-8-sig')
+        balances_accounts.update(df['User ID'].astype(str).unique().tolist())
+        df['Account_Name'] = df['User ID'].astype(str).map(ACCOUNT_MAPPING)
+        df['Wallet_Type'] = 'Funding'
+        raw_data['statements_funding'] = df
+        print(f"  [OK] Statements Funding: {len(df)} rows")
     
     # --- ACTIVITY FILES ---
     
@@ -721,6 +730,47 @@ def load_pricing_data_bn(month_str: str) -> pd.DataFrame:
     return df
 
 
+def load_pricing_data_tx_time(month_str: str) -> pd.DataFrame:
+    """
+    Load transaction-time pricing derived from Binance Spot Application Programming Interface (API) 1-second klines.
+
+    Expected file (month Raw Files folder):
+      - Raw Files/Transaction-Time-Pricing/pricing_transaction_time_binance_spot_1s_latest.csv
+
+    Note:
+    - This is NOT Binance-provided "Pricing_Data_BN". It is our transaction-time pricing dataset.
+    - We normalize the schema to align with the workbook's SUMIFS lookups:
+        base_asset, quote_asset(=USDT), exchange_rate(=USD price), rate_time, dt
+    """
+    path = (
+        get_month_path(month_str)
+        / "Raw Files"
+        / "Transaction-Time-Pricing"
+        / "pricing_transaction_time_binance_spot_1s_latest.csv"
+    )
+    if not path.exists():
+        return pd.DataFrame()
+
+    df = pd.read_csv(path)
+    if len(df) == 0:
+        return df
+
+    # Source schema: base_asset, quote_asset(USD), rate_time(str), rate(float), ...
+    df["base_asset"] = df["base_asset"].astype(str).str.strip().str.upper()
+    # Keep both datetime and a canonical string key for robust Excel matching.
+    # Excel datetime equality can be fragile due to float serial rounding, so we match on string.
+    df["rate_time_str"] = df["rate_time"].astype(str).str.strip().str.slice(0, 19)
+    df["rate_time"] = pd.to_datetime(df["rate_time_str"], errors="coerce")
+    df["exchange_rate"] = pd.to_numeric(df.get("rate"), errors="coerce")
+    df["quote_asset"] = "USDT"
+    df["dt"] = pd.to_datetime(df["rate_time"], errors="coerce").dt.date
+
+    out = df[["base_asset", "quote_asset", "exchange_rate", "rate_time", "rate_time_str", "dt"]].copy()
+    out = out.dropna(subset=["base_asset", "rate_time"])
+    out = out.drop_duplicates(subset=["base_asset", "quote_asset", "rate_time"], keep="first")
+    return out
+
+
 def load_pricing_data_main_account(month_str: str) -> pd.DataFrame:
     """
     Load intraday pricing for the Main account (Binance-provided).
@@ -758,7 +808,10 @@ def get_unique_rows(raw_data, month_str):
     
     all_rows = set()
     known_accounts = set(ACCOUNT_MAPPING.values())
-    statement_accounts_by_wallet = {}
+    statement_accounts_by_wallet: dict[str, set[str]] = {}
+    # Track which assets are actually present in statements by (wallet, account).
+    # Prevents polluting UM Futures with position-like assets (e.g., ETH) that do not exist as wallet balances.
+    statement_assets_by_wallet_account: dict[str, dict[str, set[str]]] = {}
 
     def _is_known_account_name(name) -> bool:
         if not isinstance(name, str):
@@ -774,6 +827,20 @@ def get_unique_rows(raw_data, month_str):
         acct = (acct or "").strip()
         wallet = (wallet or "").strip()
         return acct in statement_accounts_by_wallet.get(wallet, set())
+
+    def _allow_activity_only_asset(acct: str, wallet: str, asset: str) -> bool:
+        """
+        Guardrail: do not introduce activity-only assets for UM Futures unless the asset is present in statements.
+
+        UM Futures statements represent wallet balances (typically USDT). Position-side assets (e.g., ETH transfers/converts)
+        should not create new Quantity Walk rows, otherwise the workbook will show false variances.
+        """
+        acct = (acct or "").strip()
+        wallet = (wallet or "").strip()
+        asset = (asset or "").strip()
+        if wallet != "UM Futures":
+            return True
+        return asset in statement_assets_by_wallet_account.get(wallet, {}).get(acct, set())
     
     for stmt_key in ['statements_spot', 'statements_um', 'statements_cross_margin']:
         if stmt_key not in raw_data:
@@ -782,6 +849,14 @@ def get_unique_rows(raw_data, month_str):
         df = raw_data[stmt_key]
         date_col = [c for c in df.columns if 'date' in c.lower()][0]
         df['Date_Str'] = df[date_col].astype(str).str.replace('-', '')
+
+        # Build statement asset universe (all dates, not just endpoints).
+        for _, row in df.iterrows():
+            account = row.get('Account_Name')
+            asset = row.get('Asset')
+            wallet = row.get('Wallet_Type')
+            if pd.notna(account) and pd.notna(asset) and pd.notna(wallet) and _is_known_account_name(str(account)):
+                statement_assets_by_wallet_account.setdefault(str(wallet), {}).setdefault(str(account), set()).add(str(asset))
         
         period_df = df[(df['Date_Str'] == first_day_str) | (df['Date_Str'] == last_day_str)]
         
@@ -804,7 +879,7 @@ def get_unique_rows(raw_data, month_str):
             acct = r.get('Account_Name')
             wallet = r.get('Wallet_Type') or 'Spot'
             for a in [r.get('Base_Asset'), r.get('Quote_Asset'), r.get('Commission Asset')]:
-                if pd.notna(acct) and pd.notna(a) and _is_known_account_name(str(acct)) and _is_in_statement_wallet(str(acct), str(wallet)):
+                if pd.notna(acct) and pd.notna(a) and _is_known_account_name(str(acct)) and _is_in_statement_wallet(str(acct), str(wallet)) and _allow_activity_only_asset(str(acct), str(wallet), str(a)):
                     all_rows.add((acct, a, wallet))
 
     # Trades (Cross Margin)
@@ -814,7 +889,7 @@ def get_unique_rows(raw_data, month_str):
             acct = r.get('Account_Name')
             wallet = r.get('Wallet_Type') or 'Cross Margin'
             for a in [r.get('Base_Asset'), r.get('Quote_Asset'), r.get('Commission Asset')]:
-                if pd.notna(acct) and pd.notna(a) and _is_known_account_name(str(acct)) and _is_in_statement_wallet(str(acct), str(wallet)):
+                if pd.notna(acct) and pd.notna(a) and _is_known_account_name(str(acct)) and _is_in_statement_wallet(str(acct), str(wallet)) and _allow_activity_only_asset(str(acct), str(wallet), str(a)):
                     all_rows.add((acct, a, wallet))
 
     # Trades (UM Futures) - include fee asset (commission is summed by Commission Asset)
@@ -824,7 +899,7 @@ def get_unique_rows(raw_data, month_str):
             acct = r.get('Account_Name')
             wallet = r.get('Wallet_Type') or 'UM Futures'
             a = r.get('Commission Asset')
-            if pd.notna(acct) and pd.notna(a) and _is_known_account_name(str(acct)) and _is_in_statement_wallet(str(acct), str(wallet)):
+            if pd.notna(acct) and pd.notna(a) and _is_known_account_name(str(acct)) and _is_in_statement_wallet(str(acct), str(wallet)) and _allow_activity_only_asset(str(acct), str(wallet), str(a)):
                 all_rows.add((acct, a, wallet))
 
     # Transfers - include both effective endpoints (skip ignored orphan placeholder)
@@ -836,9 +911,9 @@ def get_unique_rows(raw_data, month_str):
             coin = r.get(coin_col)
             to_acct = r.get('Effective_To_Account_Name') or r.get('To_Account_Name')
             from_acct = r.get('Effective_From_Account_Name') or r.get('From_Account_Name')
-            if pd.notna(to_acct) and pd.notna(coin) and str(to_acct) != '__IGNORED_ORPHAN_SUBACCOUNT__' and _is_known_account_name(str(to_acct)) and _is_in_statement_wallet(str(to_acct), str(wallet)):
+            if pd.notna(to_acct) and pd.notna(coin) and str(to_acct) != '__IGNORED_ORPHAN_SUBACCOUNT__' and _is_known_account_name(str(to_acct)) and _is_in_statement_wallet(str(to_acct), str(wallet)) and _allow_activity_only_asset(str(to_acct), str(wallet), str(coin)):
                 all_rows.add((to_acct, coin, wallet))
-            if pd.notna(from_acct) and pd.notna(coin) and str(from_acct) != '__IGNORED_ORPHAN_SUBACCOUNT__' and _is_known_account_name(str(from_acct)) and _is_in_statement_wallet(str(from_acct), str(wallet)):
+            if pd.notna(from_acct) and pd.notna(coin) and str(from_acct) != '__IGNORED_ORPHAN_SUBACCOUNT__' and _is_known_account_name(str(from_acct)) and _is_in_statement_wallet(str(from_acct), str(wallet)) and _allow_activity_only_asset(str(from_acct), str(wallet), str(coin)):
                 all_rows.add((from_acct, coin, wallet))
 
     # Deposits / Withdrawals (Spot)
@@ -849,7 +924,7 @@ def get_unique_rows(raw_data, month_str):
                 acct = r.get('Account_Name')
                 wallet = r.get('Wallet_Type') or 'Spot'
                 asset = r.get('Asset')
-                if pd.notna(acct) and pd.notna(asset) and _is_known_account_name(str(acct)) and _is_in_statement_wallet(str(acct), str(wallet)):
+                if pd.notna(acct) and pd.notna(asset) and _is_known_account_name(str(acct)) and _is_in_statement_wallet(str(acct), str(wallet)) and _allow_activity_only_asset(str(acct), str(wallet), str(asset)):
                     all_rows.add((acct, asset, wallet))
 
     # Funding (UM Futures)
@@ -859,7 +934,7 @@ def get_unique_rows(raw_data, month_str):
             acct = r.get('Account_Name')
             wallet = r.get('Wallet_Type') or 'UM Futures'
             asset = r.get('Asset')
-            if pd.notna(acct) and pd.notna(asset) and _is_known_account_name(str(acct)) and _is_in_statement_wallet(str(acct), str(wallet)):
+            if pd.notna(acct) and pd.notna(asset) and _is_known_account_name(str(acct)) and _is_in_statement_wallet(str(acct), str(wallet)) and _allow_activity_only_asset(str(acct), str(wallet), str(asset)):
                 all_rows.add((acct, asset, wallet))
 
     # activities.csv (authoritative month aggregation). This catches any remaining
@@ -872,13 +947,143 @@ def get_unique_rows(raw_data, month_str):
                 acct = r.get('Account_Name')
                 wallet = r.get('Wallet_Type')
                 asset = r.get('Asset')
-                if pd.notna(acct) and pd.notna(wallet) and pd.notna(asset) and _is_known_account_name(str(acct)) and _is_in_statement_wallet(str(acct), str(wallet)):
+                if pd.notna(acct) and pd.notna(wallet) and pd.notna(asset) and _is_known_account_name(str(acct)) and _is_in_statement_wallet(str(acct), str(wallet)) and _allow_activity_only_asset(str(acct), str(wallet), str(asset)):
                     all_rows.add((acct, asset, wallet))
     except Exception:
         # Never fail workbook generation due to a supplemental universe load.
         pass
     
     return sorted(all_rows, key=lambda x: (x[0], x[1], x[2]))
+
+
+def get_daily_snapshot_rows(raw_data, month_str):
+    """
+    Build the daily snapshot grid (Account × Wallet × Asset × Date) using the prototype logic:
+    include assets if they have an opening balance, ending balance, or any in-month activity.
+    """
+    year, month = map(int, month_str.split('-'))
+    som_date = datetime(year, month, 1)
+    eom_date = (som_date + timedelta(days=31)).replace(day=1) - timedelta(days=1)
+    date_strs = [d.strftime('%Y%m%d') for d in pd.date_range(som_date, eom_date, freq='D')]
+
+    known_accounts = set(ACCOUNT_MAPPING.values())
+    assets_by_key: dict[tuple[str, str], set[str]] = {}
+
+    def _add_asset(acct, wallet, asset):
+        if pd.isna(acct) or pd.isna(wallet) or pd.isna(asset):
+            return
+        acct = str(acct).strip()
+        wallet = str(wallet).strip()
+        asset = str(asset).strip().upper()
+        if not acct or not wallet or not asset:
+            return
+        if acct not in known_accounts:
+            return
+        assets_by_key.setdefault((acct, wallet), set()).add(asset)
+
+    def _add_from_two_col(df, wallet, asset_col):
+        if df is None or len(df) == 0 or asset_col not in df.columns:
+            return
+        cols = [c for c in ["Account_Name", asset_col] if c in df.columns]
+        if len(cols) != 2:
+            return
+        tmp = df[cols].dropna().drop_duplicates()
+        for acct, asset in tmp.itertuples(index=False):
+            _add_asset(acct, wallet, asset)
+
+    def _add_stmt_open_close(df, wallet, balance_col):
+        if df is None or len(df) == 0:
+            return
+        if "Date (UTC)" not in df.columns or balance_col not in df.columns:
+            return
+        d = df.copy()
+        d["Date_Str"] = d["Date (UTC)"].astype(str).str.replace(".0", "", regex=False).str.strip()
+        d = d[d["Date_Str"].str.len() == 8]
+        if len(d) == 0:
+            return
+        first = d["Date_Str"].min()
+        last = d["Date_Str"].max()
+        for date_key in [first, last]:
+            sub = d[d["Date_Str"] == date_key].copy()
+            sub[balance_col] = pd.to_numeric(sub[balance_col], errors="coerce").fillna(0.0)
+            sub = sub[sub[balance_col] != 0]
+            if len(sub) == 0:
+                continue
+            tmp = sub[["Account_Name", "Asset"]].dropna().drop_duplicates()
+            for acct, asset in tmp.itertuples(index=False):
+                _add_asset(acct, wallet, asset)
+
+    # Statements: include opening/closing non-zero assets
+    _add_stmt_open_close(raw_data.get("statements_spot"), "Spot", "Total")
+    _add_stmt_open_close(raw_data.get("statements_um"), "UM Futures", "Margin balance")
+    _add_stmt_open_close(raw_data.get("statements_cross_margin"), "Cross Margin", "Total")
+    _add_stmt_open_close(raw_data.get("statements_funding"), "Funding", "Total")
+
+    # Transaction Records
+    if "transaction_records" in raw_data and len(raw_data["transaction_records"]) > 0:
+        df = raw_data["transaction_records"]
+        cols = [c for c in ["Account_Name", "Wallet_Type", "Asset"] if c in df.columns]
+        if len(cols) == 3:
+            tmp = df[cols].dropna().drop_duplicates()
+            for acct, wallet, asset in tmp.itertuples(index=False):
+                _add_asset(acct, wallet, asset)
+
+    # Spot trades (base, quote, commission)
+    if "trades_spot" in raw_data and len(raw_data["trades_spot"]) > 0:
+        df = raw_data["trades_spot"]
+        for col in ["Base_Asset", "Quote_Asset", "Commission Asset"]:
+            _add_from_two_col(df, "Spot", col)
+
+    # Cross Margin trades
+    if "trades_cross_margin" in raw_data and len(raw_data["trades_cross_margin"]) > 0:
+        df = raw_data["trades_cross_margin"]
+        for col in ["Base_Asset", "Quote_Asset", "Commission Asset"]:
+            _add_from_two_col(df, "Cross Margin", col)
+
+    # UM trades (commission asset)
+    if "trades_um" in raw_data and len(raw_data["trades_um"]) > 0:
+        df = raw_data["trades_um"]
+        _add_from_two_col(df, "UM Futures", "Commission Asset")
+
+    # Funding fees
+    if "funding_fees" in raw_data and len(raw_data["funding_fees"]) > 0:
+        df = raw_data["funding_fees"]
+        _add_from_two_col(df, "UM Futures", "Asset")
+
+    # Deposits/Withdrawals (Spot)
+    for k in ["deposits", "withdrawals"]:
+        if k in raw_data and len(raw_data[k]) > 0:
+            df = raw_data[k]
+            if "Coin" in df.columns:
+                _add_from_two_col(df, "Spot", "Coin")
+            else:
+                _add_from_two_col(df, "Spot", "Asset")
+
+    # Transfers
+    if "transfers" in raw_data and len(raw_data["transfers"]) > 0:
+        df = raw_data["transfers"]
+        coin_col = "Coin" if "Coin" in df.columns else "Asset"
+        if coin_col in df.columns:
+            tmp = df[[coin_col, "Effective_To_Account_Name", "Effective_From_Account_Name"]].copy()
+            for _, r in tmp.iterrows():
+                coin = r.get(coin_col)
+                to_acct = r.get("Effective_To_Account_Name")
+                from_acct = r.get("Effective_From_Account_Name")
+                if pd.notna(to_acct) and str(to_acct) != "__IGNORED_ORPHAN_SUBACCOUNT__":
+                    _add_asset(to_acct, "Spot", coin)
+                if pd.notna(from_acct) and str(from_acct) != "__IGNORED_ORPHAN_SUBACCOUNT__":
+                    _add_asset(from_acct, "Spot", coin)
+
+    rows = []
+    for (acct, wallet), assets in sorted(assets_by_key.items(), key=lambda x: (x[0][0], x[0][1])):
+        for asset in sorted(assets):
+            for d in date_strs:
+                rows.append((acct, wallet, asset, int(d)))
+
+    if len(rows) >= EXCEL_MAX_ROWS:
+        raise RuntimeError(f"Daily snapshot grid too large for Excel: {len(rows)} rows")
+
+    return rows
 
 
 def style_raw_tab(ws, df):
@@ -899,6 +1104,7 @@ def write_excel(
     prices_df,
     output_path,
     pricing_bn_df: pd.DataFrame | None = None,
+    pricing_tx_df: pd.DataFrame | None = None,
     pricing_main_df: pd.DataFrame | None = None,
 ):
     """Write comprehensive Excel workbook with ALL FORMULAS."""
@@ -914,6 +1120,9 @@ def write_excel(
     wb = Workbook()
     col_maps = {}
     raw_tab_rows = {}
+
+    # NOTE: keep Transaction Records helper columns formulaic in Excel so the workbook is fully auditable.
+    # (We make the formulas resilient to Google Sheets by using string-key lookups + numeric flags.)
 
     # Remove default empty sheet so we fully control tab ordering
     if wb.active and wb.active.title == "Sheet":
@@ -977,54 +1186,173 @@ def write_excel(
     # =========================================================================
     # Pricing_Data_BN: transfer-time pricing (Binance-provided)
     # =========================================================================
+    #
+    # Binance only provided special transfer-time pricing for June 2025.
+    # For all other months, we intentionally omit the `Pricing_Data_BN` tab and rely on:
+    # - `Pricing_Data_TxTime` (1-second klines, exact-second joins)
+    # - daily `Pricing_Data` (fallback)
+    include_bn_pricing = month_str == "2025-06"
     pricing_bn_df = pricing_bn_df if pricing_bn_df is not None else pd.DataFrame()
-    # Always create Pricing_Data_BN as an "open tab" placeholder so Binance can provide intraday rates
-    # for months beyond June. When empty, formulas will safely fall back to daily Pricing_Data.
-    ws_bn = wb.create_sheet("Pricing_Data_BN")
-    pricing_bn_export = pricing_bn_df.copy()
-    if len(pricing_bn_export) == 0:
-        # Minimal schema required by formulas (avoid bloating the workbook).
-        pricing_bn_export = pd.DataFrame(
+    if include_bn_pricing:
+        ws_bn = wb.create_sheet("Pricing_Data_BN")
+        pricing_bn_export = pricing_bn_df.copy()
+        if len(pricing_bn_export) == 0:
+            # Minimal schema required by formulas (avoid bloating the workbook).
+            pricing_bn_export = pd.DataFrame(
+                columns=[
+                    "base_asset",
+                    "quote_asset",
+                    "Lookup_Key",
+                    "exchange_rate",
+                    "rate_time",
+                    "rate_time_str",
+                    "dt",
+                ]
+            )
+        if len(pricing_bn_export) >= 0:
+            # IMPORTANT: Write `rate_time` as a real Excel datetime (not a string) so SUMIFS can match it
+            # to `Raw_Transaction_Records[Rate_Time]`, which is an Excel datetime serial number.
+            if "rate_time" in pricing_bn_export.columns:
+                pricing_bn_export["rate_time"] = pd.to_datetime(
+                    pricing_bn_export["rate_time"], errors="coerce"
+                ).dt.to_pydatetime()
+                # Keep a text copy for string-key matching (Sheets-safe)
+                pricing_bn_export["rate_time_str"] = pd.to_datetime(
+                    pricing_bn_export["rate_time"], errors="coerce"
+                ).dt.strftime("%Y-%m-%d %H:%M:%S")
+            if "dt" in pricing_bn_export.columns:
+                pricing_bn_export["dt"] = pd.to_datetime(pricing_bn_export["dt"], errors="coerce").dt.date
+
+            # Lookup key for exact-second match: BASE|USDT|YYYY-MM-DD HH:MM:SS
+            try:
+                pricing_bn_export["Lookup_Key"] = (
+                    pricing_bn_export["base_asset"].astype(str).str.strip()
+                    + "|USDT|"
+                    + pricing_bn_export["rate_time_str"].astype(str).str.slice(0, 19)
+                )
+            except Exception:
+                pass
+
+            for r_idx, row in enumerate(dataframe_to_rows(pricing_bn_export, index=False, header=True), 1):
+                for c_idx, value in enumerate(row, 1):
+                    ws_bn.cell(row=r_idx, column=c_idx, value=value)
+            style_raw_tab(ws_bn, pricing_bn_export)
+            # Ensure date/time columns are formatted as dates (keeps display consistent and avoids text coercion)
+            if "rate_time" in pricing_bn_export.columns:
+                rt_idx = list(pricing_bn_export.columns).index("rate_time") + 1
+                for r in range(2, len(pricing_bn_export) + 2):
+                    ws_bn.cell(row=r, column=rt_idx).number_format = "yyyy-mm-dd hh:mm:ss"
+            if "rate_time_str" in pricing_bn_export.columns:
+                rts_idx = list(pricing_bn_export.columns).index("rate_time_str") + 1
+                for r in range(2, len(pricing_bn_export) + 2):
+                    ws_bn.cell(row=r, column=rts_idx).number_format = "@"
+            if "dt" in pricing_bn_export.columns:
+                dt_idx = list(pricing_bn_export.columns).index("dt") + 1
+                for r in range(2, len(pricing_bn_export) + 2):
+                    ws_bn.cell(row=r, column=dt_idx).number_format = "yyyy-mm-dd"
+            add_raw_tab_standardization_notes(
+                ws_bn,
+                pricing_bn_export,
+                [
+                    "Source: `pricing_data_bn.csv` in the month folder root (exported from Binance-added `Pricing_Data_BN` tab).",
+                    "This table provides transfer-time exchange rates at second-level granularity for a limited set of (timestamp, asset) points.",
+                    "Used by `Raw_Transaction_Records` to value internal transfers at transfer-time price (per Binance guidance).",
+                    "Added `Lookup_Key` and `rate_time_str` to support Sheets-safe string-key VLOOKUP joins (BASE|USDT|YYYY-MM-DD HH:MM:SS).",
+                ],
+            )
+            raw_tab_rows["Pricing_Data_BN"] = len(pricing_bn_export) + 1
+            col_maps["Pricing_Data_BN"] = {col: get_column_letter(i + 1) for i, col in enumerate(pricing_bn_export.columns)}
+
+    # =========================================================================
+    # Pricing_Data_TxTime: transaction-time pricing (Binance Spot API 1-second klines)
+    # =========================================================================
+    pricing_tx_df = pricing_tx_df if pricing_tx_df is not None else pd.DataFrame()
+    ws_tx = wb.create_sheet("Pricing_Data_TxTime")
+    pricing_tx_export = pricing_tx_df.copy()
+    if len(pricing_tx_export) == 0:
+        pricing_tx_export = pd.DataFrame(
             columns=[
                 "base_asset",
                 "quote_asset",
+                "Lookup_Key",
                 "exchange_rate",
                 "rate_time",
+                "rate_time_str",
                 "dt",
             ]
         )
-    if len(pricing_bn_export) >= 0:
-        # IMPORTANT: Write `rate_time` as a real Excel datetime (not a string) so SUMIFS can match it
-        # to `Raw_Transaction_Records[Rate_Time]`, which is an Excel datetime serial number.
-        if "rate_time" in pricing_bn_export.columns:
-            pricing_bn_export["rate_time"] = pd.to_datetime(pricing_bn_export["rate_time"], errors="coerce").dt.to_pydatetime()
-        if "dt" in pricing_bn_export.columns:
-            pricing_bn_export["dt"] = pd.to_datetime(pricing_bn_export["dt"], errors="coerce").dt.date
-        for r_idx, row in enumerate(dataframe_to_rows(pricing_bn_export, index=False, header=True), 1):
-            for c_idx, value in enumerate(row, 1):
-                ws_bn.cell(row=r_idx, column=c_idx, value=value)
-        style_raw_tab(ws_bn, pricing_bn_export)
-        # Ensure date/time columns are formatted as dates (keeps display consistent and avoids text coercion)
-        if "rate_time" in pricing_bn_export.columns:
-            rt_idx = list(pricing_bn_export.columns).index("rate_time") + 1
-            for r in range(2, len(pricing_bn_export) + 2):
-                ws_bn.cell(row=r, column=rt_idx).number_format = "yyyy-mm-dd hh:mm:ss"
-        if "dt" in pricing_bn_export.columns:
-            dt_idx = list(pricing_bn_export.columns).index("dt") + 1
-            for r in range(2, len(pricing_bn_export) + 2):
-                ws_bn.cell(row=r, column=dt_idx).number_format = "yyyy-mm-dd"
-        add_raw_tab_standardization_notes(
-            ws_bn,
-            pricing_bn_export,
-            [
-                "Source: `pricing_data_bn.csv` in the month folder root (exported from Binance-added `Pricing_Data_BN` tab).",
-                "This table provides transfer-time exchange rates at second-level granularity for a limited set of (timestamp, asset) points.",
-                "Used by `Raw_Transaction_Records` to value internal transfers at transfer-time price (per Binance guidance).",
-                "If this tab is blank for a month, it is intentionally left as an open placeholder for Binance to provide intraday pricing later. Formulas will fall back to daily `Pricing_Data` when no match exists.",
-            ],
-        )
-        raw_tab_rows["Pricing_Data_BN"] = len(pricing_bn_export) + 1
-        col_maps["Pricing_Data_BN"] = {col: get_column_letter(i + 1) for i, col in enumerate(pricing_bn_export.columns)}
+    # If the TxTime pricing dataset is too large for Excel, downselect to only
+    # the exact-second keys present in Transaction Records for this month.
+    # This preserves pricing integrity for all transfer-time valuations while
+    # keeping the workbook within Excel's row limit.
+    if len(pricing_tx_export) >= EXCEL_MAX_ROWS and "transaction_records" in raw_data:
+        tx_df = raw_data["transaction_records"]
+        if "Coin" in tx_df.columns and "UTC_Time" in tx_df.columns:
+            tx_keys = (
+                tx_df[["Coin", "UTC_Time"]]
+                .dropna()
+                .astype(str)
+                .assign(
+                    base_asset=lambda d: d["Coin"].str.strip().str.upper(),
+                    rate_time_str=lambda d: d["UTC_Time"].str.strip().str.slice(0, 19),
+                )
+            )
+            tx_keys["Lookup_Key"] = tx_keys["base_asset"] + "|USDT|" + tx_keys["rate_time_str"]
+            key_set = set(tx_keys["Lookup_Key"].tolist())
+            if "base_asset" in pricing_tx_export.columns and "rate_time_str" in pricing_tx_export.columns:
+                pricing_tx_export["Lookup_Key"] = (
+                    pricing_tx_export["base_asset"].astype(str).str.strip()
+                    + "|USDT|"
+                    + pricing_tx_export["rate_time_str"].astype(str).str.slice(0, 19)
+                )
+                pricing_tx_export = pricing_tx_export[pricing_tx_export["Lookup_Key"].isin(key_set)].copy()
+                # Drop the helper if it wasn't part of the original schema.
+                if "Lookup_Key" not in pricing_tx_df.columns:
+                    pricing_tx_export = pricing_tx_export.drop(columns=["Lookup_Key"], errors="ignore")
+    # Lookup key for exact-second match: BASE|USDT|rate_time_str
+    try:
+        if "base_asset" in pricing_tx_export.columns and "rate_time_str" in pricing_tx_export.columns:
+            pricing_tx_export["Lookup_Key"] = (
+                pricing_tx_export["base_asset"].astype(str).str.strip()
+                + "|USDT|"
+                + pricing_tx_export["rate_time_str"].astype(str).str.slice(0, 19)
+            )
+    except Exception:
+        pass
+    if "rate_time" in pricing_tx_export.columns:
+        pricing_tx_export["rate_time"] = pd.to_datetime(pricing_tx_export["rate_time"], errors="coerce").dt.to_pydatetime()
+    if "dt" in pricing_tx_export.columns:
+        pricing_tx_export["dt"] = pd.to_datetime(pricing_tx_export["dt"], errors="coerce").dt.date
+    for r_idx, row in enumerate(dataframe_to_rows(pricing_tx_export, index=False, header=True), 1):
+        for c_idx, value in enumerate(row, 1):
+            ws_tx.cell(row=r_idx, column=c_idx, value=value)
+    style_raw_tab(ws_tx, pricing_tx_export)
+    if "rate_time" in pricing_tx_export.columns:
+        rt_idx = list(pricing_tx_export.columns).index("rate_time") + 1
+        for r in range(2, len(pricing_tx_export) + 2):
+            ws_tx.cell(row=r, column=rt_idx).number_format = "yyyy-mm-dd hh:mm:ss"
+    if "rate_time_str" in pricing_tx_export.columns:
+        rts_idx = list(pricing_tx_export.columns).index("rate_time_str") + 1
+        for r in range(2, len(pricing_tx_export) + 2):
+            ws_tx.cell(row=r, column=rts_idx).number_format = "@"
+    if "dt" in pricing_tx_export.columns:
+        dt_idx = list(pricing_tx_export.columns).index("dt") + 1
+        for r in range(2, len(pricing_tx_export) + 2):
+            ws_tx.cell(row=r, column=dt_idx).number_format = "yyyy-mm-dd"
+    add_raw_tab_standardization_notes(
+        ws_tx,
+        pricing_tx_export,
+        [
+            "Source: month-local `Raw Files/Transaction-Time-Pricing/pricing_transaction_time_binance_spot_1s_latest.csv` (derived from Binance Spot Application Programming Interface (API) 1-second klines).",
+            "This is the transaction-time pricing dataset used to value Transaction Records at exact-second timestamps.",
+            "Schema is normalized to align with SUMIFS lookups: (base_asset, quote_asset=USDT, rate_time_str) -> exchange_rate.",
+            "`rate_time_str` is used for Excel joins to avoid datetime serial rounding mismatch.",
+            "This is NOT Binance-provided special pricing. Binance-provided transfer-time rates (when supplied) are stored separately in `Pricing_Data_BN`.",
+            "If the 1-second dataset exceeds Excel row limits, it is filtered to the exact-second keys present in `Raw_Transaction_Records` for the month.",
+        ],
+    )
+    raw_tab_rows["Pricing_Data_TxTime"] = len(pricing_tx_export) + 1
+    col_maps["Pricing_Data_TxTime"] = {col: get_column_letter(i + 1) for i, col in enumerate(pricing_tx_export.columns)}
 
     # =========================================================================
     for i, line in enumerate(updates_lines, start=1):
@@ -1182,6 +1510,27 @@ def write_excel(
         )
         raw_tab_rows['Raw_Stmt_CM'] = len(df) + 1
         col_maps['Raw_Stmt_CM'] = {col: get_column_letter(i+1) for i, col in enumerate(df.columns)}
+
+    # --- Raw_Stmt_Funding ---
+    if 'statements_funding' in raw_data:
+        ws = wb.create_sheet("Raw_Stmt_Funding")
+        df = raw_data['statements_funding']
+        for r_idx, row in enumerate(dataframe_to_rows(df, index=False, header=True), 1):
+            for c_idx, value in enumerate(row, 1):
+                ws.cell(row=r_idx, column=c_idx, value=value)
+        style_raw_tab(ws, df)
+        add_raw_tab_standardization_notes(
+            ws,
+            df,
+            [
+                "Source: `Raw Files/statement_funding.csv` for the month folder.",
+                "Added column `Account_Name` by mapping `User ID` via `config.json`.",
+                "Added column `Wallet_Type` = `Funding` (constant for this statement).",
+                "No rows are removed in this step; this tab is the statement export with lightweight standardization for consistent SUMIFS joins.",
+            ],
+        )
+        raw_tab_rows['Raw_Stmt_Funding'] = len(df) + 1
+        col_maps['Raw_Stmt_Funding'] = {col: get_column_letter(i+1) for i, col in enumerate(df.columns)}
     
     # --- Raw_Trades_Spot ---
     if 'trades_spot' in raw_data:
@@ -1295,22 +1644,18 @@ def write_excel(
                 "Added `Asset` = `Coin` and cast `Change` to numeric (non-numeric coerced to 0).",
                 "Added `Wallet_Type` by mapping `Account` (Spot / USD-M Futures / Cross Margin → Spot / UM Futures / Cross Margin).",
                 "Added `Is_Internal_Transfer` flag and `Change_Pos`/`Change_Neg` helper columns for formulaic transfer backfills.",
-                "Added helper columns (`Date_Str`, `Rate_Time`, `Rate_Time_Str`, `Price_USD`, `Price_Source`, `Change_USD`, `Is_PDF_Flow`) which are populated by Excel formulas (keeps workbook fully auditable and avoids hardcoded USD conversions).",
-                "For internal transfers, `Price_USD` prefers intraday transfer-time exchange rates when available:",
-                "- `OTC MARKETS 2 XBTOI` uses `Pricing_Data_BN`.",
-                "- `Main` uses `Pricing_Data_BN` (combined intraday table).",
-                "All other accounts fall back to daily `Pricing_Data`.",
-                "`Price_Source` explicitly labels which source was used for each row (`Pricing_Data_BN` vs `Pricing_Data`).",
+                "Added helper columns (`Date_Str`, `Rate_Time`, `Rate_Time_Str`, `Price_USD`, `Price_Source`, `Change_USD`, `Is_PDF_Flow`).",
+                "`Price_USD` / `Price_Source` / `Change_USD` / `Is_PDF_Flow` are populated by Excel formulas for auditability.",
+                "To make the workbook robust in Google Sheets, pricing lookups use string keys (no datetime serial matching) and `Is_PDF_Flow` is a numeric 1/0 flag for SUMIFS criteria.",
             ],
         )
         raw_tab_rows['Raw_Transaction_Records'] = len(df) + 1
         col_maps['Raw_Transaction_Records'] = {col: get_column_letter(i+1) for i, col in enumerate(df.columns)}
 
-        # Fill helper columns formulaically for PDF PnL bridge
+        # Populate helper columns formulaically for PDF PnL bridge.
         cm_tx = col_maps['Raw_Transaction_Records']
         n_tx_rows = raw_tab_rows['Raw_Transaction_Records']
         utc_col = cm_tx.get("UTC_Time")
-        acc_name_col = cm_tx.get("Account_Name")
         coin_col = cm_tx.get("Coin")
         op_col = cm_tx.get("Operation")
         chg_col = cm_tx.get("Change")
@@ -1321,9 +1666,8 @@ def write_excel(
         src_col = cm_tx.get("Price_Source")
         usd_col = cm_tx.get("Change_USD")
         flow_col = cm_tx.get("Is_PDF_Flow")
-        it_col = cm_tx.get("Is_Internal_Transfer")
 
-        if utc_col and acc_name_col and coin_col and chg_col and date_col and rt_col and rts_col and px_col and src_col and usd_col and op_col and flow_col and it_col:
+        if utc_col and coin_col and chg_col and date_col and rt_col and rts_col and px_col and src_col and usd_col and op_col and flow_col:
             date_idx = column_index_from_string(date_col)
             rt_idx = column_index_from_string(rt_col)
             rts_idx = column_index_from_string(rts_col)
@@ -1331,95 +1675,88 @@ def write_excel(
             src_idx = column_index_from_string(src_col)
             usd_idx = column_index_from_string(usd_col)
             flow_idx = column_index_from_string(flow_col)
+
+            # Build lookup column letters for INDEX/MATCH keys.
+            bn_key_col = bn_rate_col = None
+            if "Pricing_Data_BN" in col_maps:
+                cm_bn = col_maps["Pricing_Data_BN"]
+                bn_key_col = cm_bn.get("Lookup_Key")
+                bn_rate_col = cm_bn.get("exchange_rate")
+
+            tx_key_col = tx_rate_col = None
+            if "Pricing_Data_TxTime" in col_maps:
+                cm_t = col_maps["Pricing_Data_TxTime"]
+                tx_key_col = cm_t.get("Lookup_Key")
+                tx_rate_col = cm_t.get("exchange_rate")
+
+            d_key_col = d_px_col = None
+            if "Pricing_Data" in col_maps:
+                cm_d = col_maps["Pricing_Data"]
+                d_key_col = cm_d.get("Lookup_Key")
+                d_px_col = cm_d.get("Price_USD")
+
+            # If key columns are missing (older workbooks), fall back to 0.
             for r in range(2, n_tx_rows + 1):
                 # Date_Str: YYYY-MM-DD from UTC_Time
                 ws.cell(row=r, column=date_idx, value=f'=LEFT({utc_col}{r},10)')
-                # Rate_Time: Excel datetime from UTC_Time (YYYY-MM-DD HH:MM:SS)
+                # Rate_Time: Excel datetime from UTC_Time (display only; do not use for joins)
                 ws.cell(
                     row=r,
                     column=rt_idx,
                     value=f'=IFERROR(DATEVALUE(LEFT({utc_col}{r},10))+TIMEVALUE(MID({utc_col}{r},12,8)),"")',
                 )
-                # Rate_Time_Str: display-friendly timestamp (for auditing/compare to Pricing_Data_BN)
-                ws.cell(
-                    row=r,
-                    column=rts_idx,
-                    value=f'=IF({rt_col}{r}="","",TEXT({rt_col}{r},"yyyy-mm-dd hh:mm:ss"))',
-                )
-                # Display format so it visually matches Pricing_Data_BN
                 ws.cell(row=r, column=rt_idx).number_format = "yyyy-mm-dd hh:mm:ss"
+                # Rate_Time_Str: canonical timestamp key (text)
+                ws.cell(row=r, column=rts_idx, value=f'=LEFT({utc_col}{r},19)')
 
-                # Price_USD
-                # - Stablecoins = 1
-                # - If an intraday rate exists in Pricing_Data_BN for (Coin, Rate_Time), use it (all operations: deposits/withdrawals/transfers/etc.)
-                # - Otherwise, fall back to daily Pricing_Data by Date_Str + Coin
-                daily_lookup = (
+                # Keys
+                key_tx = f'({coin_col}{r}&\"|USDT|\"&{rts_col}{r})'
+
+                # Price_USD (stablecoins hardcoded)
+                stable = f'OR({coin_col}{r}=\"USDT\",{coin_col}{r}=\"USDC\",{coin_col}{r}=\"BUSD\",{coin_col}{r}=\"FDUSD\",{coin_col}{r}=\"TUSD\",{coin_col}{r}=\"USDP\",{coin_col}{r}=\"DAI\")'
+                # INDEX/MATCH (exact match) so we don't need columns reordered.
+                bn_lookup = (
+                    f'IFERROR(INDEX(Pricing_Data_BN!${bn_rate_col}:${bn_rate_col},MATCH({key_tx},Pricing_Data_BN!${bn_key_col}:${bn_key_col},0)),\"\")'
+                    if (bn_key_col and bn_rate_col)
+                    else '\"\"'
+                )
+                tx_lookup = (
+                    f'IFERROR(INDEX(Pricing_Data_TxTime!${tx_rate_col}:${tx_rate_col},MATCH({key_tx},Pricing_Data_TxTime!${tx_key_col}:${tx_key_col},0)),\"\")'
+                    if (tx_key_col and tx_rate_col)
+                    else '\"\"'
+                )
+                # Daily fallback uses the original SUMIFS (Pricing_Data: Date=A, Asset=B, Price_USD=C).
+                d_lookup = (
                     f'IFERROR(SUMIFS(Pricing_Data!$C:$C,Pricing_Data!$A:$A,{date_col}{r},Pricing_Data!$B:$B,{coin_col}{r}),0)'
                 )
-                bn_lookup = None
-                if "Pricing_Data_BN" in col_maps:
-                    cm_bn = col_maps["Pricing_Data_BN"]
-                    bn_rate = cm_bn.get("exchange_rate")
-                    bn_base = cm_bn.get("base_asset")
-                    bn_quote = cm_bn.get("quote_asset")
-                    bn_time = cm_bn.get("rate_time")
-                    if bn_rate and bn_base and bn_quote and bn_time:
-                        bn_lookup = (
-                            f'IFERROR(SUMIFS(Pricing_Data_BN!${bn_rate}:${bn_rate},'
-                            f'Pricing_Data_BN!${bn_base}:${bn_base},{coin_col}{r},'
-                            f'Pricing_Data_BN!${bn_quote}:${bn_quote},"USDT",'
-                            f'Pricing_Data_BN!${bn_time}:${bn_time},{rt_col}{r}),"")'
-                        )
-
                 ws.cell(
                     row=r,
                     column=px_idx,
-                    value=(
-                        f'=IF(OR({coin_col}{r}="USDT",{coin_col}{r}="USDC",{coin_col}{r}="BUSD",{coin_col}{r}="FDUSD"),1,'
-                        + (
-                            (
-                                # Intraday pricing: if BN has a matching (Coin, Rate_Time), use it; else daily.
-                                f'IF({rt_col}{r}<>"",'
-                                f'IF({bn_lookup}="",{daily_lookup},{bn_lookup}),'
-                                f'{daily_lookup})'
-                            )
-                            if bn_lookup
-                            else (
-                                daily_lookup
-                            )
-                        )
-                        + ')'
-                    ),
+                    value=f'=IF({stable},1,IF({bn_lookup}<>\"\",{bn_lookup},IF({tx_lookup}<>\"\",{tx_lookup},{d_lookup})))',
                 )
 
-                # Price_Source: label which pricing source was used
-                bn_px = bn_lookup if bn_lookup else '""'
+                # Price_Source (string)
                 ws.cell(
                     row=r,
                     column=src_idx,
-                    value=(
-                        f'=IF(OR({coin_col}{r}="USDT",{coin_col}{r}="USDC",{coin_col}{r}="BUSD",{coin_col}{r}="FDUSD"),"STABLECOIN",'
-                        f'IF(AND({rt_col}{r}<>"",{bn_px}<>""),"Pricing_Data_BN","Pricing_Data"))'
-                    ),
+                    value=f'=IF({stable},\"STABLECOIN\",IF({bn_lookup}<>\"\",\"Pricing_Data_BN\",IF({tx_lookup}<>\"\",\"Pricing_Data_TxTime\",\"Pricing_Data\")))',
                 )
+
                 # Change_USD
-                ws.cell(
-                    row=r,
-                    column=usd_idx,
-                    value=f'={chg_col}{r}*{px_col}{r}',
-                )
-                # Is_PDF_Flow: deposits/withdrawals/transfers/distributions treated as "net inflow" components
+                ws.cell(row=r, column=usd_idx, value=f'={chg_col}{r}*{px_col}{r}')
+
+                # Is_PDF_Flow as numeric 1/0 (Sheets-friendly SUMIFS criteria)
                 ws.cell(
                     row=r,
                     column=flow_idx,
                     value=(
-                        f'=OR('
-                        f'{op_col}{r}="Deposit",'
-                        f'{op_col}{r}="Withdraw",'
-                        f'ISNUMBER(SEARCH("Transfer",{op_col}{r})),'
-                        f'{op_col}{r}="Distribution",'
-                        f'{op_col}{r}="Airdrop Assets"'
-                        f')'
+                        f'=IF(OR('
+                        f'{op_col}{r}=\"Deposit\",'
+                        f'{op_col}{r}=\"Withdraw\",'
+                        f'ISNUMBER(SEARCH(\"Transfer\",{op_col}{r})),'
+                        f'{op_col}{r}=\"Distribution\",'
+                        f'{op_col}{r}=\"Airdrop Assets\"'
+                        f'),1,0)'
                     ),
                 )
     
@@ -1490,6 +1827,14 @@ def write_excel(
     ws_price = wb.create_sheet("Pricing_Data")
     prices_export = prices_df.copy()
     prices_export['Date'] = prices_export['Date'].dt.strftime('%Y-%m-%d')
+    # Add a deterministic string lookup key (text):
+    # Lookup_Key = ASSET|DATE
+    try:
+        prices_export["Lookup_Key"] = (
+            prices_export["Asset"].astype(str).str.strip() + "|" + prices_export["Date"].astype(str).str.strip()
+        )
+    except Exception:
+        pass
     for r_idx, row in enumerate(dataframe_to_rows(prices_export, index=False, header=True), 1):
         for c_idx, value in enumerate(row, 1):
             ws_price.cell(row=r_idx, column=c_idx, value=value)
@@ -1499,12 +1844,153 @@ def write_excel(
         prices_export,
         [
             "Source: `prices.csv` in the month folder (generated from Binance daily klines close prices via `build_price_table_binance.py`).",
-            "Dates are normalized to `YYYY-MM-DD` for consistent SUMIFS lookups.",
-            "No other transformation; this tab is used as the price source for USD equivalent tables and PDF bridge helper columns.",
+            "Dates are normalized to `YYYY-MM-DD` for consistent lookups.",
+            "Added `Lookup_Key` = `Asset|Date` (text) so Google Sheets can use exact-match VLOOKUP without datetime serial issues.",
+            "No other transformation; this tab is used as the daily price source for USD equivalent tables and Transaction Records fallback pricing.",
         ],
     )
     n_price = len(prices_export) + 1
     col_maps['Pricing_Data'] = {col: get_column_letter(i+1) for i, col in enumerate(prices_export.columns)}
+
+    # --- Daily_Snap_Proto (prototype daily snapshot grid used for PDF PnL tie) ---
+    daily_rows = get_daily_snapshot_rows(raw_data, month_str)
+    if daily_rows:
+        if "Daily_Snap_Proto" in wb.sheetnames:
+            del wb["Daily_Snap_Proto"]
+        ws_snap = wb.create_sheet("Daily_Snap_Proto")
+        headers = [
+            "Account_Name",
+            "Wallet_Type",
+            "Asset",
+            "Date_Int",
+            "Date_Text",
+            "Balance",
+            "Price_USD",
+            "Price_Source",
+            "USD_Value",
+        ]
+        ws_snap.append(headers)
+
+        def _col(cm, *names):
+            for name in names:
+                if name in cm:
+                    return cm[name]
+            return None
+
+        cm_spot = col_maps.get("Raw_Stmt_Spot", {})
+        cm_um = col_maps.get("Raw_Stmt_UM", {})
+        cm_um_pos = col_maps.get("Raw_Stmt_UM_Position", {})
+        cm_cm = col_maps.get("Raw_Stmt_CM", {})
+        cm_funding = col_maps.get("Raw_Stmt_Funding", {})
+        cm_pxt = col_maps.get("Pricing_Data_TxTime", {})
+        cm_pd = col_maps.get("Pricing_Data", {})
+
+        n_spot = raw_tab_rows.get("Raw_Stmt_Spot", 1)
+        n_um = raw_tab_rows.get("Raw_Stmt_UM", 1)
+        n_um_pos = raw_tab_rows.get("Raw_Stmt_UM_Position", 1)
+        n_cm = raw_tab_rows.get("Raw_Stmt_CM", 1)
+        n_funding = raw_tab_rows.get("Raw_Stmt_Funding", 1)
+
+        stable_list = sorted(set(STABLECOINS) | {"USDP", "DAI"})
+        dq = '"'
+
+        for idx, (acct, wallet, asset, date_int) in enumerate(daily_rows, start=2):
+            ws_snap.cell(row=idx, column=1, value=acct)
+            ws_snap.cell(row=idx, column=2, value=wallet)
+            ws_snap.cell(row=idx, column=3, value=asset)
+            ws_snap.cell(row=idx, column=4, value=date_int)
+            ws_snap.cell(
+                row=idx,
+                column=5,
+                value=f'=LEFT(TEXT(D{idx},"00000000"),4)&"-"&MID(TEXT(D{idx},"00000000"),5,2)&"-"&RIGHT(TEXT(D{idx},"00000000"),2)',
+            )
+
+            # Balance formulas by wallet
+            if wallet == "Spot" and cm_spot:
+                bal_col = _col(cm_spot, "Total")
+                acct_col = _col(cm_spot, "Account_Name")
+                asset_col = _col(cm_spot, "Asset")
+                date_col = _col(cm_spot, "Date (UTC)")
+                bal = (
+                    f'=IFERROR(SUMIFS(Raw_Stmt_Spot!${bal_col}$2:${bal_col}${n_spot},'
+                    f'Raw_Stmt_Spot!${acct_col}$2:${acct_col}${n_spot},A{idx},'
+                    f'Raw_Stmt_Spot!${asset_col}$2:${asset_col}${n_spot},C{idx},'
+                    f'Raw_Stmt_Spot!${date_col}$2:${date_col}${n_spot},D{idx}),0)'
+                )
+            elif wallet == "UM Futures" and cm_um:
+                bal_col = _col(cm_um, "Margin balance")
+                acct_col = _col(cm_um, "Account_Name")
+                asset_col = _col(cm_um, "Asset")
+                date_col = _col(cm_um, "Date (UTC)")
+                base_margin = (
+                    f'IFERROR(SUMIFS(Raw_Stmt_UM!${bal_col}$2:${bal_col}${n_um},'
+                    f'Raw_Stmt_UM!${acct_col}$2:${acct_col}${n_um},A{idx},'
+                    f'Raw_Stmt_UM!${asset_col}$2:${asset_col}${n_um},C{idx},'
+                    f'Raw_Stmt_UM!${date_col}$2:${date_col}${n_um},D{idx}),0)'
+                )
+                unr_col = _col(cm_um_pos, "Unrealized PNL", "Unrealized PnL")
+                if unr_col:
+                    unr_acct = _col(cm_um_pos, "Account_Name")
+                    unr_date = _col(cm_um_pos, "Date (UTC)")
+                    unreal = (
+                        f'IFERROR(SUMIFS(Raw_Stmt_UM_Position!${unr_col}$2:${unr_col}${n_um_pos},'
+                        f'Raw_Stmt_UM_Position!${unr_acct}$2:${unr_acct}${n_um_pos},A{idx},'
+                        f'Raw_Stmt_UM_Position!${unr_date}$2:${unr_date}${n_um_pos},D{idx}),0)'
+                    )
+                else:
+                    unreal = "0"
+                bal = f'=IF(C{idx}="USDT",({base_margin})-({unreal}),{base_margin})'
+            elif wallet == "Cross Margin" and cm_cm:
+                bal_col = _col(cm_cm, "Total")
+                acct_col = _col(cm_cm, "Account_Name")
+                asset_col = _col(cm_cm, "Asset")
+                date_col = _col(cm_cm, "Date (UTC)")
+                bal = (
+                    f'=IFERROR(SUMIFS(Raw_Stmt_CM!${bal_col}$2:${bal_col}${n_cm},'
+                    f'Raw_Stmt_CM!${acct_col}$2:${acct_col}${n_cm},A{idx},'
+                    f'Raw_Stmt_CM!${asset_col}$2:${asset_col}${n_cm},C{idx},'
+                    f'Raw_Stmt_CM!${date_col}$2:${date_col}${n_cm},D{idx}),0)'
+                )
+            elif wallet == "Funding" and cm_funding:
+                bal_col = _col(cm_funding, "Total")
+                acct_col = _col(cm_funding, "Account_Name")
+                asset_col = _col(cm_funding, "Asset")
+                date_col = _col(cm_funding, "Date (UTC)")
+                bal = (
+                    f'=IFERROR(SUMIFS(Raw_Stmt_Funding!${bal_col}$2:${bal_col}${n_funding},'
+                    f'Raw_Stmt_Funding!${acct_col}$2:${acct_col}${n_funding},A{idx},'
+                    f'Raw_Stmt_Funding!${asset_col}$2:${asset_col}${n_funding},C{idx},'
+                    f'Raw_Stmt_Funding!${date_col}$2:${date_col}${n_funding},D{idx}),0)'
+                )
+            else:
+                bal = "=0"
+            ws_snap.cell(row=idx, column=6, value=bal)
+
+            stable_cond = "OR(" + ",".join([f'C{idx}={dq}{s}{dq}' for s in stable_list]) + ")"
+            if cm_pxt:
+                tx_rate_col = _col(cm_pxt, "exchange_rate")
+                tx_key_col = _col(cm_pxt, "Lookup_Key")
+                key_tx = f'(C{idx}&{dq}|USDT|{dq}&E{idx}&{dq} 00:00:00{dq})'
+                tx_lookup = f'IFERROR(INDEX(Pricing_Data_TxTime!${tx_rate_col}:${tx_rate_col},MATCH({key_tx},Pricing_Data_TxTime!${tx_key_col}:${tx_key_col},0)),{dq}{dq})'
+            else:
+                tx_lookup = f'{dq}{dq}'
+
+            d_price_col = _col(cm_pd, "Price_USD")
+            d_date_col = _col(cm_pd, "Date")
+            d_asset_col = _col(cm_pd, "Asset")
+            d_lookup = f'IFERROR(SUMIFS(Pricing_Data!${d_price_col}:${d_price_col},Pricing_Data!${d_date_col}:${d_date_col},E{idx},Pricing_Data!${d_asset_col}:${d_asset_col},C{idx}),0)'
+
+            ws_snap.cell(
+                row=idx,
+                column=7,
+                value=f'=IF({stable_cond},1,IF({tx_lookup}<>{dq}{dq},{tx_lookup},{d_lookup}))',
+            )
+            ws_snap.cell(
+                row=idx,
+                column=8,
+                value=f'=IF({stable_cond},{dq}STABLECOIN{dq},IF({tx_lookup}<>{dq}{dq},{dq}Pricing_Data_TxTime{dq},{dq}Pricing_Data{dq}))',
+            )
+            ws_snap.cell(row=idx, column=9, value=f'=F{idx}*G{idx}')
 
     # --- Raw_Adjustments (at end) ---
     if adjustments_df is not None and len(adjustments_df) > 0:
@@ -2349,19 +2835,19 @@ def write_excel(
 
                     acct_cell = f'${get_column_letter(left_col + 1)}{r}'
 
-                    # Start/End equity from Condensed USD table (already formulaic to Pricing_Data)
+                    # Start/End equity from Daily_Snap_Proto (daily snapshot method)
                     ws.cell(
                         row=r,
                         column=left_col + 2,
-                        value=f'=IFERROR(SUMIFS(Condensed!${open_c}${first_cusd_row}:${open_c}${last_cusd_row},Condensed!${acc_c}${first_cusd_row}:${acc_c}${last_cusd_row},{acct_cell}),0)',
+                        value=f'=IFERROR(SUMIFS(Daily_Snap_Proto!$I:$I,Daily_Snap_Proto!$A:$A,{acct_cell},Daily_Snap_Proto!$D:$D,{som_str}),0)',
                     ).number_format = '"$"#,##0.00'
                     ws.cell(
                         row=r,
                         column=left_col + 3,
-                        value=f'=IFERROR(SUMIFS(Condensed!${close_c}${first_cusd_row}:${close_c}${last_cusd_row},Condensed!${acc_c}${first_cusd_row}:${acc_c}${last_cusd_row},{acct_cell}),0)',
+                        value=f'=IFERROR(SUMIFS(Daily_Snap_Proto!$I:$I,Daily_Snap_Proto!$A:$A,{acct_cell},Daily_Snap_Proto!$D:$D,{eom_str}),0)',
                     ).number_format = '"$"#,##0.00'
 
-                    # Net inflows from Transaction Records (flow classification)
+                    # Net inflows from Transaction Records (flow classification) - numeric 1/0 flag
                     if tx_usd_col and tx_flow_col and tx_acc_col:
                         ws.cell(
                             row=r,
@@ -2369,7 +2855,7 @@ def write_excel(
                             value=(
                                 f'=IFERROR(SUMIFS(Raw_Transaction_Records!${tx_usd_col}$2:${tx_usd_col}${n_txr},'
                                 f'Raw_Transaction_Records!${tx_acc_col}$2:${tx_acc_col}${n_txr},{acct_cell},'
-                                f'Raw_Transaction_Records!${tx_flow_col}$2:${tx_flow_col}${n_txr},TRUE),0)'
+                                f'Raw_Transaction_Records!${tx_flow_col}$2:${tx_flow_col}${n_txr},1),0)'
                             ),
                         ).number_format = '"$"#,##0.00'
                     else:
@@ -2511,11 +2997,16 @@ def write_excel(
     # =========================================================================
     if 'Sheet' in wb.sheetnames:
         del wb['Sheet']
-    
-    # Preserve existing workbook tabs; add the change log page at the very front.
-    tab_order = ["00_V8-to-V9_Updates"]
+    if "00_V8-to-V9_Updates" in wb.sheetnames:
+        del wb["00_V8-to-V9_Updates"]
+
+    tab_order = []
     if "Pricing_Data_BN" in wb.sheetnames:
         tab_order.append("Pricing_Data_BN")
+    if "Pricing_Data_TxTime" in wb.sheetnames:
+        tab_order.append("Pricing_Data_TxTime")
+    if "Daily_Snap_Proto" in wb.sheetnames:
+        tab_order.append("Daily_Snap_Proto")
     tab_order.extend(["Condensed", "Full_Detail"])
     if "PDF_PnL_Bridge" in wb.sheetnames:
         tab_order.append("PDF_PnL_Bridge")
