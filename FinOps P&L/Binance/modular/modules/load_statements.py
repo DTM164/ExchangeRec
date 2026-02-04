@@ -19,7 +19,7 @@ Verification:
 import pandas as pd
 import json
 from pathlib import Path
-from datetime import datetime
+from datetime import datetime, timedelta
 import argparse
 
 # --- Configuration ---
@@ -30,6 +30,7 @@ with open(CONFIG_PATH, 'r') as f:
     CONFIG = json.load(f)
 
 ACCOUNT_MAPPING = CONFIG['account_mapping']
+STABLECOINS = set(CONFIG.get("stablecoins", []))
 
 GDRIVE_BASE_2025 = r"G:\Shared drives\Financial Ops Documents\Dans Folder\Quantity Walk\Binance\PNL 2025"
 GDRIVE_BASE_2026 = r"G:\Shared drives\Financial Ops Documents\Dans Folder\Quantity Walk\Binance\PNL 2026"
@@ -110,6 +111,9 @@ def get_usd_value(balance, asset, date_str, price_lookup):
     """Calculate USD value using price lookup."""
     if balance == 0:
         return 0.0
+
+    if asset in STABLECOINS:
+        return balance
     
     # Convert YYYYMMDD to YYYY-MM-DD
     date_formatted = f"{date_str[:4]}-{date_str[4:6]}-{date_str[6:8]}"
@@ -120,7 +124,7 @@ def get_usd_value(balance, asset, date_str, price_lookup):
     return 0.0  # No price available
 
 
-def load_statement_file(file_path, config, price_lookup):
+def load_statement_file(file_path, config, price_lookup, prev_path=None, prev_date_str=None):
     """
     Load a single statement file and extract opening/closing balances.
     Returns DataFrame with one row per (Account, Asset) pair.
@@ -133,17 +137,39 @@ def load_statement_file(file_path, config, price_lookup):
     if len(df) == 0:
         return pd.DataFrame()
     
+    # Optionally prepend the prior-day snapshot from previous month (if missing)
+    if prev_path and prev_date_str and prev_path.exists() and "Date (UTC)" in df.columns:
+        date_strs = df["Date (UTC)"].astype(str).str.replace(".0", "", regex=False).str.strip()
+        has_prev = prev_date_str in set(date_strs.unique().tolist())
+        if not has_prev:
+            prev_df = pd.read_csv(prev_path, encoding='utf-8-sig')
+            if "Date (UTC)" in prev_df.columns:
+                prev_date_series = prev_df["Date (UTC)"].astype(str).str.replace(".0", "", regex=False).str.strip()
+                prev_df = prev_df[prev_date_series == prev_date_str].copy()
+                if len(prev_df) > 0:
+                    df = pd.concat([df, prev_df], ignore_index=True)
+
     # Standardize column names
     df['Date'] = df['Date (UTC)'].astype(str)
     df['Account_ID'] = df['User ID'].astype(str)
     df['Asset'] = df['Asset']
     df['Balance'] = pd.to_numeric(df[config['balance_col']], errors='coerce').fillna(0)
     
-    # Get USD from file if available, otherwise calculate from prices
+    # Prefer kline-based daily pricing for USD values (prices.csv).
+    # Fall back to the statement-provided USD column when price lookup is missing.
     if config['usd_col'] and config['usd_col'] in df.columns:
-        df['Balance_USD'] = pd.to_numeric(df[config['usd_col']], errors='coerce').fillna(0)
+        df['Balance_USD_File'] = pd.to_numeric(df[config['usd_col']], errors='coerce').fillna(0)
     else:
-        df['Balance_USD'] = 0.0
+        df['Balance_USD_File'] = 0.0
+
+    def _usd_from_prices(r):
+        return get_usd_value(r['Balance'], r['Asset'], r['Date'], price_lookup)
+
+    df['Balance_USD'] = df.apply(_usd_from_prices, axis=1)
+    # Fallback to statement USD when price lookup is missing
+    df.loc[(df['Balance_USD'] == 0) & (df['Balance'] != 0), 'Balance_USD'] = df.loc[
+        (df['Balance_USD'] == 0) & (df['Balance'] != 0), 'Balance_USD_File'
+    ]
     
     # Find opening and closing dates
     dates_sorted = sorted(df['Date'].unique())
@@ -217,7 +243,7 @@ def load_statement_file(file_path, config, price_lookup):
     return pd.DataFrame(results)
 
 
-def _load_um_unrealized_map(raw_folder: Path) -> dict:
+def _load_um_unrealized_map(raw_folder: Path, prev_raw_folder: Path | None = None, prev_date_str: str | None = None) -> dict:
     """
     Build a lookup for Unrealized PnL (USDT) by (date_str, account_id) from statement_um_position.csv.
 
@@ -235,6 +261,20 @@ def _load_um_unrealized_map(raw_folder: Path) -> dict:
     # Expect at least: Date (UTC), User ID, Unrealized PNL
     if "Date (UTC)" not in df.columns or "User ID" not in df.columns:
         return {}
+
+    # Optionally prepend prior-day UM position snapshot (if missing)
+    if prev_raw_folder and prev_date_str:
+        prev_path = prev_raw_folder / "statement_um_position.csv"
+        if prev_path.exists() and "Date (UTC)" in df.columns:
+            date_strs = df["Date (UTC)"].astype(str).str.replace(".0", "", regex=False).str.strip()
+            has_prev = prev_date_str in set(date_strs.unique().tolist())
+            if not has_prev:
+                prev_df = pd.read_csv(prev_path, encoding="utf-8-sig")
+                if "Date (UTC)" in prev_df.columns:
+                    prev_date_series = prev_df["Date (UTC)"].astype(str).str.replace(".0", "", regex=False).str.strip()
+                    prev_df = prev_df[prev_date_series == prev_date_str].copy()
+                    if len(prev_df) > 0:
+                        df = pd.concat([df, prev_df], ignore_index=True)
 
     # Column name varies slightly across exports
     pnl_col = None
@@ -277,12 +317,15 @@ def verify_balances(df, month_str):
     if len(missing_closing) > 0:
         issues.append(f"{len(missing_closing)} rows missing closing date")
     
-    # Check 2: Opening date should be first of month (or close)
+    # Check 2: Opening date should be first of month OR prior-day snapshot
     year, month = map(int, month_str.split('-'))
     expected_opening = f"{year}{month:02d}01"
+    prev_date_str = (datetime(year, month, 1) - timedelta(days=1)).strftime("%Y%m%d")
     actual_openings = df['Opening_Date'].unique()
-    if expected_opening not in actual_openings:
-        issues.append(f"Expected opening date {expected_opening} not found. Found: {sorted(actual_openings)[:3]}")
+    if expected_opening not in actual_openings and prev_date_str not in actual_openings:
+        issues.append(
+            f"Expected opening date {expected_opening} or {prev_date_str} not found. Found: {sorted(actual_openings)[:3]}"
+        )
     
     # Check 3: Closing date should be last of month
     from calendar import monthrange
@@ -332,12 +375,23 @@ def load_month_balances(month_str, dry_run=False):
     print(f"  STATEMENT LOADER: {month_str}")
     print(f"{'='*60}")
     
+    # Resolve prior-day snapshot (prev month folder)
+    som_date = datetime(int(year), int(month_str.split("-")[1]), 1)
+    prev_date = som_date - timedelta(days=1)
+    prev_date_str = prev_date.strftime("%Y%m%d")
+    prev_month_str = prev_date.strftime("%Y-%m")
+    prev_year, prev_folder = MONTH_FOLDERS.get(prev_month_str, (None, None))
+    prev_raw_folder = None
+    if prev_year and prev_folder:
+        prev_base = GDRIVE_BASE_2025 if prev_year == '2025' else GDRIVE_BASE_2026
+        prev_raw_folder = Path(prev_base) / prev_folder / "Raw Files"
+
     # Load prices for USD calculations
     price_lookup = load_prices_for_month(month_folder)
     print(f"[PRICES] Loaded {len(price_lookup)} price entries")
     
     # Load UM unrealized map for wallet-balance derivation (UM Futures only)
-    um_unrealized = _load_um_unrealized_map(raw_folder)
+    um_unrealized = _load_um_unrealized_map(raw_folder, prev_raw_folder, prev_date_str)
     if um_unrealized:
         print(f"[UM] Loaded Unrealized PnL map: {len(um_unrealized)} (date,uid) keys")
 
@@ -351,7 +405,8 @@ def load_month_balances(month_str, dry_run=False):
             print(f"[SKIP] {stmt_type}: file not found ({config['filename']})")
             continue
         
-        df = load_statement_file(file_path, config, price_lookup)
+        prev_path = prev_raw_folder / config['filename'] if prev_raw_folder else None
+        df = load_statement_file(file_path, config, price_lookup, prev_path, prev_date_str)
 
         # Binance requirement: For UM Futures, use wallet balance (exclude unrealized PnL).
         # We apply this only to the USDT row (unrealized PnL is denominated in USDT for USDⓈ-M futures).
@@ -368,16 +423,19 @@ def load_month_balances(month_str, dry_run=False):
             df["Closing_Balance"] = df.apply(lambda r: _adj(r, "Closing_Date", "Closing_Balance"), axis=1)
             df["Net_Change"] = df["Closing_Balance"] - df["Opening_Balance"]
 
-            # Recompute USD for USDT if missing or stale (pricing-based)
+            # IMPORTANT:
+            # `statement_um_asset.csv` includes `Margin_Balance_BUSD`, which corresponds to margin balance (includes unrealized PnL).
+            # After we convert Margin balance -> Wallet balance (exclude unrealized PnL), we MUST recompute USD values for USDT
+            # from the adjusted balance. Otherwise Closing_USD stays as margin balance USD and will overstate wallet balances/PnL.
             df["Opening_USD"] = df.apply(
                 lambda r: get_usd_value(r["Opening_Balance"], r["Asset"], r["Opening_Date"], price_lookup)
-                if (r["Asset"] == "USDT" and (float(r.get("Opening_USD", 0) or 0) == 0) and float(r["Opening_Balance"]) != 0)
+                if (r["Asset"] == "USDT" and float(r["Opening_Balance"]) != 0)
                 else r["Opening_USD"],
                 axis=1,
             )
             df["Closing_USD"] = df.apply(
                 lambda r: get_usd_value(r["Closing_Balance"], r["Asset"], r["Closing_Date"], price_lookup)
-                if (r["Asset"] == "USDT" and (float(r.get("Closing_USD", 0) or 0) == 0) and float(r["Closing_Balance"]) != 0)
+                if (r["Asset"] == "USDT" and float(r["Closing_Balance"]) != 0)
                 else r["Closing_USD"],
                 axis=1,
             )

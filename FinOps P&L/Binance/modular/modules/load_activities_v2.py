@@ -311,6 +311,9 @@ def load_transaction_records(file_path: Path, activities, month_str: str):
         s = str(op or "")
         return ("Transfer" in s) or (s.strip() == "Asset - Transfer")
 
+    def _is_cm_margin_transfer(op: str) -> bool:
+        return "Futures and Margin Account" in str(op or "")
+
     count = 0
     # Month bounds (UTC)
     year, month = map(int, month_str.split("-"))
@@ -326,11 +329,14 @@ def load_transaction_records(file_path: Path, activities, month_str: str):
             continue
 
         # Only ingest transfer-like ops for wallets where transfer report is incomplete.
-        # (Spot transfers are already captured via activity_transfers.csv.)
+        # Spot transfers are already captured via activity_transfers.csv, except for
+        # Spot-side legs of "Futures and Margin Account" transfers.
         chunk = chunk[chunk["Operation"].apply(_is_transfer_op)]
         if len(chunk) == 0:
             continue
-        chunk = chunk[chunk["Account"].isin(["USD-M Futures", "Cross Margin"])]
+        is_cm = chunk["Account"].isin(["USD-M Futures", "Cross Margin"])
+        is_spot_cm = (chunk["Account"] == "Spot") & chunk["Operation"].apply(_is_cm_margin_transfer)
+        chunk = chunk[is_cm | is_spot_cm]
         if len(chunk) == 0:
             continue
 

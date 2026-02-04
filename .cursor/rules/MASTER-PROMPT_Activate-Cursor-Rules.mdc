@@ -11,7 +11,7 @@ alwaysApply: false
 **"activate Master-prompt" is the PREFERRED and DEFAULT method for rule enforcement.**
 
 **Why:**
-- ✅ Activates ALL 11 PROMPT rules (comprehensive coverage)
+- ✅ Activates ALL 15 PROMPT rules (comprehensive coverage)
 - ✅ Includes pre-flight checklist PLUS validation audit PLUS all other rules
 - ✅ Ensures systematic, product-grade output across all dimensions
 - ✅ Prevents rule drift (all rules enforced together)
@@ -44,6 +44,7 @@ alwaysApply: false
 12. PROMPT_rule-codification-detection.mdc - Automatic detection when requirements should be codified into rules
 13. PROMPT_folder-structure-changes.mdc - Complete update protocol for all files when standard folder structure changes (CRITICAL: prevents sync failures and script errors)
 14. PROMPT_master-sync-update.mdc - Master protocol to automatically update ALL files needed for accurate Notion syncs (includes External CTO Audit)
+15. PROMPT_binance-quantity-walk-reconciliation.mdc - Binance Quantity Walk reconciliation workflow (opening snapshot, PDF PnL tie, variance threshold)
 
 Before ANY file creation, you MUST complete the pre-flight checklist and announce it. Before ANY folder archiving, you MUST follow preserve-first protocol (content review, move valuable files, validate). Before ANY content generation, you MUST apply verbosity reduction and no-repetition rules. Before ANY assistant deployment, you MUST run validation audit. Before ANY folder structure changes, you MUST follow complete update protocol (update all 50 files in inventory). These are not suggestions - they are SYSTEM REQUIREMENTS.
 ```
@@ -51,7 +52,7 @@ Before ANY file creation, you MUST complete the pre-flight checklist and announc
 ## What This Does
 
 **When you use this prompt:**
-- ✅ All 14 PROMPT rules become MANDATORY and BLOCKING
+- ✅ All 15 PROMPT rules become MANDATORY and BLOCKING
 - ✅ File creation requires pre-flight checklist announcement
 - ✅ Content generation requires 50% verbosity reduction
 - ✅ No repetition allowed (within or across documents)

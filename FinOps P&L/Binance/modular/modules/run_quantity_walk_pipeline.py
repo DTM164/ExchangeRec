@@ -30,6 +30,7 @@ from build_quantity_walk_v8 import (
     get_month_path,
     load_prices,
     load_pricing_data_bn,
+    load_pricing_data_tx_time,
     load_raw_files,
     write_excel,
 )
@@ -149,8 +150,19 @@ def run_pipeline(month: str, out_version: int, skip_reconcile: bool = False) -> 
     raw_data = load_raw_files(month)
     prices_df = load_prices(month)
     pricing_bn_df = load_pricing_data_bn(month)
+    pricing_tx_df = load_pricing_data_tx_time(month)
     out_path = get_month_path(month) / f"Binance_Quantity_Walk_{month.replace('-', '')}_v{int(out_version)}.xlsx"
-    write_excel(month, raw_data, prices_df, out_path, pricing_bn_df=pricing_bn_df)
+    # Write to a local temp path first, then copy to GDrive.
+    # This avoids partial/corrupted XLSX files if the network share is slow or drops mid-write.
+    tmp_dir = (Path(__file__).resolve().parent.parent / "data" / "intermediate")
+    tmp_dir.mkdir(parents=True, exist_ok=True)
+    tmp_path = tmp_dir / f"__tmp_Binance_Quantity_Walk_{month.replace('-', '')}_v{int(out_version)}.xlsx"
+    write_excel(month, raw_data, prices_df, tmp_path, pricing_bn_df=pricing_bn_df, pricing_tx_df=pricing_tx_df)
+    shutil.copy2(tmp_path, out_path)
+    try:
+        tmp_path.unlink(missing_ok=True)
+    except Exception:
+        pass
 
     # 4) Reconcile (physical check of quantity walk)
     if not skip_reconcile:

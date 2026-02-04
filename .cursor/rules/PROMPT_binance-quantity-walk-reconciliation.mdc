@@ -1,0 +1,13 @@
+---
+description: Binance Quantity Walk reconciliation workflow
+alwaysApply: true
+---
+
+# Binance Quantity Walk reconciliation workflow
+
+- Use the prior-day snapshot (previous month-end) for opening equity in statements and `Daily_Snap_Proto`.
+- PDF PnL tie in `Condensed` and `Full_Detail` references `Daily_Snap_Proto` start and end equity.
+- Preserve the right-side PDF PnL tie while adjusting left-table quantity reconciliation.
+- Daily snapshot USD valuation uses tx-time/prices lookup with statement USD fields (`Amount_BUSD`, `Margin_Balance_BUSD` minus Unrealized PnL) as fallback when pricing is missing.
+- Left-table reconciliation includes spot-side margin transfers from `activity_transaction_records` where Operation contains "Futures and Margin Account".
+- Variance threshold: absolute variance <= 500 USD is acceptable; investigate when above 500.

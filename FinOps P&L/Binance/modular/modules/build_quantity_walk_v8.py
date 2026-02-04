@@ -274,8 +274,10 @@ def _build_adjustments_table(month_str: str):
         if bal_path.exists():
             bal = pd.read_csv(bal_path)
             year, month = map(int, month_str.split("-"))
-            som = datetime(year, month, 1).strftime("%Y%m%d")
-            eom = ((datetime(year, month, 1) + timedelta(days=31)).replace(day=1) - timedelta(days=1)).strftime("%Y%m%d")
+            som_date = datetime(year, month, 1)
+            som = som_date.strftime("%Y%m%d")
+            prev_som = (som_date - timedelta(days=1)).strftime("%Y%m%d")
+            eom = ((som_date + timedelta(days=31)).replace(day=1) - timedelta(days=1)).strftime("%Y%m%d")
 
             for _, br in bal.iterrows():
                 acct = str(br.get("Account_Name", "")).strip()
@@ -295,7 +297,8 @@ def _build_adjustments_table(month_str: str):
                 note_parts = []
 
                 # If missing true month-start statement row, model the first-seen balance as a transfer in
-                if opening_date and opening_date != som and abs(opening_bal) > 1e-12:
+                # (Accept prior-day snapshot as valid month start.)
+                if opening_date and opening_date not in (som, prev_som) and abs(opening_bal) > 1e-12:
                     transfer_in = opening_bal
                     note_parts.append(f"Statement limitation: month-start ({som}) row missing; first seen {opening_date}.")
                     note_parts.append("Modeled as Transfers_In (Raw_Adjustments) to reconcile summary tables.")
@@ -369,6 +372,39 @@ def load_raw_files(month_str):
     raw_folder = get_month_path(month_str) / "Raw Files"
     raw_data = {}
     balances_accounts = set()  # Account IDs that appear in statement files (non-orphan)
+
+    year, month = map(int, month_str.split("-"))
+    som_date = datetime(year, month, 1)
+    prev_date = som_date - timedelta(days=1)
+    prev_date_str = prev_date.strftime("%Y%m%d")
+    prev_month_str = prev_date.strftime("%Y-%m")
+    prev_raw_folder = get_month_path(prev_month_str) / "Raw Files"
+    prev_day_added = False
+
+    def _append_prev_day(df, prev_path, wallet_type):
+        nonlocal prev_day_added
+        if df is None or prev_path is None or not prev_path.exists():
+            return df
+        if "Date (UTC)" in df.columns and prev_date_str:
+            date_strs = df["Date (UTC)"].astype(str).str.replace(".0", "", regex=False).str.strip()
+            if prev_date_str in set(date_strs.unique().tolist()):
+                return df
+        try:
+            prev_df = pd.read_csv(prev_path, encoding="utf-8-sig")
+        except Exception:
+            return df
+        if "Date (UTC)" not in prev_df.columns:
+            return df
+        prev_df["__Date_Str"] = prev_df["Date (UTC)"].astype(str).str.replace(".0", "", regex=False).str.strip()
+        prev_df = prev_df[prev_df["__Date_Str"] == prev_date_str].copy()
+        prev_df = prev_df.drop(columns=["__Date_Str"])
+        if len(prev_df) == 0:
+            return df
+        balances_accounts.update(prev_df["User ID"].astype(str).unique().tolist())
+        prev_df["Account_Name"] = prev_df["User ID"].astype(str).map(ACCOUNT_MAPPING)
+        prev_df["Wallet_Type"] = wallet_type
+        prev_day_added = True
+        return pd.concat([df, prev_df], ignore_index=True)
     
     # --- STATEMENT FILES ---
     spot_stmt_path = raw_folder / "statement_spot.csv"
@@ -377,6 +413,7 @@ def load_raw_files(month_str):
         balances_accounts.update(df['User ID'].astype(str).unique().tolist())
         df['Account_Name'] = df['User ID'].astype(str).map(ACCOUNT_MAPPING)
         df['Wallet_Type'] = 'Spot'
+        df = _append_prev_day(df, prev_raw_folder / "statement_spot.csv", "Spot")
         raw_data['statements_spot'] = df
         print(f"  [OK] Statements Spot: {len(df)} rows")
     
@@ -386,6 +423,7 @@ def load_raw_files(month_str):
         balances_accounts.update(df['User ID'].astype(str).unique().tolist())
         df['Account_Name'] = df['User ID'].astype(str).map(ACCOUNT_MAPPING)
         df['Wallet_Type'] = 'UM Futures'
+        df = _append_prev_day(df, prev_raw_folder / "statement_um_asset.csv", "UM Futures")
         raw_data['statements_um'] = df
         print(f"  [OK] Statements UM: {len(df)} rows")
 
@@ -396,7 +434,8 @@ def load_raw_files(month_str):
         balances_accounts.update(df['User ID'].astype(str).unique().tolist())
         df['Account_Name'] = df['User ID'].astype(str).map(ACCOUNT_MAPPING)
         df['Wallet_Type'] = 'UM Futures'
-        # normalize numeric
+        df = _append_prev_day(df, prev_raw_folder / "statement_um_position.csv", "UM Futures")
+        # normalize numeric (after any prev-day append)
         if 'Unrealized PNL' in df.columns:
             df['Unrealized PNL'] = pd.to_numeric(df['Unrealized PNL'], errors='coerce').fillna(0.0)
         raw_data['statements_um_position'] = df
@@ -408,6 +447,7 @@ def load_raw_files(month_str):
         balances_accounts.update(df['User ID'].astype(str).unique().tolist())
         df['Account_Name'] = df['User ID'].astype(str).map(ACCOUNT_MAPPING)
         df['Wallet_Type'] = 'Cross Margin'
+        df = _append_prev_day(df, prev_raw_folder / "statement_cross_margin.csv", "Cross Margin")
         raw_data['statements_cross_margin'] = df
         print(f"  [OK] Statements Cross Margin: {len(df)} rows")
 
@@ -417,8 +457,12 @@ def load_raw_files(month_str):
         balances_accounts.update(df['User ID'].astype(str).unique().tolist())
         df['Account_Name'] = df['User ID'].astype(str).map(ACCOUNT_MAPPING)
         df['Wallet_Type'] = 'Funding'
+        df = _append_prev_day(df, prev_raw_folder / "statement_funding.csv", "Funding")
         raw_data['statements_funding'] = df
         print(f"  [OK] Statements Funding: {len(df)} rows")
+
+    if prev_day_added:
+        raw_data["prev_date_str"] = prev_date_str
     
     # --- ACTIVITY FILES ---
     
@@ -629,6 +673,10 @@ def load_raw_files(month_str):
                     | (op == "Distribution")
                     | (op == "Airdrop Assets")
                 )
+                # Include DMM fee rows so PDF PnL tie captures them.
+                acct_name = chunk["User_ID"].astype(str).map(ACCOUNT_MAPPING)
+                dmm_fee = (acct_name == "DMM") & (op.isin(["Fee", "Transaction Fee"]))
+                is_pdf_flow = is_pdf_flow | dmm_fee
                 chunk = chunk[is_pdf_flow]
                 if len(chunk) > 0:
                     kept_parts.append(chunk)
@@ -651,6 +699,7 @@ def load_raw_files(month_str):
 
         op = df.get("Operation").astype(str)
         df["Is_Internal_Transfer"] = op.str.contains("Transfer", case=False, na=False) | (op.str.strip() == "Asset - Transfer")
+        df["Is_CM_Transfer"] = op.str.contains("Futures and Margin Account", case=False, na=False)
 
         df["Change_Pos"] = df["Change"].clip(lower=0.0)
         df["Change_Neg"] = (-df["Change"].clip(upper=0.0))
@@ -964,7 +1013,8 @@ def get_daily_snapshot_rows(raw_data, month_str):
     year, month = map(int, month_str.split('-'))
     som_date = datetime(year, month, 1)
     eom_date = (som_date + timedelta(days=31)).replace(day=1) - timedelta(days=1)
-    date_strs = [d.strftime('%Y%m%d') for d in pd.date_range(som_date, eom_date, freq='D')]
+    start_date = som_date - timedelta(days=1) if raw_data.get("prev_date_str") else som_date
+    date_strs = [d.strftime('%Y%m%d') for d in pd.date_range(start_date, eom_date, freq='D')]
 
     known_accounts = set(ACCOUNT_MAPPING.values())
     assets_by_key: dict[tuple[str, str], set[str]] = {}
@@ -1116,8 +1166,13 @@ def write_excel(
     som_str = som_date.strftime('%Y%m%d')
     eom_str = eom_date.strftime('%Y%m%d')
     eom_str_hyphen = eom_date.strftime('%Y-%m-%d')
+    start_equity_str = raw_data.get("prev_date_str", som_str)
+    start_equity_date = datetime.strptime(start_equity_str, "%Y%m%d")
     
     wb = Workbook()
+    # Force full recalculation on open so formula outputs are fresh in Excel.
+    wb.calculation.calcMode = "auto"
+    wb.calculation.fullCalcOnLoad = True
     col_maps = {}
     raw_tab_rows = {}
 
@@ -1658,6 +1713,7 @@ def write_excel(
         utc_col = cm_tx.get("UTC_Time")
         coin_col = cm_tx.get("Coin")
         op_col = cm_tx.get("Operation")
+        acc_col = cm_tx.get("Account_Name")
         chg_col = cm_tx.get("Change")
         date_col = cm_tx.get("Date_Str")
         rt_col = cm_tx.get("Rate_Time")
@@ -1667,7 +1723,7 @@ def write_excel(
         usd_col = cm_tx.get("Change_USD")
         flow_col = cm_tx.get("Is_PDF_Flow")
 
-        if utc_col and coin_col and chg_col and date_col and rt_col and rts_col and px_col and src_col and usd_col and op_col and flow_col:
+        if utc_col and coin_col and chg_col and date_col and rt_col and rts_col and px_col and src_col and usd_col and op_col and flow_col and acc_col:
             date_idx = column_index_from_string(date_col)
             rt_idx = column_index_from_string(rt_col)
             rts_idx = column_index_from_string(rts_col)
@@ -1710,7 +1766,8 @@ def write_excel(
                 ws.cell(row=r, column=rts_idx, value=f'=LEFT({utc_col}{r},19)')
 
                 # Keys
-                key_tx = f'({coin_col}{r}&\"|USDT|\"&{rts_col}{r})'
+                # WBTC should price off BTC (wrapped, illiquid pair sometimes diverges)
+                key_tx = f'(IF({coin_col}{r}=\"WBTC\",\"BTC\",{coin_col}{r})&\"|USDT|\"&{rts_col}{r})'
 
                 # Price_USD (stablecoins hardcoded)
                 stable = f'OR({coin_col}{r}=\"USDT\",{coin_col}{r}=\"USDC\",{coin_col}{r}=\"BUSD\",{coin_col}{r}=\"FDUSD\",{coin_col}{r}=\"TUSD\",{coin_col}{r}=\"USDP\",{coin_col}{r}=\"DAI\")'
@@ -1750,13 +1807,19 @@ def write_excel(
                     row=r,
                     column=flow_idx,
                     value=(
-                        f'=IF(OR('
+                        f'=IF(AND('
+                        f'{acc_col}{r}=\"OTC MARKETS 2 XBTOI\",'
+                        f'ISNUMBER(SEARCH(\"Transfer Between Main Account and Sub-Account\",{op_col}{r}))'
+                        f'),0,'
+                        f'IF(OR('
                         f'{op_col}{r}=\"Deposit\",'
                         f'{op_col}{r}=\"Withdraw\",'
-                        f'ISNUMBER(SEARCH(\"Transfer\",{op_col}{r})),'
+                        f'AND(ISNUMBER(SEARCH(\"Transfer\",{op_col}{r})),'
+                        f'NOT(ISNUMBER(SEARCH(\"Portfolio Margin Bankruptcy Loan\",{op_col}{r})))),'
                         f'{op_col}{r}=\"Distribution\",'
-                        f'{op_col}{r}=\"Airdrop Assets\"'
-                        f'),1,0)'
+                        f'{op_col}{r}=\"Airdrop Assets\",'
+                        f'AND({acc_col}{r}=\"DMM\",OR({op_col}{r}=\"Fee\",{op_col}{r}=\"Transaction Fee\"))'
+                        f'),1,0))'
                     ),
                 )
     
@@ -1906,6 +1969,7 @@ def write_excel(
             )
 
             # Balance formulas by wallet
+            unreal_for_usd = None
             if wallet == "Spot" and cm_spot:
                 bal_col = _col(cm_spot, "Total")
                 acct_col = _col(cm_spot, "Account_Name")
@@ -1937,6 +2001,7 @@ def write_excel(
                         f'Raw_Stmt_UM_Position!${unr_acct}$2:${unr_acct}${n_um_pos},A{idx},'
                         f'Raw_Stmt_UM_Position!${unr_date}$2:${unr_date}${n_um_pos},D{idx}),0)'
                     )
+                    unreal_for_usd = unreal
                 else:
                     unreal = "0"
                 bal = f'=IF(C{idx}="USDT",({base_margin})-({unreal}),{base_margin})'
@@ -1990,7 +2055,44 @@ def write_excel(
                 column=8,
                 value=f'=IF({stable_cond},{dq}STABLECOIN{dq},IF({tx_lookup}<>{dq}{dq},{dq}Pricing_Data_TxTime{dq},{dq}Pricing_Data{dq}))',
             )
-            ws_snap.cell(row=idx, column=9, value=f'=F{idx}*G{idx}')
+            usd_stmt_inner = None
+            if wallet == "Spot" and cm_spot:
+                amt_col = _col(cm_spot, "Amount_BUSD")
+                if amt_col:
+                    usd_stmt_inner = (
+                        f'IFERROR(SUMIFS(Raw_Stmt_Spot!${amt_col}$2:${amt_col}${n_spot},'
+                        f'Raw_Stmt_Spot!${acct_col}$2:${acct_col}${n_spot},A{idx},'
+                        f'Raw_Stmt_Spot!${asset_col}$2:${asset_col}${n_spot},C{idx},'
+                        f'Raw_Stmt_Spot!${date_col}$2:${date_col}${n_spot},D{idx}),{dq}{dq})'
+                    )
+            elif wallet == "Funding" and cm_funding:
+                amt_col = _col(cm_funding, "Amount_BUSD")
+                if amt_col:
+                    usd_stmt_inner = (
+                        f'IFERROR(SUMIFS(Raw_Stmt_Funding!${amt_col}$2:${amt_col}${n_funding},'
+                        f'Raw_Stmt_Funding!${acct_col}$2:${acct_col}${n_funding},A{idx},'
+                        f'Raw_Stmt_Funding!${asset_col}$2:${asset_col}${n_funding},C{idx},'
+                        f'Raw_Stmt_Funding!${date_col}$2:${date_col}${n_funding},D{idx}),{dq}{dq})'
+                    )
+            elif wallet == "UM Futures" and cm_um:
+                usd_col = _col(cm_um, "Margin_Balance_BUSD", "Margin balance BUSD", "Margin_Balance_BUSD")
+                if usd_col:
+                    base_usd = (
+                        f'IFERROR(SUMIFS(Raw_Stmt_UM!${usd_col}$2:${usd_col}${n_um},'
+                        f'Raw_Stmt_UM!${acct_col}$2:${acct_col}${n_um},A{idx},'
+                        f'Raw_Stmt_UM!${asset_col}$2:${asset_col}${n_um},C{idx},'
+                        f'Raw_Stmt_UM!${date_col}$2:${date_col}${n_um},D{idx}),{dq}{dq})'
+                    )
+                    if unreal_for_usd:
+                        usd_stmt_inner = f'IF(C{idx}="USDT",({base_usd})-({unreal_for_usd}),{base_usd})'
+                    else:
+                        usd_stmt_inner = base_usd
+
+            if usd_stmt_inner:
+                usd_formula = f'=IF({usd_stmt_inner}="",F{idx}*G{idx},{usd_stmt_inner})'
+            else:
+                usd_formula = f'=F{idx}*G{idx}'
+            ws_snap.cell(row=idx, column=9, value=usd_formula)
 
     # --- Raw_Adjustments (at end) ---
     if adjustments_df is not None and len(adjustments_df) > 0:
@@ -2066,20 +2168,20 @@ def write_excel(
         # D: Opening_Bal - IFERROR wrapper for robustness
         if wallet == 'Spot' and 'Raw_Stmt_Spot' in col_maps:
             cm = col_maps['Raw_Stmt_Spot']
-            opening_formula = f'=IFERROR(SUMIFS(Raw_Stmt_Spot!${cm["Total"]}$2:${cm["Total"]}${n_spot},Raw_Stmt_Spot!${cm["Account_Name"]}$2:${cm["Account_Name"]}${n_spot},A{row_num},Raw_Stmt_Spot!${cm["Asset"]}$2:${cm["Asset"]}${n_spot},B{row_num},Raw_Stmt_Spot!${cm["Date (UTC)"]}$2:${cm["Date (UTC)"]}${n_spot},{som_str}),0)'
+            opening_formula = f'=IFERROR(SUMIFS(Raw_Stmt_Spot!${cm["Total"]}$2:${cm["Total"]}${n_spot},Raw_Stmt_Spot!${cm["Account_Name"]}$2:${cm["Account_Name"]}${n_spot},A{row_num},Raw_Stmt_Spot!${cm["Asset"]}$2:${cm["Asset"]}${n_spot},B{row_num},Raw_Stmt_Spot!${cm["Date (UTC)"]}$2:${cm["Date (UTC)"]}${n_spot},{start_equity_str}),0)'
         elif wallet == 'UM Futures' and 'Raw_Stmt_UM' in col_maps:
             cm = col_maps['Raw_Stmt_UM']
-            base_margin = f'IFERROR(SUMIFS(Raw_Stmt_UM!${cm["Margin balance"]}$2:${cm["Margin balance"]}${n_um},Raw_Stmt_UM!${cm["Account_Name"]}$2:${cm["Account_Name"]}${n_um},A{row_num},Raw_Stmt_UM!${cm["Asset"]}$2:${cm["Asset"]}${n_um},B{row_num},Raw_Stmt_UM!${cm["Date (UTC)"]}$2:${cm["Date (UTC)"]}${n_um},{som_str}),0)'
+            base_margin = f'IFERROR(SUMIFS(Raw_Stmt_UM!${cm["Margin balance"]}$2:${cm["Margin balance"]}${n_um},Raw_Stmt_UM!${cm["Account_Name"]}$2:${cm["Account_Name"]}${n_um},A{row_num},Raw_Stmt_UM!${cm["Asset"]}$2:${cm["Asset"]}${n_um},B{row_num},Raw_Stmt_UM!${cm["Date (UTC)"]}$2:${cm["Date (UTC)"]}${n_um},{start_equity_str}),0)'
             if 'Raw_Stmt_UM_Position' in col_maps:
                 cm_pos = col_maps['Raw_Stmt_UM_Position']
-                unreal = f'IFERROR(SUMIFS(Raw_Stmt_UM_Position!${cm_pos["Unrealized PNL"]}$2:${cm_pos["Unrealized PNL"]}${n_um_pos},Raw_Stmt_UM_Position!${cm_pos["Account_Name"]}$2:${cm_pos["Account_Name"]}${n_um_pos},A{row_num},Raw_Stmt_UM_Position!${cm_pos["Date (UTC)"]}$2:${cm_pos["Date (UTC)"]}${n_um_pos},{som_str}),0)'
+                unreal = f'IFERROR(SUMIFS(Raw_Stmt_UM_Position!${cm_pos["Unrealized PNL"]}$2:${cm_pos["Unrealized PNL"]}${n_um_pos},Raw_Stmt_UM_Position!${cm_pos["Account_Name"]}$2:${cm_pos["Account_Name"]}${n_um_pos},A{row_num},Raw_Stmt_UM_Position!${cm_pos["Date (UTC)"]}$2:${cm_pos["Date (UTC)"]}${n_um_pos},{start_equity_str}),0)'
                 # Binance definition: wallet balance = margin balance - sum(unrealized pnl) across symbols (USDT only)
                 opening_formula = f'=IF(B{row_num}="USDT",({base_margin})-({unreal}),{base_margin})'
             else:
                 opening_formula = f'={base_margin}'
         elif wallet == 'Cross Margin' and 'Raw_Stmt_CM' in col_maps:
             cm = col_maps['Raw_Stmt_CM']
-            opening_formula = f'=IFERROR(SUMIFS(Raw_Stmt_CM!${cm["Total"]}$2:${cm["Total"]}${n_cm},Raw_Stmt_CM!${cm["Account_Name"]}$2:${cm["Account_Name"]}${n_cm},A{row_num},Raw_Stmt_CM!${cm["Asset"]}$2:${cm["Asset"]}${n_cm},B{row_num},Raw_Stmt_CM!${cm["Date (UTC)"]}$2:${cm["Date (UTC)"]}${n_cm},{som_str}),0)'
+            opening_formula = f'=IFERROR(SUMIFS(Raw_Stmt_CM!${cm["Total"]}$2:${cm["Total"]}${n_cm},Raw_Stmt_CM!${cm["Account_Name"]}$2:${cm["Account_Name"]}${n_cm},A{row_num},Raw_Stmt_CM!${cm["Asset"]}$2:${cm["Asset"]}${n_cm},B{row_num},Raw_Stmt_CM!${cm["Date (UTC)"]}$2:${cm["Date (UTC)"]}${n_cm},{start_equity_str}),0)'
         else:
             opening_formula = '=0'
         ws_detail.cell(row=row_num, column=4, value=opening_formula)
@@ -2138,7 +2240,7 @@ def write_excel(
             cm = col_maps['Raw_Trades_UM']
             # UM export often reports commission as a negative value already.
             # Enforce NEGATIVE outflow sign consistently in the summary tables.
-            um_comm_formula = f'=-IFERROR(ABS(SUMIFS(Raw_Trades_UM!${cm["Fee"]}$2:${cm["Fee"]}${n_trades_um},Raw_Trades_UM!${cm["Account_Name"]}$2:${cm["Account_Name"]}${n_trades_um},A{row_num},Raw_Trades_UM!${cm["Commission Asset"]}$2:${cm["Commission Asset"]}${n_trades_um},B{row_num})),0)'
+            um_comm_formula = f'=-IFERROR(SUMIFS(Raw_Trades_UM!${cm["Fee"]}$2:${cm["Fee"]}${n_trades_um},Raw_Trades_UM!${cm["Account_Name"]}$2:${cm["Account_Name"]}${n_trades_um},A{row_num},Raw_Trades_UM!${cm["Commission Asset"]}$2:${cm["Commission Asset"]}${n_trades_um},B{row_num}),0)'
         else:
             um_comm_formula = '=0'
         ws_detail.cell(row=row_num, column=8, value=um_comm_formula)
@@ -2217,6 +2319,20 @@ def write_excel(
                 f'Raw_Adjustments!${wallet_col}$5:${wallet_col}${n_adj},C{row_num}),0)'
             )
 
+        # Add SPOT-side margin transfer backfill from Raw_Transaction_Records (if present)
+        if wallet == 'Spot' and 'Raw_Transaction_Records' in col_maps:
+            cm_tx = col_maps['Raw_Transaction_Records']
+            if "Is_CM_Transfer" in cm_tx:
+                base_expr = transfers_in_formula.lstrip('=')
+                transfers_in_formula = (
+                    f'=({base_expr})'
+                    f'+IFERROR(SUMIFS(Raw_Transaction_Records!${cm_tx["Change_Pos"]}$2:${cm_tx["Change_Pos"]}${n_tx},'
+                    f'Raw_Transaction_Records!${cm_tx["Account_Name"]}$2:${cm_tx["Account_Name"]}${n_tx},A{row_num},'
+                    f'Raw_Transaction_Records!${cm_tx["Asset"]}$2:${cm_tx["Asset"]}${n_tx},B{row_num},'
+                    f'Raw_Transaction_Records!${cm_tx["Wallet_Type"]}$2:${cm_tx["Wallet_Type"]}${n_tx},C{row_num},'
+                    f'Raw_Transaction_Records!${cm_tx["Is_CM_Transfer"]}$2:${cm_tx["Is_CM_Transfer"]}${n_tx},TRUE),0)'
+                )
+
         # Add FUTURES-wallet transfer backfill from Raw_Transaction_Records (if present)
         if wallet in ('UM Futures', 'Cross Margin') and 'Raw_Transaction_Records' in col_maps:
             cm_tx = col_maps['Raw_Transaction_Records']
@@ -2254,6 +2370,20 @@ def write_excel(
                 f'Raw_Adjustments!${asset_col}$5:${asset_col}${n_adj},B{row_num},'
                 f'Raw_Adjustments!${wallet_col}$5:${wallet_col}${n_adj},C{row_num}),0)'
             )
+
+        # Add SPOT-side margin transfer backfill from Raw_Transaction_Records (if present)
+        if wallet == 'Spot' and 'Raw_Transaction_Records' in col_maps:
+            cm_tx = col_maps['Raw_Transaction_Records']
+            if "Is_CM_Transfer" in cm_tx:
+                base_expr = transfers_out_formula.lstrip('=')
+                transfers_out_formula = (
+                    f'=({base_expr})'
+                    f'+IFERROR(SUMIFS(Raw_Transaction_Records!${cm_tx["Change_Neg"]}$2:${cm_tx["Change_Neg"]}${n_tx},'
+                    f'Raw_Transaction_Records!${cm_tx["Account_Name"]}$2:${cm_tx["Account_Name"]}${n_tx},A{row_num},'
+                    f'Raw_Transaction_Records!${cm_tx["Asset"]}$2:${cm_tx["Asset"]}${n_tx},B{row_num},'
+                    f'Raw_Transaction_Records!${cm_tx["Wallet_Type"]}$2:${cm_tx["Wallet_Type"]}${n_tx},C{row_num},'
+                    f'Raw_Transaction_Records!${cm_tx["Is_CM_Transfer"]}$2:${cm_tx["Is_CM_Transfer"]}${n_tx},TRUE),0)'
+                )
 
         # Add FUTURES-wallet transfer backfill from Raw_Transaction_Records (if present)
         if wallet in ('UM Futures', 'Cross Margin') and 'Raw_Transaction_Records' in col_maps:
@@ -2349,9 +2479,8 @@ def write_excel(
     ws_detail.cell(row=usd_start_row - 1, column=1, value="USD Equivalent (formulaic)")
 
     # Reuse month start/end strings
-    # Start_Price should use the prior day's EOD price (e.g., for June 2025 start price uses 2025-05-31).
-    # End_Price uses the month end date.
-    start_price_date = som_date - timedelta(days=1)
+    # Start_Price aligns to the opening equity date (prev day if available).
+    start_price_date = start_equity_date
     som_str_hyphen = start_price_date.strftime('%Y-%m-%d')
 
     usd_headers = [
@@ -2776,6 +2905,8 @@ def write_excel(
                     "Strategy 1": "AM",
                     "Galevan": "AM",
                     "Fund Strategies Test Account": "AM",
+                    "TCA Test": "AM",
+                    "Corimara XTS": "AM",
                     "Dev Test": "DEV",
                     "OTC MARKETS 2 XBTOI": "OTC",
                     "DMM": "DMM",
@@ -2836,10 +2967,21 @@ def write_excel(
                     acct_cell = f'${get_column_letter(left_col + 1)}{r}'
 
                     # Start/End equity from Daily_Snap_Proto (daily snapshot method)
+                    # Start equity: use prev-day snapshot unless first-day differs by < $500,
+                    # then use first-day to avoid backfill noise.
                     ws.cell(
                         row=r,
                         column=left_col + 2,
-                        value=f'=IFERROR(SUMIFS(Daily_Snap_Proto!$I:$I,Daily_Snap_Proto!$A:$A,{acct_cell},Daily_Snap_Proto!$D:$D,{som_str}),0)',
+                        value=(
+                            f'=IF('
+                            f'ABS('
+                            f'IFERROR(SUMIFS(Daily_Snap_Proto!$I:$I,Daily_Snap_Proto!$A:$A,{acct_cell},Daily_Snap_Proto!$D:$D,{som_str}),0)'
+                            f'-IFERROR(SUMIFS(Daily_Snap_Proto!$I:$I,Daily_Snap_Proto!$A:$A,{acct_cell},Daily_Snap_Proto!$D:$D,{start_equity_str}),0)'
+                            f')<500,'
+                            f'IFERROR(SUMIFS(Daily_Snap_Proto!$I:$I,Daily_Snap_Proto!$A:$A,{acct_cell},Daily_Snap_Proto!$D:$D,{som_str}),0),'
+                            f'IFERROR(SUMIFS(Daily_Snap_Proto!$I:$I,Daily_Snap_Proto!$A:$A,{acct_cell},Daily_Snap_Proto!$D:$D,{start_equity_str}),0)'
+                            f')'
+                        ),
                     ).number_format = '"$"#,##0.00'
                     ws.cell(
                         row=r,
