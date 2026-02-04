@@ -1,0 +1,5 @@
+,Exchange,Account ,Token,Opening Balance (Token),Realised PNL (Tokens) ,Funding (included in Fee) ,Fees,Stipends,Spot Trade,Auto conversion,Loan Deposit ,Loan Withdrawal,Deposits,Withdrawals,Transfer,Closing Balance (Token),Token Movement Control,USD Val of Discrepancy,Price @ Month end
+Tokens,BITMEX,SubAccount EMM2,USDt,3493.832111,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,3441.27,52.562111000000186,52.562111000000186,1.0
+,BITMEX,SubAccount EMM2,XBt,-1.138e-05,0.0,-0.0005733,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.00058468,-52.578096951890004,89926.27925
+,BITMEX,SubAccount EMM3,USDt,310.3,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,310.3,0.0,0.0,1.0
+,BITMEX,SubAccount EMM3,XBt,0.0054,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0054,0.0,0.0,89926.27925

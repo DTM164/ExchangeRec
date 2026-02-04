@@ -22,6 +22,8 @@ import requests
 
 
 ACCOUNT_LABELS = {
+    "EMM2": "SubAccount EMM2",
+    "EMM3": "SubAccount EMM3",
     "EMM": "SubAccount EMM",
     "MAIN": "Main",
 }
@@ -541,6 +543,10 @@ def generate_outputs(input_dir: Path, output_xlsx: Path | None, output_csv: Path
         ("Main", "XBt"),
         ("SubAccount EMM", "USDt"),
         ("SubAccount EMM", "XBt"),
+        ("SubAccount EMM2", "USDt"),
+        ("SubAccount EMM2", "XBt"),
+        ("SubAccount EMM3", "USDt"),
+        ("SubAccount EMM3", "XBt"),
     ]
     missing = []
     for account, token in token_rows:

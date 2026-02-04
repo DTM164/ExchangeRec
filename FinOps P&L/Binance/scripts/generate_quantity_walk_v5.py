@@ -113,8 +113,19 @@ def load_raw_data(month_start, month_end):
     if 'spot' in data:
         data['spot']['DateTime'] = pd.to_datetime(data['spot']['Insert Time'])
         data['spot'] = data['spot'][(data['spot']['DateTime'] >= month_start) & (data['spot']['DateTime'] < month_end)]
-        data['spot']['Base Asset'] = data['spot']['Symbol'].str.extract(r'^([A-Z]+)')[0]
-        data['spot']['Quote Asset'] = data['spot']['Symbol'].str.extract(r'([A-Z]+)$')[0]
+        # Parse Symbol into Base and Quote assets
+        # Common Binance quote currencies (order matters - check longer suffixes first)
+        QUOTE_CURRENCIES = ['USDT', 'USDC', 'BUSD', 'FDUSD', 'USDP', 'TUSD', 'BTC', 'ETH', 'BNB', 'DAI']
+        def parse_base_quote(symbol):
+            for quote in QUOTE_CURRENCIES:
+                if symbol.endswith(quote):
+                    base = symbol[:-len(quote)]
+                    return base, quote
+            # Fallback: assume last 4 chars are quote if not found
+            return symbol[:-4] if len(symbol) > 4 else symbol, symbol[-4:] if len(symbol) > 4 else ''
+        parsed = data['spot']['Symbol'].apply(lambda s: pd.Series(parse_base_quote(s), index=['Base Asset', 'Quote Asset']))
+        data['spot']['Base Asset'] = parsed['Base Asset']
+        data['spot']['Quote Asset'] = parsed['Quote Asset']
         data['spot']['Base Change'] = data['spot'].apply(lambda r: r['Quantity'] if r['Side'] == 'BUY' else -r['Quantity'], axis=1)
         data['spot']['Quote Change'] = data['spot'].apply(lambda r: -r['Price']*r['Quantity'] if r['Side'] == 'BUY' else r['Price']*r['Quantity'], axis=1)
         print(f'   {len(data["spot"])} spot trades for month')
