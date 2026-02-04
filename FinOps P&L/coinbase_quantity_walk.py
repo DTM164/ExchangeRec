@@ -275,6 +275,8 @@ def write_workbook(
         header_fmt = workbook.add_format({"bold": True, "bg_color": "#C6EFCE", "align": "center", "valign": "vcenter"})
         label_fmt = workbook.add_format({"bold": True})
         num_fmt = workbook.add_format({"num_format": "#,##0.########"})
+        usd_num_fmt = workbook.add_format({"num_format": "$#,##0.00;[Red]$#,##0.00"})
+        usd_sum_fmt = workbook.add_format({"num_format": "$#,##0.00;[Red]$#,##0.00", "bold": True})
         date_fmt = workbook.add_format({"num_format": "mm/dd/yyyy"})
 
         # Config sheet
@@ -410,18 +412,10 @@ def write_workbook(
                 f"+IFERROR(SUMIFS(Raw_NONPNL!$D:$D,Raw_NONPNL!$C:$C,\"TRANSFER_PLACE_HOLD\","
                 f"Raw_NONPNL!$E:$E,$C{excel_row},Raw_NONPNL!$G:$G,$D{excel_row}),0)"
             )
-            withdraw_excluding_stipend = (
-                f"IFERROR(SUMIFS(Raw_NONPNL!$D:$D,Raw_NONPNL!$C:$C,\"TRANSFER_WITHDRAW\","
-                f"Raw_NONPNL!$E:$E,$C{excel_row},Raw_NONPNL!$G:$G,$D{excel_row},"
-                f"Raw_NONPNL!$D:$D,\"<>\"&{neg_amount_cell}),0)"
-                f"+IFERROR(SUMIFS(Raw_NONPNL!$D:$D,Raw_NONPNL!$C:$C,\"TRANSFER_PLACE_HOLD\","
-                f"Raw_NONPNL!$E:$E,$C{excel_row},Raw_NONPNL!$G:$G,$D{excel_row},"
-                f"Raw_NONPNL!$D:$D,\"<>\"&{neg_amount_cell}),0)"
-            )
             audit_ws.write_formula(
                 r,
                 13,
-                f"=IF($C{excel_row}={name_cell},{withdraw_excluding_stipend},{withdraw_regular})",
+                f"={withdraw_regular}",
                 num_fmt,
             )
 
@@ -460,24 +454,88 @@ def write_workbook(
             audit_ws.write(r, 3, keys.loc[i, "asset"])
 
             price_formula = f"IFERROR(SUMIFS('Price Data'!$C:$C,'Price Data'!$A:$A,$E$1,'Price Data'!$B:$B,$D{token_row}),0)"
-            audit_ws.write_formula(r, 4, f"=E{token_row}*{price_formula}", num_fmt)
-            audit_ws.write_formula(r, 5, f"=F{token_row}*{price_formula}", num_fmt)
-            audit_ws.write_formula(r, 6, f"=G{token_row}*{price_formula}", num_fmt)
-            audit_ws.write_formula(r, 7, f"=H{token_row}*{price_formula}", num_fmt)
-            audit_ws.write_formula(r, 8, f"=I{token_row}*{price_formula}", num_fmt)
-            audit_ws.write_formula(r, 9, f"=J{token_row}*{price_formula}", num_fmt)
-            audit_ws.write_formula(r, 10, f"=K{token_row}*{price_formula}", num_fmt)
-            audit_ws.write_formula(r, 11, f"=L{token_row}*{price_formula}", num_fmt)
-            audit_ws.write_formula(r, 12, f"=M{token_row}*{price_formula}", num_fmt)
-            audit_ws.write_formula(r, 13, f"=N{token_row}*{price_formula}", num_fmt)
-            audit_ws.write_formula(r, 14, f"=O{token_row}*{price_formula}", num_fmt)
-            audit_ws.write_formula(r, 15, f"=P{token_row}*{price_formula}", num_fmt)
+            audit_ws.write_formula(r, 4, f"=E{token_row}*{price_formula}", usd_num_fmt)
+            audit_ws.write_formula(r, 5, f"=F{token_row}*{price_formula}", usd_num_fmt)
+            audit_ws.write_formula(r, 6, f"=G{token_row}*{price_formula}", usd_num_fmt)
+            audit_ws.write_formula(r, 7, f"=H{token_row}*{price_formula}", usd_num_fmt)
+            audit_ws.write_formula(r, 8, f"=I{token_row}*{price_formula}", usd_num_fmt)
+            audit_ws.write_formula(r, 9, f"=J{token_row}*{price_formula}", usd_num_fmt)
+            audit_ws.write_formula(r, 10, f"=K{token_row}*{price_formula}", usd_num_fmt)
+            audit_ws.write_formula(r, 11, f"=L{token_row}*{price_formula}", usd_num_fmt)
+            audit_ws.write_formula(r, 12, f"=M{token_row}*{price_formula}", usd_num_fmt)
+            audit_ws.write_formula(r, 13, f"=N{token_row}*{price_formula}", usd_num_fmt)
+            audit_ws.write_formula(r, 14, f"=O{token_row}*{price_formula}", usd_num_fmt)
+            audit_ws.write_formula(r, 15, f"=P{token_row}*{price_formula}", usd_num_fmt)
 
         usd_sum_row = usd_start_row + len(keys)
         audit_ws.write(usd_sum_row, 3, "SUM", label_fmt)
         for col in range(4, 16):
             col_letter = chr(ord("A") + col)
-            audit_ws.write_formula(usd_sum_row, col, f"=SUM({col_letter}{usd_start_row+1}:{col_letter}{usd_sum_row})", label_fmt)
+            audit_ws.write_formula(usd_sum_row, col, f"=SUM({col_letter}{usd_start_row+1}:{col_letter}{usd_sum_row})", usd_sum_fmt)
+
+        pnl_label_row = usd_sum_row + 2
+        pnl_start_row = pnl_label_row + 1
+        audit_ws.write(pnl_label_row, 1, "PNL Analysis (USD)", label_fmt)
+
+        usd_sum_excel_row = usd_sum_row + 1
+        opening_cell = f"E{usd_sum_excel_row}"
+        closing_cell = f"O{usd_sum_excel_row}"
+        net_transfers = f"(K{usd_sum_excel_row}+L{usd_sum_excel_row}+M{usd_sum_excel_row}+N{usd_sum_excel_row})"
+        realised_cell = f"F{usd_sum_excel_row}"
+        funding_cell = f"G{usd_sum_excel_row}"
+        fees_cell = f"H{usd_sum_excel_row}"
+        stipends_cell = f"I{usd_sum_excel_row}"
+        auto_cell = f"J{usd_sum_excel_row}"
+        m2m_expr = f"{closing_cell}-{opening_cell}-{net_transfers}-{realised_cell}-{funding_cell}-{fees_cell}-{stipends_cell}-{auto_cell}"
+        sum_pnl_expr = f"{realised_cell}+{funding_cell}+{fees_cell}+{auto_cell}"
+        total_pnl_expr = f"{sum_pnl_expr}+{m2m_expr}"
+
+        pnl_rows = [
+            ("Opening Balance (USD)", f"={opening_cell}"),
+            ("Closing Balance (USD)", f"={closing_cell}"),
+            ("Net Transfers (USD)", f"={net_transfers}"),
+            ("Stipends (USD)", f"={stipends_cell}"),
+            ("Auto conversion (USD)", f"={auto_cell}"),
+            ("Sum PNL (Pre M2M)", f"={sum_pnl_expr}"),
+            ("M2M (USD)", f"={m2m_expr}"),
+            ("Total PNL (USD)", ""),
+            ("Calculated Closing (USD)", ""),
+            ("Closing Diff (USD)", ""),
+        ]
+
+        sum_pnl_index = next(i for i, (label, _) in enumerate(pnl_rows) if label == "Sum PNL (Pre M2M)")
+        m2m_index = next(i for i, (label, _) in enumerate(pnl_rows) if label == "M2M (USD)")
+        total_index = next(i for i, (label, _) in enumerate(pnl_rows) if label == "Total PNL (USD)")
+        opening_index = next(i for i, (label, _) in enumerate(pnl_rows) if label == "Opening Balance (USD)")
+        closing_index = next(i for i, (label, _) in enumerate(pnl_rows) if label == "Closing Balance (USD)")
+        net_transfers_index = next(i for i, (label, _) in enumerate(pnl_rows) if label == "Net Transfers (USD)")
+        stipends_index = next(i for i, (label, _) in enumerate(pnl_rows) if label == "Stipends (USD)")
+        calc_close_index = next(i for i, (label, _) in enumerate(pnl_rows) if label == "Calculated Closing (USD)")
+        diff_index = next(i for i, (label, _) in enumerate(pnl_rows) if label == "Closing Diff (USD)")
+
+        for i, (label, formula) in enumerate(pnl_rows):
+            r = pnl_start_row + i
+            audit_ws.write(r, 1, label)
+            if formula:
+                audit_ws.write_formula(r, 4, formula, usd_num_fmt)
+
+        sum_pnl_row = pnl_start_row + sum_pnl_index + 1
+        m2m_row = pnl_start_row + m2m_index + 1
+        total_row = pnl_start_row + total_index + 1
+        opening_row = pnl_start_row + opening_index + 1
+        closing_row = pnl_start_row + closing_index + 1
+        net_transfers_row = pnl_start_row + net_transfers_index + 1
+        stipends_row = pnl_start_row + stipends_index + 1
+        calc_close_row = pnl_start_row + calc_close_index + 1
+        diff_row = pnl_start_row + diff_index + 1
+        audit_ws.write_formula(total_row - 1, 4, f"=E{sum_pnl_row}+E{m2m_row}", usd_num_fmt)
+        audit_ws.write_formula(
+            calc_close_row - 1,
+            4,
+            f"=E{opening_row}+E{net_transfers_row}+E{stipends_row}+E{total_row}",
+            usd_num_fmt,
+        )
+        audit_ws.write_formula(diff_row - 1, 4, f"=E{closing_row}-E{calc_close_row}", usd_num_fmt)
 
         audit_ws.set_column(0, 0, 14)
         audit_ws.set_column(1, 1, 22)
