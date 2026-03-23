@@ -16,9 +16,10 @@ from pathlib import Path
 
 import pandas as pd
 import requests
-from openpyxl import Workbook
+from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils.dataframe import dataframe_to_rows
+from openpyxl.formatting.rule import CellIsRule
 
 
 DEFAULT_DERIBIT_ROOT = Path(
@@ -92,6 +93,8 @@ RAW_COLUMNS = [
     "Order ID",
     "Info",
     "Note",
+    "RowNum",
+    "Adj Change",
 ]
 
 HEADER_FILL = PatternFill(start_color="CFE8D5", end_color="CFE8D5", fill_type="solid")
@@ -132,6 +135,13 @@ def _load_master_raw_data(master_raw_root: Path) -> pd.DataFrame:
             df["Account"] = account_display
             df["Token"] = asset
             df["TypeLower"] = df.get("Type", "").astype(str).str.lower()
+            df["Date"] = pd.to_datetime(df["Date"], errors="coerce")
+            sort_cols = ["Account", "Token", "Date"]
+            if "UserSeq" in df.columns:
+                sort_cols.append("UserSeq")
+            elif "ID" in df.columns:
+                sort_cols.append("ID")
+            df = df.sort_values(sort_cols)
             for col in RAW_COLUMNS:
                 if col not in df.columns:
                     df[col] = None
@@ -144,6 +154,16 @@ def _load_master_raw_data(master_raw_root: Path) -> pd.DataFrame:
     raw = pd.concat(frames, ignore_index=True)
     raw["Date"] = pd.to_datetime(raw["Date"], errors="coerce")
     raw = raw[raw["Date"].notna()]
+    raw = raw.sort_values(["Account", "Token", "Date"]).reset_index(drop=True)
+    raw["RowNum"] = raw.index + 2  # Excel row number (header is row 1)
+    raw["Balance"] = pd.to_numeric(raw["Balance"], errors="coerce")
+    raw["Change"] = pd.to_numeric(raw["Change"], errors="coerce")
+    balance_diff = raw.groupby(["Account", "Token"])["Balance"].diff()
+    adj_change = raw["Change"].copy()
+    adj_change = adj_change.fillna(0)
+    diff_mask = balance_diff.notna() & ((balance_diff - adj_change).abs() > 1e-12)
+    adj_change.loc[diff_mask] = balance_diff.loc[diff_mask]
+    raw["Adj Change"] = adj_change.fillna(0)
     return raw
 
 
@@ -337,14 +357,19 @@ def _sumifs_expr(col_letter: str, row: int, type_filter: str | None = None) -> s
         f"'Raw Data'!$B$2:$B$1048576,$B{row},"
         f"'Raw Data'!$C$2:$C$1048576,$C{row},"
         f"'Raw Data'!$D$2:$D$1048576,\">=\"&$B$2,"
-        f"'Raw Data'!$D$2:$D$1048576,\"<=\"&$B$1"
+        f"'Raw Data'!$D$2:$D$1048576,\"<\"&($B$1+1)"
     )
     if type_filter:
         base += f",'Raw Data'!$F$2:$F$1048576,\"{type_filter}\""
     return base + ")"
 
 
-def _write_summary_sheet(ws, combos: list[tuple[str, str]], month_end: datetime) -> None:
+def _write_summary_sheet(
+    ws,
+    combos: list[tuple[str, str]],
+    month_end: datetime,
+    raw_last_row: int,
+) -> None:
     ws["A1"] = "Month End"
     ws["B1"] = month_end
     ws["A2"] = "Month Start"
@@ -365,36 +390,52 @@ def _write_summary_sheet(ws, combos: list[tuple[str, str]], month_end: datetime)
         ws.cell(row=r, column=2, value=account)
         ws.cell(row=r, column=3, value=token)
 
+        raw_b = f"'Raw Data'!$B$2:$B${raw_last_row}"
+        raw_c = f"'Raw Data'!$C$2:$C${raw_last_row}"
+        raw_d = f"'Raw Data'!$D$2:$D${raw_last_row}"
+        raw_s = f"'Raw Data'!$S$2:$S${raw_last_row}"
+        raw_x = f"'Raw Data'!$X$2:$X${raw_last_row}"
+        lookup_open = (
+            f"LOOKUP(2,1/(("
+            f"{raw_b}=$B{r})*({raw_c}=$C{r})*({raw_d}<$B$2)"
+            f"),{raw_s})"
+        )
+        lookup_close = (
+            f"LOOKUP(2,1/(("
+            f"{raw_b}=$B{r})*({raw_c}=$C{r})*({raw_d}<($B$1+1))"
+            f"),{raw_s})"
+        )
         opening = (
-            f"=IFERROR(XLOOKUP(1,('Raw Data'!$B$2:$B$1048576=$B{r})*"
-            f"('Raw Data'!$C$2:$C$1048576=$C{r})*('Raw Data'!$D$2:$D$1048576<$B$2),"
-            f"'Raw Data'!$S$2:$S$1048576,0,0,-1),0)"
+            f"=IFERROR(INDEX({raw_s},"
+            f"MAXIFS({raw_x},{raw_b},$B{r},{raw_c},$C{r},{raw_d},\"<\"&$B$2)-1"
+            f"),IFERROR({lookup_open},0))"
         )
         closing = (
-            f"=IFERROR(XLOOKUP(1,('Raw Data'!$B$2:$B$1048576=$B{r})*"
-            f"('Raw Data'!$C$2:$C$1048576=$C{r})*('Raw Data'!$D$2:$D$1048576<=$B$1),"
-            f"'Raw Data'!$S$2:$S$1048576,D{r},0,-1),D{r})"
+            f"=IFERROR(INDEX({raw_s},"
+            f"MAXIFS({raw_x},{raw_b},$B{r},{raw_c},$C{r},{raw_d},\"<\"&($B$1+1))-1"
+            f"),IFERROR({lookup_close},D{r}))"
         )
 
         ws.cell(row=r, column=4, value=opening)
         ws.cell(row=r, column=5, value=f"={_sumifs_expr('O', r, 'trade')}")
         ws.cell(row=r, column=6, value=f"={_sumifs_expr('P', r)}")
         ws.cell(row=r, column=7, value=f"={_sumifs_expr('Q', r)}")
+        change_col = "Y"
         ws.cell(
             row=r,
             column=8,
             value=(
-                f"={_sumifs_expr('R', r, '*settlement*')}+"
-                f"{_sumifs_expr('R', r, '*delivery*')}"
+                f"={_sumifs_expr(change_col, r, '*settlement*')}+"
+                f"{_sumifs_expr(change_col, r, '*delivery*')}"
             ),
         )
-        ws.cell(row=r, column=9, value=f"={_sumifs_expr('R', r, 'transfer')}")
-        ws.cell(row=r, column=10, value=f"={_sumifs_expr('R', r, 'deposit')}")
-        ws.cell(row=r, column=11, value=f"={_sumifs_expr('R', r, 'withdrawal')}")
+        ws.cell(row=r, column=9, value=f"={_sumifs_expr(change_col, r, 'transfer')}")
+        ws.cell(row=r, column=10, value=f"={_sumifs_expr(change_col, r, 'deposit')}")
+        ws.cell(row=r, column=11, value=f"={_sumifs_expr(change_col, r, 'withdrawal')}")
         ws.cell(
             row=r,
             column=12,
-            value=f"={_sumifs_expr('R', r)}-(E{r}+F{r}+G{r}+H{r}+I{r}+J{r}+K{r})",
+            value=f"={_sumifs_expr(change_col, r)}-(E{r}+F{r}+G{r}+H{r}+I{r}+J{r}+K{r})",
         )
         ws.cell(row=r, column=13, value=closing)
         ws.cell(
@@ -458,6 +499,11 @@ def _write_summary_sheet(ws, combos: list[tuple[str, str]], month_end: datetime)
         for c in range(4, 14):
             ws.cell(row=r, column=c).number_format = "$#,##0.00"
 
+    # Negative values in red (Tokens + USD + PNL Analysis)
+    neg_rule = CellIsRule(operator="lessThan", formula=["0"], font=Font(color="9C0006"))
+    ws.conditional_formatting.add(f"D{token_start}:N{token_sum}", neg_rule)
+    ws.conditional_formatting.add(f"D{usd_start}:M{usd_sum}", neg_rule)
+
     # PNL Analysis (USD)
     pnl_start = usd_sum + 2
     ws.cell(row=pnl_start, column=2, value="PNL Analysis (USD)")
@@ -516,6 +562,13 @@ def _write_summary_sheet(ws, combos: list[tuple[str, str]], month_end: datetime)
 
     for r in range(pnl_start + 1, close_diff_row + 1):
         ws.cell(row=r, column=4).number_format = "$#,##0.00"
+    ws.conditional_formatting.add(f"D{pnl_start + 1}:D{close_diff_row}", neg_rule)
+
+    # Bold sum rows
+    for c in range(1, 15):
+        ws.cell(row=token_sum, column=c).font = Font(bold=True)
+    for c in range(1, 14):
+        ws.cell(row=usd_sum, column=c).font = Font(bold=True)
 
 
 def _write_summary_values(
@@ -527,6 +580,7 @@ def _write_summary_values(
 ) -> None:
     month_start = (pd.Timestamp(month_end) + pd.offsets.MonthEnd(-1) + pd.Timedelta(days=1)).normalize()
     month_end_ts = pd.Timestamp(month_end).normalize()
+    month_end_exclusive = month_end_ts + pd.Timedelta(days=1)
 
     ws["A1"] = "Month End"
     ws["B1"] = month_end_ts
@@ -562,17 +616,20 @@ def _write_summary_values(
     for account, token in combos:
         subset = raw[(raw["Account"] == account) & (raw["Token"] == token)]
         opening = subset[subset["Date"] < month_start]["Balance"].iloc[-1] if not subset[subset["Date"] < month_start].empty else 0.0
-        closing = subset[subset["Date"] <= month_end_ts]["Balance"].iloc[-1] if not subset[subset["Date"] <= month_end_ts].empty else opening
-        in_month = subset[(subset["Date"] >= month_start) & (subset["Date"] <= month_end_ts)]
+        closing = subset[subset["Date"] < month_end_exclusive]["Balance"].iloc[-1] if not subset[subset["Date"] < month_end_exclusive].empty else opening
+        in_month = subset[(subset["Date"] >= month_start) & (subset["Date"] < month_end_exclusive)]
 
         realized = in_month.loc[in_month["TypeLower"] == "trade", "Cash Flow"].sum()
         funding = in_month["Funding"].sum()
         fees = in_month["Fee Charged"].sum()
-        settlements = in_month.loc[in_month["TypeLower"].str.contains("settlement|delivery", regex=True), "Change"].sum()
-        transfers = in_month.loc[in_month["TypeLower"] == "transfer", "Change"].sum()
-        deposits = in_month.loc[in_month["TypeLower"] == "deposit", "Change"].sum()
-        withdrawals = in_month.loc[in_month["TypeLower"] == "withdrawal", "Change"].sum()
-        other = in_month["Change"].sum() - (
+        settlements = in_month.loc[
+            in_month["TypeLower"].str.contains("settlement|delivery", regex=True),
+            "Adj Change",
+        ].sum()
+        transfers = in_month.loc[in_month["TypeLower"] == "transfer", "Adj Change"].sum()
+        deposits = in_month.loc[in_month["TypeLower"] == "deposit", "Adj Change"].sum()
+        withdrawals = in_month.loc[in_month["TypeLower"] == "withdrawal", "Adj Change"].sum()
+        other = in_month["Adj Change"].sum() - (
             realized + funding + fees + settlements + transfers + deposits + withdrawals
         )
         tmc = opening + realized + funding + fees + settlements + transfers + deposits + withdrawals + other - closing
@@ -653,6 +710,10 @@ def _write_summary_values(
         for c in range(4, 14):
             ws.cell(row=r, column=c).number_format = "$#,##0.00"
 
+    neg_rule = CellIsRule(operator="lessThan", formula=["0"], font=Font(color="9C0006"))
+    ws.conditional_formatting.add(f"D{start_row}:N{token_sum}", neg_rule)
+    ws.conditional_formatting.add(f"D{usd_start}:M{usd_sum}", neg_rule)
+
     # PNL Analysis (USD) values
     pnl_start = usd_sum + 2
     ws.cell(row=pnl_start, column=2, value="PNL Analysis (USD)")
@@ -687,6 +748,437 @@ def _write_summary_values(
         ws.cell(row=row, column=2, value=label)
         ws.cell(row=row, column=4, value=val)
         ws.cell(row=row, column=4).number_format = "$#,##0.00"
+    close_diff_row = pnl_start + 1 + labels_vals.index(("Closing Diff (USD)", close_diff))
+    ws.conditional_formatting.add(f"D{pnl_start + 1}:D{close_diff_row}", neg_rule)
+
+    for c in range(1, 15):
+        ws.cell(row=token_sum, column=c).font = Font(bold=True)
+    for c in range(1, 14):
+        ws.cell(row=usd_sum, column=c).font = Font(bold=True)
+
+
+def _normalize_version_tag(version: str) -> str:
+    v = str(version or "").strip()
+    if not v:
+        return "V1"
+    if not v.upper().startswith("V"):
+        v = f"V{v}"
+    return v.upper()
+
+
+def _parse_version_from_name(path: Path) -> int:
+    match = re.search(r"-V(\d+)", path.name, flags=re.IGNORECASE)
+    if match:
+        return int(match.group(1))
+    return 0
+
+
+def _parse_month_from_folder(folder_name: str) -> int | None:
+    match = re.match(r"^(\d{2})\.", folder_name)
+    if not match:
+        return None
+    return int(match.group(1))
+
+
+def _find_latest_month_files(deribit_root: Path, year: int) -> dict[int, Path]:
+    month_root = deribit_root / f"PNL {year}"
+    month_files: dict[int, Path] = {}
+    if not month_root.exists():
+        return month_files
+
+    for month_dir in sorted([p for p in month_root.iterdir() if p.is_dir()]):
+        month_num = _parse_month_from_folder(month_dir.name)
+        if not month_num:
+            continue
+        files = [
+            f
+            for f in month_dir.iterdir()
+            if f.is_file()
+            and f.suffix.lower() == ".xlsx"
+            and f.name.startswith("Deribit Quantity Walk")
+        ]
+        if not files:
+            continue
+
+        final_files = [f for f in files if " FINAL" in f.name]
+        candidates = final_files or files
+        latest = sorted(
+            candidates, key=lambda p: (_parse_version_from_name(p), p.stat().st_mtime)
+        )[-1]
+        month_files[month_num] = latest
+    return month_files
+
+
+def build_annual_report(year: int, deribit_root: Path) -> Path:
+    month_files = _find_latest_month_files(deribit_root, year)
+    if not month_files:
+        raise FileNotFoundError(f"No monthly files found for {year}.")
+
+    months = [
+        (1, "Jan"),
+        (2, "Feb"),
+        (3, "Mar"),
+        (4, "Apr"),
+        (5, "May"),
+        (6, "Jun"),
+        (7, "Jul"),
+        (8, "Aug"),
+        (9, "Sep"),
+        (10, "Oct"),
+        (11, "Nov"),
+        (12, "Dec"),
+    ]
+
+    def extract_usd_rows(path: Path) -> list[dict]:
+        wb = load_workbook(path, data_only=True)
+        ws = wb["Summary Values"]
+        usd_label_row = None
+        for r in range(1, ws.max_row + 1):
+            if ws[f"A{r}"].value == "USD Values":
+                usd_label_row = r
+                break
+        if usd_label_row is None:
+            return []
+        header_row = usd_label_row + 1
+        data_rows: list[dict] = []
+        r = header_row + 1
+        while True:
+            account = ws.cell(row=r, column=2).value
+            token = ws.cell(row=r, column=3).value
+            if account is None or token is None:
+                break
+            if str(token).strip().upper() == "SUM":
+                break
+            data_rows.append(
+                {
+                    "row": r,
+                    "exchange": ws.cell(row=r, column=1).value,
+                    "account": account,
+                    "token": token,
+                }
+            )
+            r += 1
+        return data_rows
+
+    source_rows: list[dict] = []
+    accounts: set[str] = set()
+    tokens: set[str] = set()
+    account_token_pairs: set[tuple[str, str]] = set()
+    sources: list[dict] = []
+
+    for month_num, label in months:
+        month_file = month_files.get(month_num)
+        if not month_file:
+            continue
+        sources.append({"Month": label, "File": str(month_file)})
+        rows = extract_usd_rows(month_file)
+        for row in rows:
+            source_rows.append(
+                {
+                    "month_num": month_num,
+                    "month_label": label,
+                    "file": month_file,
+                    "row": row["row"],
+                    "account": row["account"],
+                    "token": row["token"],
+                }
+            )
+            accounts.add(row["account"])
+            tokens.add(row["token"])
+            account_token_pairs.add((row["account"], row["token"]))
+
+    if not source_rows:
+        raise ValueError("No USD Summary Values data found.")
+
+    accounts_sorted = sorted(accounts)
+    tokens_sorted = sorted(tokens)
+    account_token_sorted = sorted(account_token_pairs, key=lambda x: (x[0], x[1]))
+
+    wb = Workbook()
+    header_fill = PatternFill(start_color="CFE8D5", end_color="CFE8D5", fill_type="solid")
+    header_font = Font(bold=True)
+    neg_rule = CellIsRule(operator="lessThan", formula=["0"], font=Font(color="9C0006"))
+
+    def apply_header(ws, headers: list[str]) -> None:
+        for idx, header in enumerate(headers, start=1):
+            cell = ws.cell(row=1, column=idx, value=header)
+            cell.font = header_font
+            cell.fill = header_fill
+            cell.alignment = Alignment(horizontal="center")
+
+    # Source Data (formulaic)
+    ws_source = wb.active
+    ws_source.title = "Source Data"
+    source_headers = [
+        "Month Num",
+        "Month",
+        "Exchange",
+        "Account",
+        "Token",
+        "Opening Balance (USD)",
+        "Realised PNL (USD)",
+        "Funding",
+        "Fees",
+        "Settlements/Deliveries",
+        "Transfers",
+        "Deposits",
+        "Withdrawals",
+        "Other Adjustments",
+        "Closing Balance (USD)",
+        "Net Transfers (USD)",
+        "Total PNL (USD)",
+    ]
+    apply_header(ws_source, source_headers)
+
+    for idx, row in enumerate(source_rows, start=2):
+        month_file = row["file"]
+        sheet_ref = f"'{month_file.parent}\\[{month_file.name}]Summary Values'"
+        ws_source.cell(row=idx, column=1, value=row["month_num"])
+        ws_source.cell(row=idx, column=2, value=row["month_label"])
+        ws_source.cell(row=idx, column=3, value=f"={sheet_ref}!A{row['row']}")
+        ws_source.cell(row=idx, column=4, value=f"={sheet_ref}!B{row['row']}")
+        ws_source.cell(row=idx, column=5, value=f"={sheet_ref}!C{row['row']}")
+        ws_source.cell(row=idx, column=6, value=f"={sheet_ref}!D{row['row']}")
+        ws_source.cell(row=idx, column=7, value=f"={sheet_ref}!E{row['row']}")
+        ws_source.cell(row=idx, column=8, value=f"={sheet_ref}!F{row['row']}")
+        ws_source.cell(row=idx, column=9, value=f"={sheet_ref}!G{row['row']}")
+        ws_source.cell(row=idx, column=10, value=f"={sheet_ref}!H{row['row']}")
+        ws_source.cell(row=idx, column=11, value=f"={sheet_ref}!I{row['row']}")
+        ws_source.cell(row=idx, column=12, value=f"={sheet_ref}!J{row['row']}")
+        ws_source.cell(row=idx, column=13, value=f"={sheet_ref}!K{row['row']}")
+        ws_source.cell(row=idx, column=14, value=f"={sheet_ref}!L{row['row']}")
+        ws_source.cell(row=idx, column=15, value=f"={sheet_ref}!M{row['row']}")
+        ws_source.cell(row=idx, column=16, value=f"=K{idx}+L{idx}+M{idx}")
+        ws_source.cell(row=idx, column=17, value=f"=G{idx}+H{idx}+I{idx}+J{idx}+N{idx}")
+
+        for col in range(6, 18):
+            ws_source.cell(row=idx, column=col).number_format = "$#,##0.00"
+
+    source_last = len(source_rows) + 1
+
+    def sumifs_range(sum_col: str, criteria_col: str, criteria_val: str, extra_col: str | None = None, extra_val: str | None = None) -> str:
+        base = (
+            f"SUMIFS('Source Data'!${sum_col}$2:${sum_col}${source_last},"
+            f"'Source Data'!${criteria_col}$2:${criteria_col}${source_last},{criteria_val}"
+        )
+        if extra_col and extra_val:
+            base += f",'Source Data'!${extra_col}$2:${extra_col}${source_last},{extra_val}"
+        return base + ")"
+
+    # PNL by Account
+    ws_account = wb.create_sheet("PNL by Account (USD)")
+    account_headers = ["Account"] + [m[1] for m in months] + ["YTD"]
+    apply_header(ws_account, account_headers)
+    for r_idx, account in enumerate(accounts_sorted, start=2):
+        ws_account.cell(row=r_idx, column=1, value=account)
+        for c_idx, (month_num, _) in enumerate(months, start=2):
+            formula = f"={sumifs_range('Q','D',f'$A{r_idx}','A',str(month_num))}"
+            cell = ws_account.cell(row=r_idx, column=c_idx, value=formula)
+            cell.number_format = "$#,##0.00"
+        ytd_col = 2 + len(months)
+        end_letter = chr(64 + ytd_col - 1)
+        ws_account.cell(row=r_idx, column=ytd_col, value=f"=SUM(B{r_idx}:{end_letter}{r_idx})").number_format = "$#,##0.00"
+
+    total_row = len(accounts_sorted) + 2
+    ws_account.cell(row=total_row, column=1, value="TOTAL").font = Font(bold=True)
+    for c_idx in range(2, 2 + len(months) + 1):
+        col_letter = chr(64 + c_idx)
+        cell = ws_account.cell(row=total_row, column=c_idx, value=f"=SUM({col_letter}2:{col_letter}{total_row-1})")
+        cell.font = Font(bold=True)
+        cell.number_format = "$#,##0.00"
+
+    # PNL by Token
+    ws_token = wb.create_sheet("PNL by Token (USD)")
+    token_headers = ["Token"] + [m[1] for m in months] + ["YTD"]
+    apply_header(ws_token, token_headers)
+    for r_idx, token in enumerate(tokens_sorted, start=2):
+        ws_token.cell(row=r_idx, column=1, value=token)
+        for c_idx, (month_num, _) in enumerate(months, start=2):
+            formula = f"={sumifs_range('Q','E',f'$A{r_idx}','A',str(month_num))}"
+            cell = ws_token.cell(row=r_idx, column=c_idx, value=formula)
+            cell.number_format = "$#,##0.00"
+        ytd_col = 2 + len(months)
+        end_letter = chr(64 + ytd_col - 1)
+        ws_token.cell(row=r_idx, column=ytd_col, value=f"=SUM(B{r_idx}:{end_letter}{r_idx})").number_format = "$#,##0.00"
+
+    total_row = len(tokens_sorted) + 2
+    ws_token.cell(row=total_row, column=1, value="TOTAL").font = Font(bold=True)
+    for c_idx in range(2, 2 + len(months) + 1):
+        col_letter = chr(64 + c_idx)
+        cell = ws_token.cell(row=total_row, column=c_idx, value=f"=SUM({col_letter}2:{col_letter}{total_row-1})")
+        cell.font = Font(bold=True)
+        cell.number_format = "$#,##0.00"
+
+    # Account-Token PNL
+    ws_acct_token = wb.create_sheet("Account-Token PNL")
+    apply_header(ws_acct_token, ["Account", "Token", "Total PNL (USD)"])
+    for r_idx, (account, token) in enumerate(account_token_sorted, start=2):
+        ws_acct_token.cell(row=r_idx, column=1, value=account)
+        ws_acct_token.cell(row=r_idx, column=2, value=token)
+        formula = (
+            f"={sumifs_range('Q','D',f'$A{r_idx}','E',f'$B{r_idx}')}"
+        )
+        ws_acct_token.cell(row=r_idx, column=3, value=formula).number_format = "$#,##0.00"
+
+    # Account Monthly Breakdown with Month Num
+    ws_breakout = wb.create_sheet("Account Monthly Breakdown")
+    breakdown_headers = [
+        "Month Num",
+        "Month",
+        "Account",
+        "Opening Balance (USD)",
+        "Realised PNL (USD)",
+        "Funding",
+        "Fees",
+        "Settlements/Deliveries",
+        "Net Transfers (USD)",
+        "Other Adjustments",
+        "Total PNL (USD)",
+        "Closing Balance (USD)",
+    ]
+    apply_header(ws_breakout, breakdown_headers)
+    row_idx = 2
+    for month_num, label in months:
+        for account in accounts_sorted:
+            ws_breakout.cell(row=row_idx, column=1, value=month_num)
+            ws_breakout.cell(row=row_idx, column=2, value=label)
+            ws_breakout.cell(row=row_idx, column=3, value=account)
+            ws_breakout.cell(row=row_idx, column=4, value=f"={sumifs_range('F','D',f'$C{row_idx}','A',str(month_num))}")
+            ws_breakout.cell(row=row_idx, column=5, value=f"={sumifs_range('G','D',f'$C{row_idx}','A',str(month_num))}")
+            ws_breakout.cell(row=row_idx, column=6, value=f"={sumifs_range('H','D',f'$C{row_idx}','A',str(month_num))}")
+            ws_breakout.cell(row=row_idx, column=7, value=f"={sumifs_range('I','D',f'$C{row_idx}','A',str(month_num))}")
+            ws_breakout.cell(row=row_idx, column=8, value=f"={sumifs_range('J','D',f'$C{row_idx}','A',str(month_num))}")
+            ws_breakout.cell(row=row_idx, column=9, value=f"={sumifs_range('P','D',f'$C{row_idx}','A',str(month_num))}")
+            ws_breakout.cell(row=row_idx, column=10, value=f"={sumifs_range('N','D',f'$C{row_idx}','A',str(month_num))}")
+            ws_breakout.cell(row=row_idx, column=11, value=f"={sumifs_range('Q','D',f'$C{row_idx}','A',str(month_num))}")
+            ws_breakout.cell(row=row_idx, column=12, value=f"={sumifs_range('O','D',f'$C{row_idx}','A',str(month_num))}")
+            for col in range(4, 13):
+                ws_breakout.cell(row=row_idx, column=col).number_format = "$#,##0.00"
+            row_idx += 1
+
+    # Monthly Totals
+    ws_monthly = wb.create_sheet("Monthly Totals")
+    apply_header(ws_monthly, ["Month Num", "Month", "Total PNL (USD)", "3M Avg (USD)"])
+    for r_idx, (month_num, label) in enumerate(months, start=2):
+        ws_monthly.cell(row=r_idx, column=1, value=month_num)
+        ws_monthly.cell(row=r_idx, column=2, value=label)
+        ws_monthly.cell(row=r_idx, column=3, value=f"={sumifs_range('Q','A',str(month_num))}").number_format = "$#,##0.00"
+        if r_idx < 4:
+            ws_monthly.cell(row=r_idx, column=4, value=f"=AVERAGE(C$2:C{r_idx})").number_format = "$#,##0.00"
+        else:
+            ws_monthly.cell(row=r_idx, column=4, value=f"=AVERAGE(C{r_idx-2}:C{r_idx})").number_format = "$#,##0.00"
+
+    # Account Averages
+    ws_account_avg = wb.create_sheet("Account Averages")
+    apply_header(ws_account_avg, ["Account", "Avg Monthly PNL (USD)"])
+    for r_idx, account in enumerate(accounts_sorted, start=2):
+        ws_account_avg.cell(row=r_idx, column=1, value=account)
+        ws_account_avg.cell(
+            row=r_idx,
+            column=2,
+            value=f"=AVERAGEIFS('Source Data'!$Q$2:$Q${source_last},'Source Data'!$D$2:$D${source_last},$A{r_idx})",
+        ).number_format = "$#,##0.00"
+
+    # Token Averages
+    ws_token_avg = wb.create_sheet("Token Averages")
+    apply_header(ws_token_avg, ["Token", "Avg Monthly PNL (USD)"])
+    for r_idx, token in enumerate(tokens_sorted, start=2):
+        ws_token_avg.cell(row=r_idx, column=1, value=token)
+        ws_token_avg.cell(
+            row=r_idx,
+            column=2,
+            value=f"=AVERAGEIFS('Source Data'!$Q$2:$Q${source_last},'Source Data'!$E$2:$E${source_last},$A{r_idx})",
+        ).number_format = "$#,##0.00"
+
+    # Account PNL Components
+    ws_account_comp = wb.create_sheet("Account PNL Components")
+    apply_header(
+        ws_account_comp,
+        [
+            "Account",
+            "Realised PNL (USD)",
+            "Funding",
+            "Fees",
+            "Settlements/Deliveries",
+            "Other Adjustments",
+            "Net Transfers (USD)",
+            "Total PNL (USD)",
+        ],
+    )
+    for r_idx, account in enumerate(accounts_sorted, start=2):
+        ws_account_comp.cell(row=r_idx, column=1, value=account)
+        ws_account_comp.cell(row=r_idx, column=2, value=f"={sumifs_range('G','D',f'$A{r_idx}')}")
+        ws_account_comp.cell(row=r_idx, column=3, value=f"={sumifs_range('H','D',f'$A{r_idx}')}")
+        ws_account_comp.cell(row=r_idx, column=4, value=f"={sumifs_range('I','D',f'$A{r_idx}')}")
+        ws_account_comp.cell(row=r_idx, column=5, value=f"={sumifs_range('J','D',f'$A{r_idx}')}")
+        ws_account_comp.cell(row=r_idx, column=6, value=f"={sumifs_range('N','D',f'$A{r_idx}')}")
+        ws_account_comp.cell(row=r_idx, column=7, value=f"={sumifs_range('P','D',f'$A{r_idx}')}")
+        ws_account_comp.cell(row=r_idx, column=8, value=f"={sumifs_range('Q','D',f'$A{r_idx}')}")
+        for col in range(2, 9):
+            ws_account_comp.cell(row=r_idx, column=col).number_format = "$#,##0.00"
+
+    # Token PNL Components
+    ws_token_comp = wb.create_sheet("Token PNL Components")
+    apply_header(
+        ws_token_comp,
+        [
+            "Token",
+            "Realised PNL (USD)",
+            "Funding",
+            "Fees",
+            "Settlements/Deliveries",
+            "Other Adjustments",
+            "Net Transfers (USD)",
+            "Total PNL (USD)",
+        ],
+    )
+    for r_idx, token in enumerate(tokens_sorted, start=2):
+        ws_token_comp.cell(row=r_idx, column=1, value=token)
+        ws_token_comp.cell(row=r_idx, column=2, value=f"={sumifs_range('G','E',f'$A{r_idx}')}")
+        ws_token_comp.cell(row=r_idx, column=3, value=f"={sumifs_range('H','E',f'$A{r_idx}')}")
+        ws_token_comp.cell(row=r_idx, column=4, value=f"={sumifs_range('I','E',f'$A{r_idx}')}")
+        ws_token_comp.cell(row=r_idx, column=5, value=f"={sumifs_range('J','E',f'$A{r_idx}')}")
+        ws_token_comp.cell(row=r_idx, column=6, value=f"={sumifs_range('N','E',f'$A{r_idx}')}")
+        ws_token_comp.cell(row=r_idx, column=7, value=f"={sumifs_range('P','E',f'$A{r_idx}')}")
+        ws_token_comp.cell(row=r_idx, column=8, value=f"={sumifs_range('Q','E',f'$A{r_idx}')}")
+        for col in range(2, 9):
+            ws_token_comp.cell(row=r_idx, column=col).number_format = "$#,##0.00"
+
+    # Sources
+    ws_sources = wb.create_sheet("Sources")
+    apply_header(ws_sources, ["Month", "File"])
+    for r_idx, source in enumerate(sources, start=2):
+        ws_sources.cell(row=r_idx, column=1, value=source["Month"])
+        ws_sources.cell(row=r_idx, column=2, value=source["File"])
+    ws_sources.column_dimensions["A"].width = 12
+    ws_sources.column_dimensions["B"].width = 120
+
+    wb.calculation.calcMode = "auto"
+    wb.calculation.fullCalcOnLoad = True
+
+    for sheet_name in [
+        "Source Data",
+        "PNL by Account (USD)",
+        "PNL by Token (USD)",
+        "Account-Token PNL",
+        "Account Monthly Breakdown",
+        "Monthly Totals",
+        "Account Averages",
+        "Token Averages",
+        "Account PNL Components",
+        "Token PNL Components",
+    ]:
+        ws = wb[sheet_name]
+        if ws.max_row > 1 and ws.max_column > 1:
+            ws.conditional_formatting.add(
+                f"B2:{chr(64+ws.max_column)}{ws.max_row}", neg_rule
+            )
+
+    annual_dir = deribit_root / "Annual"
+    annual_dir.mkdir(parents=True, exist_ok=True)
+    annual_path = annual_dir / f"Deribit Annual Performance {year} - FINAL.xlsx"
+    wb.save(annual_path)
+    return annual_path
 
 
 def build_quantity_walk_xlsx(
@@ -695,6 +1187,7 @@ def build_quantity_walk_xlsx(
     master_raw_root: Path,
     price_cache: Path,
     binance_prices_root: Path | None,
+    version_tag: str,
 ) -> Path:
     year, month = map(int, month_str.split("-"))
     month_folder = _month_folder_name(year, month)
@@ -732,7 +1225,13 @@ def build_quantity_walk_xlsx(
     _write_dataframe(ws_price, price_df)
 
     month_end = datetime(year, month, 1) + pd.offsets.MonthEnd(0)
-    _write_summary_sheet(ws_summary, combos_list, month_end.to_pydatetime())
+    raw_last_row = len(raw_df) + 1
+    _write_summary_sheet(
+        ws_summary,
+        combos_list,
+        month_end.to_pydatetime(),
+        raw_last_row,
+    )
 
     ws_values = wb.create_sheet("Summary Values")
     _write_summary_values(ws_values, raw_df, price_df, combos_list, month_end.to_pydatetime())
@@ -751,16 +1250,23 @@ def build_quantity_walk_xlsx(
     ws_values.column_dimensions["B"].width = 18
     ws_values.column_dimensions["C"].width = 12
 
+    wb.calculation.calcMode = "auto"
+    wb.calculation.fullCalcOnLoad = True
+
     month_tag = datetime(year, month, 1).strftime("%b%y")
-    default_name = f"Deribit Quantity Walk {month_tag} -V1 (manual).xlsx"
-    add_excel_note = (year * 100 + month) >= 202502
-    if add_excel_note:
-        base_name = f"Deribit Quantity Walk {month_tag} -V1 (manual) (open in excel).xlsx"
-    else:
-        base_name = default_name
+    version_tag = _normalize_version_tag(version_tag)
+    default_name = f"Deribit Quantity Walk {month_tag} -{version_tag} (manual).xlsx"
+    add_excel_note = True
+    base_name = f"Deribit Quantity Walk {month_tag} -{version_tag} (manual) (open in excel).xlsx"
     xlsx_path = month_root / base_name
     legacy_path = month_root / default_name
-    if add_excel_note and legacy_path.exists() and legacy_path != xlsx_path and not xlsx_path.exists():
+    if (
+        add_excel_note
+        and version_tag == "V1"
+        and legacy_path.exists()
+        and legacy_path != xlsx_path
+        and not xlsx_path.exists()
+    ):
         legacy_path.replace(xlsx_path)
     wb.save(xlsx_path)
     return xlsx_path
@@ -770,7 +1276,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description="Build Deribit quantity walk (Coinbase-style summary)."
     )
-    parser.add_argument("--month", required=True, help="Month in YYYY-MM format.")
+    parser.add_argument("--annual-report", action="store_true", help="Build annual report.")
+    parser.add_argument("--year", type=int, default=2025, help="Year for annual report.")
+    parser.add_argument("--month", help="Month in YYYY-MM format.")
     parser.add_argument(
         "--deribit-root",
         type=Path,
@@ -795,7 +1303,20 @@ def main() -> None:
         default=DEFAULT_BINANCE_PRICES_ROOT,
         help="Binance root containing PNL 2025/2026 prices.csv files.",
     )
+    parser.add_argument(
+        "--version",
+        default="V1",
+        help="Version tag for output filename (e.g., V1, V2).",
+    )
     args = parser.parse_args()
+
+    if args.annual_report:
+        annual_path = build_annual_report(args.year, args.deribit_root)
+        print(f"Wrote {annual_path}")
+        return
+
+    if not args.month:
+        raise ValueError("--month is required unless --annual-report is set.")
 
     xlsx_path = build_quantity_walk_xlsx(
         args.month,
@@ -803,6 +1324,7 @@ def main() -> None:
         args.raw_root,
         args.price_cache,
         args.binance_prices_root,
+        args.version,
     )
     print(f"Wrote {xlsx_path}")
 

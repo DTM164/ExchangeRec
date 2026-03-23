@@ -20,11 +20,31 @@ Month,Account,Token,BeginningBalance,EndingBalance,Source
 2025-05,SubAccount EMM,XBt,2.3577,0.0,data
 2025-07,Main,USDt,0.0,0.0,data
 2025-07,SubAccount EMM,USDt,37426.71,47426.71,data
+2025-10,Main,USDc,0.0,76000.0,data
+2025-10,Main,USDt,6652.149999999999,12084.96,data
+2025-10,SubAccount EMM,USDc,0.0,2675.12,data
+2025-10,SubAccount EMM,USDt,7190.04,19.64,data
+2025-10,SubAccount EMM,XBt,0.0005,0.0,data
+2025-10,SubAccount EMM2,USDc,0.0,1937.27,data
+2025-10,SubAccount EMM2,USDt,6980.42,234.38,data
+2025-10,SubAccount EMM2,XBt,0.0,0.0089,data
+2025-10,SubAccount EMM3,USDc,0.0,9479.63,data
+2025-10,SubAccount EMM3,USDt,0.01,149.98,data
+2025-10,SubAccount EMM3,XBt,0.0,0.0001,data
 2025-12,SubAccount EMM2,USDt,3517.968322,3493.83,data
 2025-12,SubAccount EMM2,XBt,0.0,0.0,data
 2025-12,SubAccount EMM3,USDt,306.89,310.3,data
 2025-12,SubAccount EMM3,XBt,-0.0001,0.0054,data
+2025-12,SubAccount EMM3,USDc,9093.94,9093.94,carry
 2026-01,SubAccount EMM2,USDt,3493.832111,3441.27,data
-2026-01,SubAccount EMM2,XBt,-1.138e-05,0.0,data
-2026-01,SubAccount EMM3,USDt,310.3,310.3,carry
+2026-01,SubAccount EMM2,XBt,0.0,0.0,data
 2026-01,SubAccount EMM3,XBt,0.0054,0.0054,carry
+2026-01,SubAccount EMM3,USDt,310.3,310.3,carry
+2026-01,SubAccount EMM3,USDc,9093.94,9093.94,carry
+2026-02,SubAccount EMM,USDt,19.66,233.69,data
+2026-02,SubAccount EMM2,USDc,0.0,6992.62,data
+2026-02,SubAccount EMM2,USDt,3441.267914,2576.12,data
+2026-02,SubAccount EMM2,XBt,0.0,0.0001,data
+2026-02,SubAccount EMM3,USDc,9093.939999999999,2093.94,data
+2026-02,SubAccount EMM3,USDt,310.29999999999995,1316.96,data
+2026-02,SubAccount EMM3,XBt,0.0054,0.0052,data

@@ -1,0 +1,20 @@
+calculated_at,name,display_name,uuid,asset,balance,hold,transfer_hold
+01/02/2026 00:00:00,XBTO International Ltd.OrgOrg,DMM,09b6407c-4049-4404-8d2e-fbe5ed5ccdef,USDC,0,0,0
+01/02/2026 00:00:00,XBTO International Ltd.OrgOrg,CBD_TAILLAN,3b87d7e4-31e8-4770-a4bb-4b9cc77059d4,USDC,1228.2973,0,0
+01/02/2026 00:00:00,XBTO International Ltd.OrgOrg,Basis Trading (unused),e5145c70-fa95-46bc-9765-b7898bb8e9a8,USDC,0,0,0
+01/02/2026 00:00:00,XBTO International Ltd.OrgOrg,Taillan Strat (strat 1),6142fcfd-b62e-4da6-b41f-67bcf1b9e33c,BTC,0,0,0
+01/02/2026 00:00:00,XBTO International Ltd.OrgOrg,Taillan Strat (strat 1),6142fcfd-b62e-4da6-b41f-67bcf1b9e33c,USDC,5054.930068,0.0387,0
+01/02/2026 00:00:00,XBTO International Ltd.OrgOrg,Taillan Strat (strat 1),6142fcfd-b62e-4da6-b41f-67bcf1b9e33c,SOL,0,0,0
+01/02/2026 00:00:00,XBTO International Ltd.OrgOrg,Taillan Strat (strat 1),6142fcfd-b62e-4da6-b41f-67bcf1b9e33c,ETH,0,0,0
+01/02/2026 00:00:00,XBTO International Ltd.OrgOrg,HFT,0611d146-5836-4655-842f-96c50996877b,ETH,1.9102,0,0
+01/02/2026 00:00:00,XBTO International Ltd.OrgOrg,HFT,0611d146-5836-4655-842f-96c50996877b,BTC,1.6055,0,0
+01/02/2026 00:00:00,XBTO International Ltd.OrgOrg,HFT,0611d146-5836-4655-842f-96c50996877b,USDC,0.3874,0.3874,0
+01/02/2026 00:00:00,XBTO International Ltd.OrgOrg,XBTO International Ltd.Portfolio,018a5152-b4e1-72fd-af7a-2825da678e94,BTC,0,0,0
+01/02/2026 00:00:00,XBTO International Ltd.OrgOrg,XBTO International Ltd.Portfolio,018a5152-b4e1-72fd-af7a-2825da678e94,USDC,0.0000854,0,0
+01/02/2026 00:00:00,XBTO International Ltd.OrgOrg,LSP Hedge,466bfacd-f03b-4de1-abd3-c0a22f6dbc23,USDC,0,0,0
+01/02/2026 00:00:00,XBTO International Ltd.OrgOrg,CBD,bac9aa32-bfc3-4a0f-b031-5ca07a23131f,BTC,0,0,0
+01/02/2026 00:00:00,XBTO International Ltd.OrgOrg,CBD,bac9aa32-bfc3-4a0f-b031-5ca07a23131f,USDC,230634.662,0,0
+01/02/2026 00:00:00,XBTO International Ltd.OrgOrg,CBD,bac9aa32-bfc3-4a0f-b031-5ca07a23131f,SOL,0,0,0
+01/02/2026 00:00:00,XBTO International Ltd.OrgOrg,CBD,bac9aa32-bfc3-4a0f-b031-5ca07a23131f,ETH,0,0,0
+01/02/2026 00:00:00,XBTO International Ltd.OrgOrg,HFT Hedge 2,f54200ae-0e75-4be9-8906-1884fb3b8670,USDC,20036.7506,0,0
+01/02/2026 00:00:00,XBTO International Ltd.OrgOrg,LSP -XBTO,823a2966-f704-4020-8f96-a918e7d8ba59,USDC,1146725.336,0,0

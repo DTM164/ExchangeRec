@@ -140,7 +140,10 @@ def _month_tx_file(year: int, month: int) -> Path:
         11: "11. November",
         12: "12. December",
     }
-    base = Path(r"G:\Shared drives\Financial Ops Documents\Dans Folder\Quantity Walk\Binance\PNL 2025")
+    if year == 2026:
+        base = Path(r"G:\Shared drives\Financial Ops Documents\Dans Folder\Quantity Walk\Binance\PNL 2026\2026 - PNL")
+    else:
+        base = Path(r"G:\Shared drives\Financial Ops Documents\Dans Folder\Quantity Walk\Binance\PNL 2025")
     return base / month_names[month] / "Raw Files" / f"activity_transaction_records_{year}-{mm}.csv"
 
 
@@ -160,7 +163,10 @@ def _month_raw_dir(year: int, month: int) -> Path:
         11: "11. November",
         12: "12. December",
     }
-    base = Path(r"G:\Shared drives\Financial Ops Documents\Dans Folder\Quantity Walk\Binance\PNL 2025")
+    if year == 2026:
+        base = Path(r"G:\Shared drives\Financial Ops Documents\Dans Folder\Quantity Walk\Binance\PNL 2026\2026 - PNL")
+    else:
+        base = Path(r"G:\Shared drives\Financial Ops Documents\Dans Folder\Quantity Walk\Binance\PNL 2025")
     return base / month_names[month] / "Raw Files"
 
 

@@ -1,0 +1,303 @@
+﻿Entendre Enterprise Order Form
+Customer Details:
+Organization Name: XBTO Global Ltd.			
+Business Contact Name: Dan Peterson
+Business Contact Email: dan.peterson@xbto.com
+Business Address: 94 Pitts Bay Road, Pembroke, Bermuda HM08.
+Order Details:
+Term: Annual
+Payment Terms: Quarterly 
+Package: Custom
+Monthly Fee: $8,750/month
+Includes:
+Up to 3 legal entities
+15 exchange connections
+Unlimited transactions
+General Ledger Integration (Xero, Netsuite, QBO, etc)
+Up to 2 full fiscal years back
+Audit Logs
+SSO Login
+Implementation Fee: $26,250 (one-time)
+Includes:
+White-glove implementation
+Weekly implementation calls
+1 custom integration
+24 hour SLA for bug or blocking requests during implementation
+Support Plan:
+Option 1: Standard ($0/month)
+Email Support
+Quarterly Business Reviews
+Standard SLAs (48 hours)
+Option 2: Professional ($2,750/month)
+Dedicated Slack Channel
+Quarterly Business Reviews
+Standard SLAs (48 hours)
+Priority support for feature and bug request
+Option 3: Premium ($3,750/month)
+Dedicated Support Manager
+Quarterly Business Reviews
+Priority SLAs (24 hours)
+Custom Reporting and Reconciliation Support
+Dedicated Slack Channel
+General Terms
+Currency & Tax: Prices are in U.S. Dollars and exclude sales taxes.
+Term: The initial billing cycle begins on the Term Start Date and ends on the Term End Date ("Order Form Initial Term"). For annual terms, renewal is automatic unless either party notifies the other at least sixty (60) days before the expiration of the Initial Term or current Renewal Term.
+Opt-in: The ΓÇ£CustomerΓÇ¥ has the ability to make this a two-year term rather than a one year term within the first 6 months of this engagement. Entendre agrees to maintain the same pricing structure for the second year if the ΓÇ£customerΓÇ¥ decides to move forward with this clause. 
+
+Payment Terms: Platform and issue usage fees are invoiced quarterly, with payment due upon receipt.
+Order Form
+This Order Form is entered into as of 7/14/2025 ("Effective Date") between Entendre Finance, Inc., a Delaware corporation ("Entendre Finance"), and XBTO Global Ltd. This includes terms outlined here, any previously or subsequently executed Order Forms, and EntendreΓÇÖs standard terms. Additionally, accepting this proposal, XBTO Global Ltd also agrees to Entendre terms and conditions (https://entendre.finance/terms).
+Term Start Date: 7/14/2025
+Term End Date: 7/13/2026
+Signature
+ENTENDRE FINANCE, INC.       Company: XBTO Global Ltd.
+Name: _________________         Name: _____________________
+Signature:______________        Signature:_________________
+Title: __________________        Title: ____________________
+Date: ____________________      Date: ____________________
+Enterprise Terms
+By executing one or more Order Forms referencing the below terms (the ΓÇ£Terms,ΓÇ¥ ΓÇ£Enterprise
+Terms,ΓÇ¥ or ΓÇ£AgreementΓÇ¥), Customer agrees to be bound by them. Entendre Finance may modify
+these Terms with thirty (30) days prior written notice. Customer may terminate the Agreement
+within thirty (30) days of such notice.
+1. Access to the Services
+Upon mutual execution of an Order Form, Customer is granted a limited, nonexclusive license
+to use the specified Entendre services ("Service") subject to compliance with this Agreement
+and Documentation.
+2. Implementation
+Entendre will work with Customer to establish a chart of accounts for its digital assets, automate
+all of its blockchain transactions accounting and integrate with any other accounting of financial
+3rd party systems. Entendre will also (if desired) provide training, best practices, and community
+Resources.
+3. Support
+Entendre will also provide ongoing support in the form of: ongoing customer success calls,
+troubleshooting, technical assistance, or other service needs.
+3.1 Support Inquiries: We will respond to all inquiries sent to our support email
+(support@entendre.finance) within twenty-four (24) hours.
+3.2 Degraded Performance and Bug Reports: Degraded performance issues or bug reports
+will be fixed within fourteen (14) days of our team confirming the report.
+3.3 Outages and Severe Bugs: Outages or severe bugs, such as data loss or integration of
+incorrect data, will be addressed and resolved within seventy-two (72) hours of our team
+confirming the issue.
+3.4 Non-Compliance: If there are more than one (1) incidents of non-compliance with the
+service levels specified in Sections 3.1, 3.2, or 3.3 within a given billing period of three (3)
+months, we will provide a discount at our discretion based on the severity of the business
+Impact.
+4. Service Updates
+Entendre may provide Updates without additional charge, but reserves the right to cease support for older versions with prior notice.
+5. Restrictions
+Customer agrees not to reverse engineer, modify, or use the Service for unauthorized purposes.
+6. Customer Data
+6.1 Ownership: Entendre Finance processes Customer Data in accordance with applicable
+laws.
+6.2 Data Protection: Entendre Finance will implement appropriate technical and organizational
+measures to protect Customer Data against accidental or unlawful destruction, loss, alteration,
+unauthorized disclosure, or access.
+6.3 Backup Procedures: Entendre Finance will conduct regular backups of Customer Data to
+ensure its availability and integrity.
+6.4 Data Breach Notification: In the event of a data breach, Entendre Finance will notify
+Customer without undue delay, and in any event within seventy-two (72) hours of becoming
+aware of the breach, providing sufficient information to allow Customer to meet any obligations
+to report or inform data subjects of the data breach.
+6.5 Data Portability: Upon termination of this Agreement, Customer has the right to retrieve
+their data in a commonly used and machine-readable format. Entendre Finance will facilitate
+this data transfer within thirty (30) days of termination.
+6.6 Authorized Personnel: Access to Customer Data is restricted to authorized personnel who
+require access to fulfill their job responsibilities. This includes support staff, developers, and
+security personnel.
+6.7 Purpose of Access: Access is granted solely for the purpose of providing support,
+troubleshooting, performing maintenance, and ensuring the security and integrity of our
+services.
+6.8 Access Reviews: Regular access reviews are conducted to ensure that access
+permissions are up-to-date and appropriate.
+7. Ownership
+Entendre Finance retains ownership of the Service. Customer retains ownership of all
+intellectual property rights and data provided by Customer. Feedback provided by Customer may be used by Entendre Finance solely for the purpose of improving the Service and will not
+be used in a manner that infringes upon Customer's intellectual property rights or data privacy.
+8. Payment of Fees
+The Customer shall pay Fees as specified in each Order Form. Fees are invoiced in advance
+and are payable upon receipt.
+In the event of late payments, Customer's access to their account will not be impacted for a
+period of thirty (30) days following the invoice date, provided that Customer has received written
+notice from our team regarding the late payment. If the payment is not made within this period,
+access to the account may be restricted or suspended until the outstanding fees are paid in full.
+9. Term; Termination
+The Agreement commences on the Effective Date and continues until the expiration of all Order
+Form Terms.
+9.1 Termination for Breach: Either party may terminate this Agreement for a material breach
+by the other party, provided that the terminating party gives the breaching party written notice of
+the breach and a thirty (30) day period to cure the breach. If the breach is not cured within this
+period, the Agreement may be terminated by providing a further written notice of termination.
+10. Confidentiality
+10.1 Definitions. For purposes of this Agreement, ΓÇ£AffiliateΓÇ¥ means any entity that directly or
+indirectly controls, is controlled by, or is under common control of a party. ΓÇ£Confidential
+InformationΓÇ¥ means all nonpublic information disclosed by one party, its Affiliates, or the
+agents of any of the foregoing (collectively, the ΓÇ£DiscloserΓÇ¥) to the other party, its Affiliates, or
+the agents of any of the foregoing (collectively, the ΓÇ£RecipientΓÇ¥) that is designated as
+confidential or that, given the nature of the information or the circumstances surrounding its
+disclosure, reasonably should be considered as confidential. ΓÇ£Confidential InformationΓÇ¥
+includes, without limitation, (i) information relating to the DiscloserΓÇÖs technology, customers,
+business plans, promotional and marketing activities, finances and other business affairs, (ii)
+third-party information that the Disclosing Party is obligated to keep confidential, (iii) the nature,
+content and existence of this Agreement and any discussions or negotiations between the
+parties, (iv) the Customer Data, and (v) any blockchain wallet addresses provided by Monoma
+to Entendre Finance or monitored by Monoma using the Service (together, the ΓÇ£Addresses".
+10.2 Confidential Treatment. The Recipient will take all commercially reasonable measures
+to avoid disclosure, dissemination, or unauthorized use of Confidential Information, including, at
+a minimum, those measures it takes to protect its own confidential information of a similar nature. Unless otherwise expressly authorized by the Discloser or by this Agreement, a
+Recipient will not (i) disclose the Confidential Information to any third party or (ii) use or
+reproduce the Confidential Information for any reason other than in pursuance of its business
+relationship with the Discloser. These obligations will not apply to any information that is or
+becomes disqualified as Confidential Information pursuant to Paragraph 4. If a party to this
+Agreement is on the premises of the other party and inadvertently receives information not
+related to this Agreement that a reasonable person would discern to be confidential to the other
+party, the party in receipt of such information must hold the information confidential
+notwithstanding anything to the contrary in this Agreement.
+10.3 Internal Dissemination. A Recipient will limit dissemination of the Discloser's Confidential
+Information to the RecipientΓÇÖs and its Affiliates ΓÇÖrespective employees, contractors and agents
+who (i) have a need to know the Confidential Information, and (ii) have nondisclosure
+agreements or confidentiality obligations requiring them to protect the Confidential Information.
+The Recipient will ensure that its Affiliates, employees, contractors, and agents comply with this
+Agreement and their respective nondisclosure agreements and the Recipient will remain liable
+for any breach of this Agreement by Recipients and its Affiliates ΓÇÖrespective employees,
+contractors and agents.
+10.4 Exception. Notwithstanding any other provision of this Agreement, each party
+acknowledges that Confidential Information will not include any information that: (a) is or
+becomes publicly known through no wrongful act by the Recipient, but excluding the Customer
+Data ; (b) is, at the time of disclosure under this Agreement, already known to the Recipient; (c)
+is, or subsequently becomes, rightfully and without breach of this Agreement, in the possession
+of the Recipient without any obligation restricting disclosure; (d) is independently developed by
+the Recipient without breach of this Agreement or any other agreement; or (e) is explicitly
+approved for release by written authorization of the Discloser; provided that the exceptions
+described in the foregoing clauses (a) through (d) shall not apply to the Customer Data or the
+Addresses. The parties understand that each of them may currently, or in the future, develop
+information internally, or receive information from third parties that may be similar to the
+Confidential Information received from other party. Therefore, this Agreement is not to be
+understood or construed as a promise by either party that the other party will not develop
+products (or have products developed for it) that, without violating this Agreement, compete with
+the products or systems contemplated or described in the Confidential Information received
+from other party.
+10.5 Return or Destruction of Media. Upon written request by Discloser, or upon termination
+of the parties ΓÇÖbusiness relationship, Recipient will in its discretion (i) immediately return all
+Confidential Information together with all copies made by the Recipient or by anyone to whom
+such information was made available by Recipient, or (ii) immediately destroy all such
+Confidential Information. Upon written request by Discloser, Recipient will also certify in writing
+within ten (10) days after return or destruction of such Confidential Information that all
+Confidential Information has been returned or destroyed.
+10.6 Ownership. The Confidential Information is and will remain at all times the exclusive
+property of the Discloser. No license, express or implied, in the Confidential Information is
+granted to the Recipient other than to use the Confidential Information in the manner and to the
+extent authorized by this Agreement. No indemnification for damages of any kind sustained by
+Recipient, its Affiliates, or the employees, agents or associates of each of them, by reason of
+the Discloser's disclosure or the use by Recipient or an Affiliate of a Recipient of the
+Confidential Information, in each case if in compliance with the terms of this Agreement is
+granted or implied. The parties acknowledge that the Confidential Information is provided ΓÇ£AS
+ISΓÇ¥ and no warranty of any kind is granted or implied to any party.
+10.7 Injunctive Relief. Each party recognizes and acknowledges that the Discloser would
+suffer irreparable injury from the unauthorized use or disclosure of any of the Confidential
+Information and each party agrees and acknowledges that the Discloser will have the right to
+seek injunctive relief against the unauthorized use, disclosure or transfer of any of the
+Confidential Information, as well as the right to pursue all of its other remedies in equity and at
+law.
+10.8 Disclosure if Required by Law. Disclosure of Confidential Information will not be
+precluded if such disclosure is in response to a valid order of a court or other governmental or
+regulatory body or is otherwise required to be disclosed by law; provided, however, that should
+Recipient be so required to disclose, (i) to the extent legally permissible, Recipient will first give
+written notice to the Discloser so that the Discloser may seek an appropriate protective order or
+other remedy and (ii) take all reasonable steps to preserve the protected nature and
+confidentiality of the Confidential Information.
+11. Disclaimer
+Entendre Finance warrants that the Service will perform as described in the documentation. All
+other warranties, express or implied, are disclaimed.
+12. Limitation of Liability
+12.1 Cap on Liability: Except for bodily injury and Entendre FinanceΓÇÖs breach of Sections 10,
+16, and 17, each partyΓÇÖs total liability to the other party for any and all claims arising out of or
+related to this Agreement shall not exceed the total amount paid by Customer to Entendre
+Finance under this Agreement in the twelve (12) months preceding the event giving rise to the
+claim.
+12.2 Types of Damages: Except with respect to Entendre FinanceΓÇÖs breach of Sections 10, 16,
+and 17, neither party shall be liable to the other for any indirect, incidental, special,
+consequential, or punitive damages, including, but not limited to, loss of profits, revenue, data,
+or use, even if advised of the possibility of such damages.
+12.3 Limitation of Indemnification: Customer's indemnification obligations shall be limited to
+the total fees paid by Customer under this Agreement in the twelve (12) months preceding the
+event giving rise to the claim.
+13. Indemnity
+13.1 Indemnification by Customer: Customer agrees to indemnify, defend, and hold harmless
+Entendre Finance and its officers, directors, employees, and agents from and against any and
+all claims, liabilities, damages, losses, and expenses (including reasonable attorneys' fees)
+arising out of or in connection with:
+ΓùÅ CustomerΓÇÖs use of the Service.
+ΓùÅ Any third-party claims related to Customer Data, but excluding claims related to
+Entendre FinanceΓÇÖs breach of Sections 10, 16, and 17 or CustomerΓÇÖs breach of Section
+10.
+13.2 Indemnification by Entendre Finance: Entendre Finance agrees to indemnify, defend,
+and hold harmless Customer, its affiliates, and the CustomerΓÇÖs and its affiliates ΓÇÖofficers,
+directors, employees, and agents from and against any and all claims, liabilities, damages,
+losses, and expenses (including reasonable attorneys' fees) arising out of or in connection with:
+ΓùÅ Any third-party claims alleging that the Service infringes on any intellectual property
+Rights.
+ΓùÅ Entendre FinanceΓÇÖs breach of Sections 10, 16, and 17.
+13.3 Indemnification Process: The Indemnified Party shall:
+ΓùÅ Notify the Indemnifying Party promptly of any claim.
+ΓùÅ Allow the Indemnifying Party to control the defense and settlement of the claim, with
+reasonable cooperation from the Indemnified Party.
+14. Non-Solicitation
+14.1 Customer's Obligation: Customer agrees not to solicit or hire Entendre Finance
+employees for one (1) year after the termination of this Agreement.
+14.2 Entendre Finance's Obligation: Entendre Finance agrees not to solicit or hire CustomerΓÇÖs
+or its affiliates ΓÇÖemployees or independent contractors for one (1) year after the termination of
+this Agreement.
+15. Marketing and Publicity
+15.1 Public Announcements: Entendre Finance will seek written permission from Customer
+for any public announcements. Customer will have a final review of any material that is posted on any marketing announcements that use their logo or marks and may refuse to provide permission for any such public announcements in its sole discretion.
+16. Security Measures
+16.1 Technical and Organizational Measures: Entendre Finance is committed to
+implementing appropriate technical and organizational measures to protect Customer Data
+against accidental or unlawful destruction, loss, alteration, unauthorized disclosure, or access.
+This includes but is not limited to encryption, firewalls, intrusion detection systems, and regular
+security audits.
+16.2 Access Controls: Access to Customer Data is strictly controlled and limited to authorized
+personnel only. Access is granted based on the principle of least privilege, ensuring that
+individuals only have access to the data necessary to fulfill their job responsibilities. Multi-factor
+authentication and robust password policies are enforced.
+16.3 Regular Security Audits: Entendre Finance conducts regular security audits, including
+SOC2 Type II audits, to ensure compliance with industry standards and best practices. These
+audits assess the effectiveness of our security controls and identify areas for improvement.
+16.4 SOC2 Reports: Entendre Finance obtains and maintains SOC2 reports, which are
+available to customers upon request.1 These reports provide an independent assessment of our
+security controls and demonstrate our commitment to data security.
+17. Data Warehouse Setup
+17.1 Infrastructure: Our data warehouse infrastructure is designed for high availability,
+scalability, and security. Our database provider, MongoDB, secures the environment with
+physical and virtual safeguards. This approach enhances security by isolating Customer Data from other tenants, reducing the risk of unauthorized access, and ensuring greater control over data management.
+17.1 Data Encryption: All data stored in our data warehouse is encrypted both at rest and in
+transit using industry-standard encryption protocols.
+17.2  Monitoring and Logging: Continuous monitoring and logging are implemented to detect
+and respond to potential security threats. No sensitive data, including financial or personal
+information is stored in these logs. Monitoring and logging are used solely to ensure the health
+and performance of Entendre Finance's systems. Logs are regularly reviewed to ensure
+compliance with security policies.
+18. Miscellaneous
+Additional terms in each Order Form or SOW apply. If any provision is unenforceable, the
+Agreement remains valid. The Agreement is not assignable without consent, provided that the
+Customer may assign the Agreement to its affiliate with notice to Entendre Finance. If there is
+an explicit or implicit conflict between the Website Terms and these Enterprise Terms, or any
+Order Form and these Enterprise Terms, then the Enterprise Terms shall take precedence.
+18.1 Governing Law. This Agreement will be governed by and construed exclusively in
+accordance with the laws of the State of New York, without regard to its conflicts of laws
+provisions or rules. Each of the Parties hereto hereby waives all right to trial by jury in any
+lawsuit, action, proceeding or counterclaim arising out of this Agreement.
+18.2 Dispute Resolution; Arbitration. In the event of any dispute, potential claim, question, or
+disagreement arising from or relating to this Agreement or the breach thereof (collectively, a
+ΓÇ£DisputeΓÇ¥), the aggrieved Party shall notify the other of the aggrieved PartyΓÇÖs intent to address
+and resolve the Dispute, and the specific terms of such Dispute. Upon notice by either Party to
+the other, the Dispute shall be settled by binding arbitration administered by the American
+Arbitration Association (ΓÇ£AAAΓÇ¥) in accordance with the provisions of its rules applicable to
+commercial disputes. The arbitration shall be conducted on a confidential basis in the city of
+London, UK, or another location agreed to by the Parties. The arbitration shall be conducted
+before a single arbitrator experienced in contract, finance and technology law. Any decision or
+award shall be in writing and shall provide an explanation for all conclusions of law and fact. The
+arbitrator may award the prevailing Party on each claim or defense, if any, as determined by the
+arbitrator, some or all of its Costs, in the arbitratorΓÇÖs sole discretion. ΓÇ£CostsΓÇ¥ mean all reasonable
+pre-award expenses of the arbitration, including the arbitrators ΓÇÖfees, administrative fees, out-ofpocket expenses such as copying and telephone, witness fees, and reasonable attorneys ΓÇÖfees

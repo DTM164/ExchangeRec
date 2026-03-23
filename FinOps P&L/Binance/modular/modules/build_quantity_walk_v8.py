@@ -78,7 +78,7 @@ def get_month_path(month_str):
     month_folder = datetime.strptime(month_str, '%Y-%m').strftime("%m. %B")
     
     if year == "2026":
-        return GDRIVE_BASE.parent / "PNL 2026" / month_folder
+        return GDRIVE_BASE.parent / "PNL 2026" / "2026 - PNL" / month_folder
     return GDRIVE_BASE / month_folder
 
 
@@ -2911,6 +2911,11 @@ def write_excel(
                     "OTC MARKETS 2 XBTOI": "OTC",
                     "DMM": "DMM",
                     "Link Rewards": "Oracles",
+                    # XCOF accounts
+                    "Zephyr": "EMM",
+                    "Main account XCOF Original": "XCOF Funds",
+                    "XCOF Original USD": "XCOF Funds",
+                    "XCOF Original Galevan": "XCOF Funds",
                 }
                 return mapping.get((account_name or "").strip(), "Unmapped")
 
@@ -3011,10 +3016,12 @@ def write_excel(
                     ).number_format = '"$"#,##0.00'
 
                     # PDF reported PnL (USDT) from Raw_PDF_PnL Summary
+                    # Use SUMIFS (not INDEX/MATCH) to capture accounts with multiple product rows
+                    # (e.g., same account has Margin + UM Futures PNL lines).
                     ws.cell(
                         row=r,
                         column=left_col + 6,
-                        value=f'=IFERROR(INDEX(Raw_PDF_PnL!${pdf_pnl_col}$2:${pdf_pnl_col}${n_pdf},MATCH({acct_cell},Raw_PDF_PnL!${pdf_acc_col}$2:${pdf_acc_col}${n_pdf},0)),0)',
+                        value=f'=IFERROR(SUMIFS(Raw_PDF_PnL!${pdf_pnl_col}$2:${pdf_pnl_col}${n_pdf},Raw_PDF_PnL!${pdf_acc_col}$2:${pdf_acc_col}${n_pdf},{acct_cell}),0)',
                     ).number_format = '"$"#,##0.00'
 
                     # Diff

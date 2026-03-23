@@ -46,6 +46,8 @@ NO_PRICE_TOKENS = set(CONFIG.get("no_price_tokens", []))
 
 BINANCE_VISION_BASE_URL = "https://data.binance.vision"
 
+API_CONFIG_PATH = SCRIPT_DIR.parent / "config" / "api_config.json"
+
 # Prefer USD-like quotes first, then common alternates if needed.
 QUOTE_PREFERENCE = ["USDT", "USDC", "FDUSD", "BUSD", "TUSD"]
 
@@ -59,7 +61,7 @@ def get_month_path(month_str: str) -> Path:
     year = month_str.split("-")[0]
     month_folder = datetime.strptime(month_str, "%Y-%m").strftime("%m. %B")
     if year == "2026":
-        return GDRIVE_BASE.parent / "PNL 2026" / month_folder
+        return GDRIVE_BASE.parent / "PNL 2026" / "2026 - PNL" / month_folder
     return GDRIVE_BASE / month_folder
 
 
@@ -208,6 +210,68 @@ def _fetch_monthly_vision_klines(symbol: str, year_month: str) -> dict[str, floa
     return _parse_klines_1d_zip(b)
 
 
+def _load_api_session() -> tuple[requests.Session, str]:
+    """Load API config and return a session with proxy + base_url."""
+    cfg = json.loads(API_CONFIG_PATH.read_text(encoding="utf-8"))
+    proxy = cfg.get("proxy") or None
+    base_url = ((cfg.get("binance_main") or cfg.get("binance") or {}).get("base_url") or "https://api.binance.com").rstrip("/")
+    s = requests.Session()
+    if proxy:
+        s.proxies.update(proxy)
+    s.headers.update({"User-Agent": "xbto-finops-price-table/1.0"})
+    return s, base_url
+
+
+def _fetch_daily_klines_api(
+    symbol: str,
+    start_date: datetime,
+    end_date: datetime,
+    session: requests.Session | None = None,
+    base_url: str = "https://api.binance.com",
+    delay_s: float = 0.2,
+) -> dict[str, float] | None:
+    """
+    Fetch daily (1d) klines from live Binance Spot API for a date range.
+    Returns dict: { "YYYY-MM-DD": close_price } or None on failure.
+    """
+    if session is None:
+        session, base_url = _load_api_session()
+
+    start_ms = _utc_ms(start_date)
+    end_ms = _utc_ms(end_date + timedelta(hours=23, minutes=59, seconds=59))
+    closes: dict[str, float] = {}
+
+    try:
+        resp = session.get(
+            f"{base_url}/api/v3/klines",
+            params={
+                "symbol": symbol,
+                "interval": "1d",
+                "startTime": start_ms,
+                "endTime": end_ms,
+                "limit": 1000,
+            },
+            timeout=30,
+        )
+        if resp.status_code != 200:
+            return None
+        data = resp.json()
+        if not data:
+            return None
+        for k in data:
+            try:
+                open_ms = int(k[0])
+                close_px = float(k[4])
+                d = datetime.fromtimestamp(open_ms / 1000, tz=timezone.utc).strftime("%Y-%m-%d")
+                closes[d] = close_px
+            except Exception:
+                continue
+        time.sleep(delay_s)
+        return closes if closes else None
+    except Exception:
+        return None
+
+
 def _choose_symbol_for_asset(asset: str, symbol_cache: dict) -> str | None:
     cached = symbol_cache.get(asset)
     if isinstance(cached, str) and cached.strip():
@@ -225,29 +289,34 @@ def _resolve_asset_klines(
     symbol_cache: dict,
     price_cache: dict,
     request_delay_s: float = 0.15,
+    api_session: requests.Session | None = None,
+    api_base_url: str = "https://api.binance.com",
 ) -> KlineResult | None:
     """
     Resolve a usable Binance symbol for the asset, then fetch klines once for the full range.
     Uses local caches for both symbol selection and per-day close prices.
+    Falls back to live Binance Spot API when Vision archives are unavailable.
     """
     if asset in STABLECOINS:
         return None
     if asset in NO_PRICE_TOKENS:
         return None
 
-    # If we already have cached closes for all days for a cached symbol, use that.
+    # If we already have cached closes for ALL days for a cached symbol, use that.
     cached_symbol = symbol_cache.get(asset)
     if isinstance(cached_symbol, str) and cached_symbol.strip():
         sym = cached_symbol.strip().upper()
         closes: dict[str, float] = {}
+        all_days: list[str] = []
         cur = start_dt_utc
         while cur <= end_dt_utc:
-            d = cur.strftime("%Y-%m-%d")
+            all_days.append(cur.strftime("%Y-%m-%d"))
+            cur += timedelta(days=1)
+        for d in all_days:
             key = f"{sym}|{d}"
             if key in price_cache:
                 closes[d] = float(price_cache[key])
-            cur += timedelta(days=1)
-        if closes:
+        if len(closes) == len(all_days):
             return KlineResult(symbol=sym, closes_by_date=closes)
 
     # Try preferred quotes in order.
@@ -258,16 +327,25 @@ def _resolve_asset_klines(
         closes: dict[str, float] = {}
         # Fetch the month-end month first to validate the symbol quickly.
         part_end = _fetch_monthly_vision_klines(symbol, end_ym)
-        if not part_end:
-            time.sleep(request_delay_s)
-            continue
-        closes.update(part_end)
+        if part_end:
+            closes.update(part_end)
         # Add the prior-month data only after symbol is confirmed.
-        if start_ym != end_ym:
+        if closes and start_ym != end_ym:
             part_start = _fetch_monthly_vision_klines(symbol, start_ym)
             if part_start:
                 closes.update(part_start)
         time.sleep(request_delay_s)
+
+        # If Vision returned nothing, fall back to live API
+        if not closes and api_session:
+            api_closes = _fetch_daily_klines_api(
+                symbol, start_dt_utc, end_dt_utc,
+                session=api_session, base_url=api_base_url,
+                delay_s=request_delay_s,
+            )
+            if api_closes:
+                closes.update(api_closes)
+
         if len(closes) == 0:
             continue
 
@@ -329,6 +407,15 @@ def build_prices_csv(month_str: str, request_delay_s: float = 0.15) -> pd.DataFr
     non_fetch_assets = set(STABLECOINS) | set(FRACTIONAL_TOKENS.keys()) | NO_PRICE_TOKENS
     fetch_list = sorted(a for a in assets if a and a.upper() == a and a not in non_fetch_assets)
 
+    # Initialize live API session for fallback when Vision archives are unavailable
+    api_session, api_base_url = None, "https://api.binance.com"
+    if API_CONFIG_PATH.exists():
+        try:
+            api_session, api_base_url = _load_api_session()
+            print(f"  [OK] Live API session initialized (fallback for missing Vision data)")
+        except Exception as e:
+            print(f"  [WARN] Could not init API session: {e}")
+
     for i, asset in enumerate(fetch_list, start=1):
         res = _resolve_asset_klines(
             asset,
@@ -337,6 +424,8 @@ def build_prices_csv(month_str: str, request_delay_s: float = 0.15) -> pd.DataFr
             symbol_cache,
             price_cache,
             request_delay_s=max(0.0, float(request_delay_s)),
+            api_session=api_session,
+            api_base_url=api_base_url,
         )
         if res is not None:
             fetched[asset] = res

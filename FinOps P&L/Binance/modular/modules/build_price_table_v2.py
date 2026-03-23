@@ -35,7 +35,7 @@ STABLECOINS = set(CONFIG['stablecoins'])
 
 # Paths
 GDRIVE_BASE_2025 = r"G:\Shared drives\Financial Ops Documents\Dans Folder\Quantity Walk\Binance\PNL 2025"
-GDRIVE_BASE_2026 = r"G:\Shared drives\Financial Ops Documents\Dans Folder\Quantity Walk\Binance\PNL 2026"
+GDRIVE_BASE_2026 = r"G:\Shared drives\Financial Ops Documents\Dans Folder\Quantity Walk\Binance\PNL 2026\2026 - PNL"
 
 LOCAL_DATA = SCRIPT_DIR.parent / "data"
 MASTER_CACHE_PATH = LOCAL_DATA / "master_price_cache.json"
@@ -46,6 +46,7 @@ MONTH_FOLDER_MAP = {
     '2025-07': '07. July', '2025-08': '08. August', '2025-09': '09. September',
     '2025-10': '10. October', '2025-11': '11. November', '2025-12': '12. December',
     '2026-01': '01. January',
+    '2026-02': '02. February',
 }
 
 

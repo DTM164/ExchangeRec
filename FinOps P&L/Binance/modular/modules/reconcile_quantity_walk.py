@@ -28,7 +28,7 @@ with open(CONFIG_PATH, 'r') as f:
 ACCOUNT_MAPPING = CONFIG['account_mapping']
 
 GDRIVE_BASE_2025 = r"G:\Shared drives\Financial Ops Documents\Dans Folder\Quantity Walk\Binance\PNL 2025"
-GDRIVE_BASE_2026 = r"G:\Shared drives\Financial Ops Documents\Dans Folder\Quantity Walk\Binance\PNL 2026"
+GDRIVE_BASE_2026 = r"G:\Shared drives\Financial Ops Documents\Dans Folder\Quantity Walk\Binance\PNL 2026\2026 - PNL"
 
 MONTH_FOLDERS = {
     '2025-01': ('2025', '01. January'),
@@ -44,6 +44,7 @@ MONTH_FOLDERS = {
     '2025-11': ('2025', '11. November'),
     '2025-12': ('2025', '12. December'),
     '2026-01': ('2026', '01. January'),
+    '2026-02': ('2026', '02. February'),
 }
 
 # Tolerance for variance (due to rounding, timing, etc.)

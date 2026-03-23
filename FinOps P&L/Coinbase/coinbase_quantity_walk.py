@@ -28,6 +28,18 @@ DEFAULT_STIPEND_UUID = "018a5152-b4e1-72fd-af7a-2825da678e94"
 DEFAULT_STIPEND_DISPLAY_NAME = "XBTO International Ltd.Portfolio"
 DEFAULT_STIPEND_ASSET = "USDC"
 
+# NONPNL event types as column headers (pivot sub-labels); order matches audit columns
+NONPNL_EVENT_TYPES = [
+    "FUNDING",
+    "TRADING_FEE",
+    "FINAL_REAL_TIME_SETTLEMENT",
+    "INTRA_ORG_PORTFOLIO_BALANCE_DEPOSIT",
+    "INTRA_ORG_PORTFOLIO_BALANCE_WITHDRAW",
+    "TRANSFER_DEPOSIT",
+    "TRANSFER_WITHDRAW",
+    "TRANSFER_PLACE_HOLD",
+]
+
 SCRIPT_DIR = Path(__file__).resolve().parent
 ROOT_DIR = SCRIPT_DIR.parent
 CONFIG_PATH = ROOT_DIR / "Binance" / "modular" / "config" / "config.json"
@@ -48,16 +60,6 @@ def _parse_calculated_at(value: str) -> datetime | None:
         except ValueError:
             continue
     return None
-
-
-def month_end_from_close_balance(close_df: pd.DataFrame) -> datetime:
-    if "calculated_at" not in close_df.columns:
-        raise ValueError("Close balance file missing calculated_at column")
-    raw_value = str(close_df["calculated_at"].dropna().iloc[0])
-    dt = _parse_calculated_at(raw_value)
-    if dt is None:
-        raise ValueError(f"Unable to parse calculated_at: {raw_value}")
-    return dt - timedelta(days=1)
 
 
 def detect_stipend_amount(
@@ -81,6 +83,16 @@ def detect_stipend_amount(
     if filtered.empty:
         return None
     return float(filtered["BALANCE_DELTA"].abs().max())
+
+
+def month_end_from_close_balance(close_df: pd.DataFrame) -> datetime:
+    if "calculated_at" not in close_df.columns:
+        raise ValueError("Close balance file missing calculated_at column")
+    raw_value = str(close_df["calculated_at"].dropna().iloc[0])
+    dt = _parse_calculated_at(raw_value)
+    if dt is None:
+        raise ValueError(f"Unable to parse calculated_at: {raw_value}")
+    return dt - timedelta(days=1)
 
 
 def load_config() -> dict:
@@ -185,9 +197,15 @@ def build_price_data(
             continue
         missing = [d for d in date_strs if f"{token_u}_{d}" not in cache]
         if missing:
+            missing_set = set(missing)
             fetched = fetch_prices_for_token(token_u, start_date, end_date, token_to_cg, api_key, base_url)
-            for date_str, price in fetched.items():
-                cache[f"{token_u}_{date_str}"] = price
+            for date_str in sorted(missing_set):
+                key = f"{token_u}_{date_str}"
+                next_day = (datetime.strptime(date_str, "%Y-%m-%d") + timedelta(days=1)).strftime("%Y-%m-%d")
+                if next_day in fetched:
+                    cache[key] = fetched[next_day]
+                elif date_str in fetched:
+                    cache[key] = fetched[date_str]
             time.sleep(rate_delay)
 
     if write_cache:
@@ -252,10 +270,10 @@ def write_workbook(
     open_raw: pd.DataFrame,
     close_raw: pd.DataFrame,
     price_df: pd.DataFrame,
-    stipend_uuid: str,
-    stipend_display_name: str,
-    stipend_asset: str,
-    stipend_amount: float,
+    stipend_uuid: str = DEFAULT_STIPEND_UUID,
+    stipend_display_name: str = DEFAULT_STIPEND_DISPLAY_NAME,
+    stipend_asset: str = DEFAULT_STIPEND_ASSET,
+    stipend_amount: float = 0.0,
 ) -> None:
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -280,44 +298,36 @@ def write_workbook(
         usd_sum_fmt = workbook.add_format({"num_format": "$#,##0.00;[Red]$#,##0.00", "bold": True})
         date_fmt = workbook.add_format({"num_format": "mm/dd/yyyy"})
 
-        # Config sheet
         config_ws.write(0, 0, "Key", header_fmt)
         config_ws.write(0, 1, "Value", header_fmt)
-        config_ws.write(1, 0, "stipend_uuid")
-        config_ws.write(1, 1, stipend_uuid)
-        config_ws.write(2, 0, "stipend_display_name")
-        config_ws.write(2, 1, stipend_display_name)
-        config_ws.write(3, 0, "stipend_asset")
-        config_ws.write(3, 1, stipend_asset)
-        config_ws.write(4, 0, "stipend_amount")
-        config_ws.write(4, 1, stipend_amount)
-        config_ws.write(5, 0, "stipend_amount_neg")
-        config_ws.write_formula(5, 1, "=-B5")
+        config_ws.write(1, 0, "month_end")
+        config_ws.write_datetime(1, 1, month_end, date_fmt)
+        config_ws.write(2, 0, "stipend_uuid")
+        config_ws.write(2, 1, stipend_uuid)
+        config_ws.write(3, 0, "stipend_display_name")
+        config_ws.write(3, 1, stipend_display_name)
+        config_ws.write(4, 0, "stipend_asset")
+        config_ws.write(4, 1, stipend_asset)
+        config_ws.write(5, 0, "stipend_amount")
+        config_ws.write(5, 1, stipend_amount)
+        config_ws.write(6, 0, "stipend_amount_neg")
+        config_ws.write_formula(6, 1, "=-B6")
 
-        uuid_cell = "Config!$B$2"
-        name_cell = "Config!$B$3"
-        amount_cell = "Config!$B$5"
-        neg_amount_cell = "Config!$B$6"
+        uuid_cell = "Config!$B$3"
+        name_cell = "Config!$B$4"
+        amount_cell = "Config!$B$6"
 
         audit_ws.write_datetime(0, 4, month_end, date_fmt)
 
-        headers = [
-            "Exchange",
-            "Account",
-            "Token",
-            "Opening Balance (Token)",
-            "Realised PNL (Tokens)",
-            "Funding",
-            "Fees",
-            "Stipends",
-            "Auto conversion",
-            "Loan Deposit",
-            "Loan Withdrawal",
-            "Deposits",
-            "Withdrawals",
-            "Closing Balance (Token)",
-            "Token Movement Control",
-        ]
+        headers = (
+            ["Exchange", "Account", "Token", "Opening Balance (Token)", "Realised PNL (Tokens)"]
+            + list(NONPNL_EVENT_TYPES)
+            + ["Stipends", "Closing Balance (Token)", "Token Movement Control"]
+        )
+        num_data_cols = len(headers)
+        stipend_col_idx = num_data_cols - 2   # Stipends column
+        closing_col_idx = num_data_cols - 1
+        token_movement_col_idx = num_data_cols
 
         header_row = 3
         start_row = header_row + 1
@@ -346,96 +356,61 @@ def write_workbook(
                 f"=IFERROR(SUMIFS(Raw_PNL!$D:$D,Raw_PNL!$E:$E,$C{excel_row},Raw_PNL!$G:$G,$D{excel_row}),0)",
                 num_fmt,
             )
-            audit_ws.write_formula(
-                r,
-                6,
-                f"=IFERROR(SUMIFS(Raw_NONPNL!$D:$D,Raw_NONPNL!$C:$C,\"FUNDING\",Raw_NONPNL!$E:$E,$C{excel_row},Raw_NONPNL!$G:$G,$D{excel_row}),0)",
-                num_fmt,
-            )
-            audit_ws.write_formula(
-                r,
-                7,
-                f"=IFERROR(SUMIFS(Raw_NONPNL!$D:$D,Raw_NONPNL!$C:$C,\"TRADING_FEE\",Raw_NONPNL!$E:$E,$C{excel_row},Raw_NONPNL!$G:$G,$D{excel_row}),0)",
-                num_fmt,
-            )
+            for col_offset, event_type in enumerate(NONPNL_EVENT_TYPES):
+                if event_type == "TRANSFER_DEPOSIT":
+                    deposit_regular = (
+                        f'IFERROR(SUMIFS(Raw_NONPNL!$D:$D,Raw_NONPNL!$C:$C,"TRANSFER_DEPOSIT",'
+                        f'Raw_NONPNL!$E:$E,$C{excel_row},Raw_NONPNL!$G:$G,$D{excel_row}),0)'
+                    )
+                    deposit_excl_stipend = (
+                        f'IFERROR(SUMIFS(Raw_NONPNL!$D:$D,Raw_NONPNL!$C:$C,"TRANSFER_DEPOSIT",'
+                        f'Raw_NONPNL!$E:$E,$C{excel_row},Raw_NONPNL!$G:$G,$D{excel_row},'
+                        f'Raw_NONPNL!$D:$D,"<>"&{amount_cell}),0)'
+                    )
+                    audit_ws.write_formula(
+                        r,
+                        6 + col_offset,
+                        f'=IF(AND($C{excel_row}={name_cell},$D{excel_row}="{stipend_asset}"),{deposit_excl_stipend},{deposit_regular})',
+                        num_fmt,
+                    )
+                else:
+                    audit_ws.write_formula(
+                        r,
+                        6 + col_offset,
+                        f'=IFERROR(SUMIFS(Raw_NONPNL!$D:$D,Raw_NONPNL!$C:$C,"{event_type}",Raw_NONPNL!$E:$E,$C{excel_row},Raw_NONPNL!$G:$G,$D{excel_row}),0)',
+                        num_fmt,
+                    )
 
-            dep = (
-                f"IFERROR(SUMIFS(Raw_NONPNL!$D:$D,Raw_NONPNL!$C:$C,\"TRANSFER_DEPOSIT\","
-                f"Raw_NONPNL!$E:$E,$C{excel_row},Raw_NONPNL!$F:$F,{uuid_cell},Raw_NONPNL!$G:$G,$D{excel_row},"
-                f"Raw_NONPNL!$D:$D,{amount_cell}),0)"
-            )
-            wd = (
-                f"IFERROR(SUMIFS(Raw_NONPNL!$D:$D,Raw_NONPNL!$C:$C,\"TRANSFER_WITHDRAW\","
-                f"Raw_NONPNL!$E:$E,$C{excel_row},Raw_NONPNL!$F:$F,{uuid_cell},Raw_NONPNL!$G:$G,$D{excel_row},"
-                f"Raw_NONPNL!$D:$D,{neg_amount_cell}),0)"
-            )
-            hold = (
-                f"IFERROR(SUMIFS(Raw_NONPNL!$D:$D,Raw_NONPNL!$C:$C,\"TRANSFER_PLACE_HOLD\","
-                f"Raw_NONPNL!$E:$E,$C{excel_row},Raw_NONPNL!$F:$F,{uuid_cell},Raw_NONPNL!$G:$G,$D{excel_row},"
-                f"Raw_NONPNL!$D:$D,{neg_amount_cell}),0)"
-            )
-            audit_ws.write_formula(r, 8, f"=MAX(ABS({dep}),ABS({wd}),ABS({hold}))", num_fmt)
-
-            audit_ws.write_formula(r, 9, "=0", num_fmt)
-
-            audit_ws.write_formula(
-                r,
-                10,
-                f"=IFERROR(SUMIFS(Raw_NONPNL!$D:$D,Raw_NONPNL!$C:$C,\"INTRA_ORG_PORTFOLIO_BALANCE_DEPOSIT\",Raw_NONPNL!$E:$E,$C{excel_row},Raw_NONPNL!$G:$G,$D{excel_row}),0)",
-                num_fmt,
+            stipend_dep = (
+                f'IFERROR(SUMIFS(Raw_NONPNL!$D:$D,Raw_NONPNL!$C:$C,"TRANSFER_DEPOSIT",'
+                f'Raw_NONPNL!$E:$E,$C{excel_row},Raw_NONPNL!$F:$F,{uuid_cell},'
+                f'Raw_NONPNL!$G:$G,$D{excel_row},Raw_NONPNL!$D:$D,{amount_cell}),0)'
             )
             audit_ws.write_formula(
                 r,
-                11,
-                f"=IFERROR(SUMIFS(Raw_NONPNL!$D:$D,Raw_NONPNL!$C:$C,\"INTRA_ORG_PORTFOLIO_BALANCE_WITHDRAW\",Raw_NONPNL!$E:$E,$C{excel_row},Raw_NONPNL!$G:$G,$D{excel_row}),0)",
-                num_fmt,
-            )
-
-            deposit_regular = (
-                f"IFERROR(SUMIFS(Raw_NONPNL!$D:$D,Raw_NONPNL!$C:$C,\"TRANSFER_DEPOSIT\","
-                f"Raw_NONPNL!$E:$E,$C{excel_row},Raw_NONPNL!$G:$G,$D{excel_row}),0)"
-            )
-            deposit_excluding_stipend = (
-                f"IFERROR(SUMIFS(Raw_NONPNL!$D:$D,Raw_NONPNL!$C:$C,\"TRANSFER_DEPOSIT\","
-                f"Raw_NONPNL!$E:$E,$C{excel_row},Raw_NONPNL!$G:$G,$D{excel_row},"
-                f"Raw_NONPNL!$D:$D,\"<>\"&{amount_cell}),0)"
-            )
-            audit_ws.write_formula(
-                r,
-                12,
-                f"=IF($C{excel_row}={name_cell},{deposit_excluding_stipend},{deposit_regular})",
-                num_fmt,
-            )
-
-            withdraw_regular = (
-                f"IFERROR(SUMIFS(Raw_NONPNL!$D:$D,Raw_NONPNL!$C:$C,\"TRANSFER_WITHDRAW\","
-                f"Raw_NONPNL!$E:$E,$C{excel_row},Raw_NONPNL!$G:$G,$D{excel_row}),0)"
-                f"+IFERROR(SUMIFS(Raw_NONPNL!$D:$D,Raw_NONPNL!$C:$C,\"TRANSFER_PLACE_HOLD\","
-                f"Raw_NONPNL!$E:$E,$C{excel_row},Raw_NONPNL!$G:$G,$D{excel_row}),0)"
-            )
-            audit_ws.write_formula(
-                r,
-                13,
-                f"={withdraw_regular}",
+                stipend_col_idx,
+                f'=IF(AND($C{excel_row}={name_cell},$D{excel_row}="{stipend_asset}"),{stipend_dep},0)',
                 num_fmt,
             )
 
             audit_ws.write_formula(
                 r,
-                14,
+                closing_col_idx,
                 f"=IFERROR(SUMIFS(Raw_Balance_Close!$F:$F,Raw_Balance_Close!$C:$C,$C{excel_row},Raw_Balance_Close!$E:$E,$D{excel_row}),0)",
                 num_fmt,
             )
+            # Token Movement = Opening + Realised + sum(event cols) - Closing (cols E..M - N)
+            sum_parts = "+".join(f"{chr(ord('A') + c)}{excel_row}" for c in range(4, closing_col_idx))
             audit_ws.write_formula(
                 r,
-                15,
-                f"=E{excel_row}+F{excel_row}+G{excel_row}+H{excel_row}+I{excel_row}+J{excel_row}+K{excel_row}+L{excel_row}+M{excel_row}+N{excel_row}-O{excel_row}",
+                token_movement_col_idx,
+                f"={sum_parts}-{chr(ord('A') + closing_col_idx)}{excel_row}",
                 num_fmt,
             )
 
         sum_row = start_row + len(keys)
         audit_ws.write(sum_row, 3, "SUM", label_fmt)
-        for col in range(4, 16):
+        for col in range(4, token_movement_col_idx + 1):
             col_letter = chr(ord("A") + col)
             audit_ws.write_formula(sum_row, col, f"=SUM({col_letter}{start_row+1}:{col_letter}{sum_row})", label_fmt)
 
@@ -455,22 +430,13 @@ def write_workbook(
             audit_ws.write(r, 3, keys.loc[i, "asset"])
 
             price_formula = f"IFERROR(SUMIFS('Price Data'!$C:$C,'Price Data'!$A:$A,$E$1,'Price Data'!$B:$B,$D{token_row}),0)"
-            audit_ws.write_formula(r, 4, f"=E{token_row}*{price_formula}", usd_num_fmt)
-            audit_ws.write_formula(r, 5, f"=F{token_row}*{price_formula}", usd_num_fmt)
-            audit_ws.write_formula(r, 6, f"=G{token_row}*{price_formula}", usd_num_fmt)
-            audit_ws.write_formula(r, 7, f"=H{token_row}*{price_formula}", usd_num_fmt)
-            audit_ws.write_formula(r, 8, f"=I{token_row}*{price_formula}", usd_num_fmt)
-            audit_ws.write_formula(r, 9, f"=J{token_row}*{price_formula}", usd_num_fmt)
-            audit_ws.write_formula(r, 10, f"=K{token_row}*{price_formula}", usd_num_fmt)
-            audit_ws.write_formula(r, 11, f"=L{token_row}*{price_formula}", usd_num_fmt)
-            audit_ws.write_formula(r, 12, f"=M{token_row}*{price_formula}", usd_num_fmt)
-            audit_ws.write_formula(r, 13, f"=N{token_row}*{price_formula}", usd_num_fmt)
-            audit_ws.write_formula(r, 14, f"=O{token_row}*{price_formula}", usd_num_fmt)
-            audit_ws.write_formula(r, 15, f"=P{token_row}*{price_formula}", usd_num_fmt)
+            for col in range(4, token_movement_col_idx + 1):
+                col_letter = chr(ord("A") + col)
+                audit_ws.write_formula(r, col, f"={col_letter}{token_row}*{price_formula}", usd_num_fmt)
 
         usd_sum_row = usd_start_row + len(keys)
         audit_ws.write(usd_sum_row, 3, "SUM", label_fmt)
-        for col in range(4, 16):
+        for col in range(4, token_movement_col_idx + 1):
             col_letter = chr(ord("A") + col)
             audit_ws.write_formula(usd_sum_row, col, f"=SUM({col_letter}{usd_start_row+1}:{col_letter}{usd_sum_row})", usd_sum_fmt)
 
@@ -480,23 +446,31 @@ def write_workbook(
 
         usd_sum_excel_row = usd_sum_row + 1
         opening_cell = f"E{usd_sum_excel_row}"
-        closing_cell = f"O{usd_sum_excel_row}"
-        net_transfers = f"(K{usd_sum_excel_row}+L{usd_sum_excel_row}+M{usd_sum_excel_row}+N{usd_sum_excel_row})"
+        closing_col_letter = chr(ord("A") + closing_col_idx)
+        closing_cell = f"{closing_col_letter}{usd_sum_excel_row}"
+        stipend_col_letter = chr(ord("A") + stipend_col_idx)
+        stipends_cell = f"{stipend_col_letter}{usd_sum_excel_row}"
+        net_transfers_parts = "+".join(
+            f"{chr(ord('A')+c)}{usd_sum_excel_row}"
+            for c in range(6, closing_col_idx)
+            if c != stipend_col_idx
+        )
+        net_transfers = f"({net_transfers_parts})"
         realised_cell = f"F{usd_sum_excel_row}"
         funding_cell = f"G{usd_sum_excel_row}"
         fees_cell = f"H{usd_sum_excel_row}"
-        stipends_cell = f"I{usd_sum_excel_row}"
-        auto_cell = f"J{usd_sum_excel_row}"
-        m2m_expr = f"{closing_cell}-{opening_cell}-{net_transfers}-{realised_cell}-{funding_cell}-{fees_cell}-{stipends_cell}-{auto_cell}"
-        sum_pnl_expr = f"{realised_cell}+{funding_cell}+{fees_cell}+{auto_cell}"
-        total_pnl_expr = f"{sum_pnl_expr}+{m2m_expr}"
+        final_rts_cell = f"I{usd_sum_excel_row}"
+        m2m_expr = (
+            f"{closing_cell}-{opening_cell}-{net_transfers}-{stipends_cell}"
+            f"-{realised_cell}-{funding_cell}-{fees_cell}-{final_rts_cell}"
+        )
+        sum_pnl_expr = f"{realised_cell}+{funding_cell}+{fees_cell}+{final_rts_cell}"
 
         pnl_rows = [
             ("Opening Balance (USD)", f"={opening_cell}"),
             ("Closing Balance (USD)", f"={closing_cell}"),
             ("Net Transfers (USD)", f"={net_transfers}"),
             ("Stipends (USD)", f"={stipends_cell}"),
-            ("Auto conversion (USD)", f"={auto_cell}"),
             ("Sum PNL (Pre M2M)", f"={sum_pnl_expr}"),
             ("M2M (USD)", f"={m2m_expr}"),
             ("Total PNL (USD)", ""),
@@ -542,7 +516,7 @@ def write_workbook(
         audit_ws.set_column(1, 1, 22)
         audit_ws.set_column(2, 2, 32)
         audit_ws.set_column(3, 3, 10)
-        audit_ws.set_column(4, 15, 18)
+        audit_ws.set_column(4, token_movement_col_idx, 18)
         audit_ws.freeze_panes(4, 4)
 
 

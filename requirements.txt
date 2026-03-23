@@ -1,0 +1,7 @@
+numpy
+openpyxl
+pandas
+python-dotenv
+requests
+slack-sdk
+xlsxwriter
